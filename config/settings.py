@@ -27,7 +27,29 @@ ROOT_URLCONF='config.urls'
 TEMPLATES=[{'BACKEND':'django.template.backends.django.DjangoTemplates','DIRS':[BASE_DIR/'templates'],'APP_DIRS':True,'OPTIONS':{'context_processors':['django.template.context_processors.debug','django.template.context_processors.request','django.contrib.auth.context_processors.auth','django.contrib.messages.context_processors.messages']}}]
 WSGI_APPLICATION='config.wsgi.application'
 ASGI_APPLICATION='config.asgi.application'
-if os.getenv('DB_NAME'):
+_database_url = os.getenv('DATABASE_URL', '').strip()
+if _database_url:
+    from urllib.parse import urlparse, parse_qs, unquote
+    _parsed = urlparse(_database_url)
+    _db_options = {}
+    _qs = parse_qs(_parsed.query)
+    if 'sslmode' in _qs and _qs['sslmode']:
+        _db_options['sslmode'] = _qs['sslmode'][0]
+    elif any(h in (_parsed.hostname or '') for h in ('.neon.tech', '.render.com', '.supabase.')):
+        _db_options['sslmode'] = 'require'
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed.path.lstrip('/'),
+            'USER': unquote(_parsed.username or ''),
+            'PASSWORD': unquote(_parsed.password or ''),
+            'HOST': _parsed.hostname or '127.0.0.1',
+            'PORT': str(_parsed.port or '5432'),
+            'CONN_MAX_AGE': 600,
+            **({'OPTIONS': _db_options} if _db_options else {}),
+        }
+    }
+elif os.getenv('DB_NAME'):
     DATABASES={'default':{'ENGINE':'django.db.backends.postgresql','NAME':os.getenv('DB_NAME'),'USER':os.getenv('DB_USER','postgres'),'PASSWORD':os.getenv('DB_PASSWORD',''),'HOST':os.getenv('DB_HOST','127.0.0.1'),'PORT':os.getenv('DB_PORT','5432')}}
 else:
     DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':BASE_DIR/'db.sqlite3'}}

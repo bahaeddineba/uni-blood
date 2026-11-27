@@ -20,6 +20,7 @@ urlpatterns = [
     path('admin-panel/reset-eligibility/<int:profile_id>/', views.reset_eligibility, name='reset_eligibility'),
     path('admin-panel/api/stats/', views.admin_stats_api, name='admin_stats_api'),
     path('admin-panel/export/donors/', views.export_donors_csv, name='export_donors_csv'),
+    path('admin-panel/export/full-backup/', views.export_full_json, name='export_full_json'),
     path('profile/', views.profile, name='profile'),
     path('verify/<str:registration_number>/', views.verify_donor, name='verify_donor'),
     path('notices/mark-read/', views.mark_notices_read, name='mark_notices_read'),

@@ -237,16 +237,26 @@ def directory(request):
 
 @user_passes_test(staff_required)
 def export_donors_csv(request):
-    """Export approved donors list to CSV with BOM for Arabic Excel support."""
+    """Export donors list to CSV with BOM for Arabic Excel support."""
+    export_all = request.GET.get('scope') == 'all'
+    filename = 'uni_blood_all_donors.csv' if export_all else 'uni_blood_donors.csv'
     response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
-    response['Content-Disposition'] = 'attachment; filename="uni_blood_donors.csv"'
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
     writer = csv.writer(response)
-    writer.writerow(['الاسم الكامل', 'زمرة الدم', 'رقم الهاتف', 'البريد الإلكتروني', 'الجامعة', 'القطب', 'الكلية', 'رقم التسجيل', 'الحالة', 'تاريخ آخر تبرع', 'موافقة التواصل'])
-    
-    donors = DonorProfile.objects.filter(verification_status='APPROVED').select_related('user', 'university', 'campus', 'faculty')
+    writer.writerow([
+        'الاسم الكامل', 'اسم المستخدم', 'زمرة الدم', 'رقم الهاتف', 'البريد الإلكتروني',
+        'الجامعة', 'القطب', 'الكلية', 'رقم التسجيل', 'حالة التوثيق', 'الحالة',
+        'عدد التبرعات', 'الوسام', 'تاريخ آخر تبرع بالدم', 'تاريخ آخر تبرع بالصفائح',
+        'موافقة التواصل', 'تاريخ التسجيل',
+    ])
+
+    donors = DonorProfile.objects.select_related('user', 'university', 'campus', 'faculty')
+    if not export_all:
+        donors = donors.filter(verification_status='APPROVED')
     for d in donors:
         writer.writerow([
             d.user.get_full_name() or d.user.username,
+            d.user.username,
             d.blood_group,
             d.phone,
             d.user.email,
@@ -254,10 +264,28 @@ def export_donors_csv(request):
             d.campus.name if d.campus else '—',
             d.faculty.name if d.faculty else '—',
             d.registration_number,
+            d.get_verification_status_display(),
             'متاح للتبرع' if d.is_available else 'غير متاح حالياً',
+            d.donations.count(),
+            d.milestone.get('name', ''),
             d.last_donation_date.strftime('%Y-%m-%d') if d.last_donation_date else '—',
-            'نعم' if d.contact_consent else 'لا'
+            d.last_platelets_date.strftime('%Y-%m-%d') if d.last_platelets_date else '—',
+            'نعم' if d.contact_consent else 'لا',
+            d.created_at.strftime('%Y-%m-%d %H:%M') if d.created_at else '—',
         ])
+    return response
+
+@user_passes_test(staff_required)
+def export_full_json(request):
+    """Export complete database (users, structure, donors, donations, notices) as JSON backup."""
+    from django.core import serializers as sz
+    all_objects = []
+    for Model in [User, University, Campus, Faculty, DonorProfile, Donation, Notice]:
+        all_objects.extend(Model.objects.all())
+    data = sz.serialize('json', all_objects, indent=2)
+    response = HttpResponse(data, content_type='application/json; charset=utf-8')
+    ts = timezone.now().strftime('%Y%m%d_%H%M%S')
+    response['Content-Disposition'] = f'attachment; filename="uniblood_backup_{ts}.json"'
     return response
 
 ARABIC_MONTHS = {
