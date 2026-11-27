@@ -1,0 +1,1464 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}بوابة المتبرع | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   UNI BLOOD — DONOR PORTAL  ·  WORLD-CLASS EDITION
+   Precision-crafted cinematic dashboard — Kasdi Merbah University Ouargla
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── DESIGN TOKENS ─── */
+:root, [data-theme="dark"] {
+  --d-bg: #0a0910;
+  --d-surface: rgba(17, 14, 26, 0.82);
+  --d-surface-raised: rgba(22, 19, 34, 0.92);
+  --d-border: rgba(255, 255, 255, 0.07);
+  --d-border-hover: rgba(255, 255, 255, 0.14);
+  --d-glow-inner: inset 0 1px 0 rgba(255,255,255,0.06);
+  --d-ink: #f1f2f6;
+  --d-ink-secondary: #9ca3af;
+  --d-ruby: #e11d48;
+  --d-ruby-glow: rgba(225,29,72,0.35);
+  --d-emerald: #10b981;
+  --d-emerald-glow: rgba(16,185,129,0.22);
+  --d-indigo: #818cf8;
+}
+
+[data-theme="light"] {
+  --d-bg: #f6f7fb;
+  --d-surface: rgba(255,255,255,0.92);
+  --d-surface-raised: rgba(255,255,255,0.98);
+  --d-border: rgba(0,0,0,0.06);
+  --d-border-hover: rgba(0,0,0,0.12);
+  --d-glow-inner: inset 0 1px 0 rgba(255,255,255,0.9);
+  --d-ink: #111827;
+  --d-ink-secondary: #6b7280;
+  --d-ruby: #be123c;
+  --d-ruby-glow: rgba(225,29,72,0.12);
+  --d-emerald: #059669;
+  --d-emerald-glow: rgba(16,185,129,0.10);
+  --d-indigo: #6366f1;
+}
+
+body {
+  background: var(--d-bg);
+  color: var(--d-ink);
+  min-height: 100vh;
+  transition: background .25s ease, color .25s ease;
+}
+
+/* ─── SHELL & AMBIENT ─── */
+.portal-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 28px 100px;
+  position: relative;
+}
+
+.portal-ambient {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 1200px; height: 520px;
+  pointer-events: none; z-index: 0; opacity: .45;
+  background: radial-gradient(ellipse at 50% -5%, rgba(167,25,48,.18) 0%, transparent 70%);
+}
+
+/* ═══════════════ 1. HEADER BAR ═══════════════ */
+.portal-header {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 16px 24px; margin-bottom: 28px;
+  background: var(--d-surface);
+  backdrop-filter: blur(28px) saturate(1.5);
+  border: 1px solid var(--d-border);
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.18), var(--d-glow-inner);
+}
+
+.header-profile {
+  display: flex; align-items: center; gap: 14px;
+}
+
+.header-avatar {
+  position: relative;
+  width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, #e11d48, #9f1239);
+  color: #fff; display: grid; place-items: center;
+  font: 800 20px/1 'Manrope','Alexandria',sans-serif;
+  box-shadow: 0 6px 18px var(--d-ruby-glow);
+  flex-shrink: 0;
+}
+.header-avatar .online-dot {
+  position: absolute; bottom: -2px; right: -2px;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--d-bg);
+}
+.online-dot.green { background:#22c55e; box-shadow:0 0 6px #22c55e }
+.online-dot.red   { background:#ef4444; box-shadow:0 0 6px #ef4444 }
+.online-dot.amber { background:#f59e0b; box-shadow:0 0 6px #f59e0b }
+
+.header-name {
+  font-size: 16px; font-weight: 800; margin: 0;
+  letter-spacing: -.2px; line-height: 1.25;
+}
+.header-badge {
+  font-size: 9.5px; font-weight: 700;
+  padding: 2px 8px; border-radius: 8px;
+  background: rgba(34,197,94,.12); color: #4ade80;
+  border: 1px solid rgba(34,197,94,.28);
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-right: 6px; vertical-align: middle;
+}
+.header-sub {
+  margin: 3px 0 0; font-size: 11.5px; color: var(--d-ink-secondary);
+  display: flex; align-items: center; gap: 5px;
+}
+
+.header-actions {
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* Glassmorphic Button System */
+.btn-g {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--d-border);
+  color: var(--d-ink);
+  padding: 9px 16px; border-radius: 12px;
+  font-size: 11.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 7px;
+  cursor: pointer; text-decoration: none;
+  transition: all .2s cubic-bezier(.16,1,.3,1);
+}
+.btn-g:hover {
+  background: rgba(255,255,255,.09);
+  border-color: var(--d-border-hover);
+  transform: translateY(-1px);
+}
+.btn-g.btn-g-icon {
+  width: 40px; height: 40px; padding: 0;
+  display: grid; place-items: center; font-size: 15px;
+}
+.btn-g.btn-g-award {
+  background: linear-gradient(135deg, rgba(245,158,11,.12), rgba(217,119,6,.2));
+  border: 1px solid rgba(245,158,11,.35);
+  color: #fbbf24 !important;
+}
+.btn-g.btn-g-award:hover {
+  box-shadow: 0 4px 16px rgba(245,158,11,.22);
+}
+
+/* ═══════════════ 2. STATUS HERO ═══════════════ */
+.status-hero {
+  position: relative; z-index: 2;
+  border-radius: 24px; padding: 40px 36px;
+  margin-bottom: 24px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.1);
+}
+
+/* Green Available */
+.status-hero.st-green {
+  background: radial-gradient(110% 130% at 50% 0%, #064e3b 0%, #065f46 45%, #022c22 100%);
+  color: #fff;
+  border-color: rgba(52,211,153,.3);
+  box-shadow: 0 20px 55px -12px rgba(6,95,70,.55);
+}
+/* Red Cooldown */
+.status-hero.st-red {
+  background: radial-gradient(110% 130% at 50% 0%, #881337 0%, #6b0f26 50%, #240711 100%);
+  color: #fff;
+  border-color: rgba(244,63,94,.3);
+  box-shadow: 0 20px 55px -12px rgba(136,19,55,.55);
+}
+/* Amber Pending */
+.status-hero.st-amber {
+  background: radial-gradient(110% 130% at 50% 0%, #78350f 0%, #582409 50%, #2e1104 100%);
+  color: #fff;
+  border-color: rgba(251,191,36,.3);
+  box-shadow: 0 20px 55px -12px rgba(120,53,15,.5);
+}
+
+/* ECG Ambient Line */
+.hero-ecg {
+  position: absolute; bottom: 0; left: 0;
+  width: 100%; height: 80px;
+  opacity: .1; pointer-events: none;
+}
+
+.hero-center { position: relative; z-index: 2; text-align: center; max-width: 680px; margin: 0 auto; }
+
+/* Status Pill */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 999px;
+  font-size: 12px; font-weight: 700;
+  margin-bottom: 18px; backdrop-filter: blur(10px);
+}
+.st-green .status-pill { background:rgba(34,197,94,.15); border:1px solid rgba(74,222,128,.4); color:#86efac }
+.st-red   .status-pill { background:rgba(239,68,68,.15); border:1px solid rgba(248,113,113,.4); color:#fca5a5 }
+.st-amber .status-pill { background:rgba(245,158,11,.15); border:1px solid rgba(251,191,36,.4); color:#fde68a }
+
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.st-green .pulse-dot { background:#22c55e; box-shadow:0 0 8px #22c55e; animation: pulseDot 2s infinite }
+.st-red   .pulse-dot { background:#ef4444; box-shadow:0 0 8px #ef4444; animation: pulseDot 2s infinite }
+.st-amber .pulse-dot { background:#f59e0b; box-shadow:0 0 8px #f59e0b }
+
+@keyframes pulseDot {
+  0%,100% { box-shadow: 0 0 0 0 currentColor }
+  50%     { box-shadow: 0 0 0 7px transparent }
+}
+
+.hero-title {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800; margin: 0 0 14px;
+  letter-spacing: -.5px; line-height: 1.45;
+}
+
+.hero-desc {
+  font-size: 13px; line-height: 2.1;
+  opacity: .88; margin: 0 auto;
+  max-width: 600px;
+}
+
+/* Cooldown Progress Chips */
+.cd-gauge { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cd-chips {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 10px; width: 100%; max-width: 480px;
+}
+.cd-chip {
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 14px; padding: 14px 8px; text-align: center;
+}
+.cd-chip strong {
+  font: 800 24px/1.1 'Manrope',sans-serif; display: block; color: #fff;
+}
+.cd-chip small { font-size: 10px; opacity: .78; display: block; margin-top: 4px; }
+
+.cd-bar-track {
+  width: 100%; max-width: 480px; height: 7px;
+  background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden;
+}
+.cd-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  box-shadow: 0 0 10px rgba(34,197,94,.7);
+  transition: width 1s cubic-bezier(.16,1,.3,1);
+}
+
+/* ═══════════════ 3. METRIC TILES ═══════════════ */
+.metrics-grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 24px;
+}
+
+.m-tile {
+  background: var(--d-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--d-border);
+  border-radius: 20px; padding: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.1), var(--d-glow-inner);
+  transition: all .25s cubic-bezier(.16,1,.3,1);
+  position: relative; overflow: hidden;
+}
+.m-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--d-border-hover);
+  box-shadow: 0 16px 40px rgba(0,0,0,.2);
+}
+
+.m-tile-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.m-tile-icon {
+  width: 42px; height: 42px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 17px;
+}
+.m-tile-icon.ic-ruby   { background: rgba(225,29,72,.12); color: #fb7185 }
+.m-tile-icon.ic-violet { background: rgba(139,92,246,.12); color: #a78bfa }
+.m-tile-icon.ic-green  { background: rgba(16,185,129,.12); color: #34d399 }
+
+.m-tile-tag {
+  font-size: 9.5px; font-weight: 700;
+  padding: 3px 8px; border-radius: 8px;
+  color: var(--d-ink-secondary);
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--d-border);
+}
+
+.m-tile-val {
+  font: 800 30px/1 'Manrope',sans-serif;
+  letter-spacing: -.5px; margin-bottom: 6px;
+}
+.m-tile-val span { font-size: 16px; font-weight: 600 }
+.m-tile-label { font-size: 12.5px; font-weight: 700; margin-bottom: 2px }
+.m-tile-sub   { font-size: 10.5px; color: var(--d-ink-secondary) }
+
+/* ═══════════════ 4. TWIN-COLUMN CARDS ═══════════════ */
+.twin-grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 18px; margin-bottom: 24px;
+}
+
+.panel-card {
+  background: var(--d-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--d-border);
+  border-radius: 20px; padding: 26px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.1), var(--d-glow-inner);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+
+.panel-title-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--d-border);
+}
+.panel-title-bar h2 {
+  font-size: 14.5px; font-weight: 800; margin: 0;
+  display: flex; align-items: center; gap: 9px;
+}
+
+/* Blood Compat */
+.compat-zone { display: flex; flex-direction: column; gap: 12px; }
+.compat-block {
+  background: rgba(255,255,255,.02);
+  border: 1px solid var(--d-border);
+  border-radius: 14px; padding: 14px;
+}
+.compat-label {
+  font-size: 11.5px; font-weight: 600; color: var(--d-ink-secondary);
+  display: flex; align-items: center; gap: 7px; margin-bottom: 10px;
+}
+.compat-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.bp {
+  font: 800 11.5px/1 'Manrope',sans-serif;
+  padding: 5px 11px; border-radius: 9px;
+  display: inline-block;
+}
+.bp.bp-give    { background:rgba(16,185,129,.12); color:#34d399; border:1px solid rgba(16,185,129,.3) }
+.bp.bp-receive { background:rgba(59,130,246,.12); color:#60a5fa; border:1px solid rgba(59,130,246,.3) }
+
+/* Checklist */
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.ck-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 12px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid var(--d-border);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all .2s ease;
+}
+.ck-row:hover { background: rgba(255,255,255,.04) }
+.ck-row.ck-on {
+  border-color: rgba(16,185,129,.3);
+  background: rgba(16,185,129,.05);
+}
+.ck-row input[type="checkbox"] {
+  width: 18px; height: 18px; border-radius: 5px;
+  accent-color: #10b981; cursor: pointer; flex-shrink: 0;
+}
+
+.panel-note {
+  margin-top: 16px; font-size: 10.5px; color: var(--d-ink-secondary);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ═══════════════ 5. CREDENTIAL SHOWCASE ═══════════════ */
+.cred-section {
+  position: relative; z-index: 2;
+  background: var(--d-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--d-border);
+  border-radius: 22px; padding: 30px;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.12), var(--d-glow-inner);
+}
+.cred-section-title {
+  font-size: 17px; font-weight: 800; margin: 0 0 24px;
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--d-border);
+}
+
+.cred-grid {
+  display: grid; grid-template-columns: 1.2fr .8fr;
+  gap: 30px; align-items: center;
+}
+
+/* 3D Holographic ID */
+.pass-viewport { perspective: 1200px; width: 100%; max-width: 420px; margin: 0 auto; }
+
+.holo-pass {
+  position: relative; aspect-ratio: 1.586;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #16121f 0%, #28111a 50%, #5a0b18 100%);
+  color: #fff; padding: 22px 24px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  overflow: hidden;
+  box-shadow: 0 22px 55px -8px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.1);
+  transform-style: preserve-3d;
+  transition: transform .15s ease-out, box-shadow .3s ease;
+  cursor: pointer;
+}
+.holo-pass:hover {
+  box-shadow: 0 28px 65px -8px rgba(225,29,72,.4), 0 0 0 1px rgba(255,255,255,.22);
+}
+/* Specular sheen */
+.holo-pass::before {
+  content: '';
+  position: absolute; inset: -50%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.15) 48%, rgba(251,191,36,.1) 52%, transparent 62%);
+  transform: rotate(-15deg); pointer-events: none; opacity: .8;
+}
+
+.pass-top { display:flex; align-items:center; justify-content:space-between; position:relative; z-index:2 }
+.pass-brand-block { display:flex; align-items:center; gap:9px }
+.pass-brand-dot {
+  width:30px; height:30px; border-radius:9px;
+  background:#e11d48; display:grid; place-items:center;
+  font-size:13px; box-shadow:0 4px 10px rgba(225,29,72,.4);
+}
+.pass-brand-block b { font:800 13px/1.1 'Manrope',sans-serif; display:block }
+.pass-brand-block small { font:700 9px/1 'Alexandria',sans-serif; opacity:.9; display:block; margin-top:2px }
+
+.pass-blood-badge {
+  font: 800 22px/1 'Manrope',sans-serif;
+  background: radial-gradient(circle at 35% 35%, #ff4b6b 0%, #be123c 70%, #590916 100%);
+  padding: 4px 16px; border-radius: 12px;
+  border: 1.5px solid rgba(255,255,255,.4);
+  box-shadow: 0 6px 16px rgba(190,18,60,.45);
+}
+
+.pass-body { position:relative; z-index:2; margin:12px 0 }
+.pass-chip {
+  width:36px; height:26px; border-radius:5px;
+  background: linear-gradient(135deg, #d4af37, #f6e27a, #aa7c11);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.4), 0 2px 5px rgba(0,0,0,.3);
+  margin-bottom: 10px;
+}
+.pass-name { font-size:18px; font-weight:800; letter-spacing:-.2px; text-shadow:0 2px 4px rgba(0,0,0,.35) }
+.pass-reg  { font:500 10.5px/1 'Manrope',monospace; letter-spacing:1.2px; opacity:.82; margin-top:3px }
+
+.pass-bottom {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,.14); padding-top:10px;
+  position:relative; z-index:2;
+}
+.pass-meta-col small { font-size:9.5px; color:rgba(255,255,255,.78); display:block }
+.pass-qr {
+  width:48px; height:48px; background:#fff; border-radius:8px;
+  padding:3px; display:grid; place-items:center;
+  box-shadow:0 5px 14px rgba(0,0,0,.3);
+}
+.pass-qr svg { width:100%; height:100% }
+
+/* Credential Info */
+.cred-info h3 { font-size:18px; font-weight:800; margin:0 0 8px }
+.cred-info p  { font-size:12.5px; color:var(--d-ink-secondary); line-height:1.9; margin-bottom:18px }
+
+.cred-checks { display:flex; flex-direction:column; gap:8px; margin-bottom:22px }
+.cred-check  { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600 }
+.cred-check i { color:#10b981; font-size:13px }
+
+.cred-btns { display:flex; gap:10px; flex-wrap:wrap }
+.btn-solid {
+  border: none; padding: 10px 18px; border-radius: 12px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: all .2s ease;
+}
+.btn-solid.btn-ruby {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #fff; box-shadow: 0 4px 14px var(--d-ruby-glow);
+}
+.btn-solid.btn-ruby:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--d-ruby-glow) }
+.btn-solid.btn-amber {
+  background: transparent; color: #f59e0b;
+  border: 1px solid rgba(245,158,11,.3);
+}
+.btn-solid.btn-amber:hover { background: rgba(245,158,11,.08) }
+
+/* ═══════════════ 6. DONATIONS HISTORY ═══════════════ */
+.history-section {
+  position: relative; z-index: 2;
+  background: var(--d-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--d-border);
+  border-radius: 20px; padding: 26px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.1), var(--d-glow-inner);
+}
+.history-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--d-border);
+}
+.history-head h2 {
+  font-size: 15px; font-weight: 800; margin: 0;
+  display: flex; align-items: center; gap: 9px;
+}
+.history-count {
+  font-size: 10px; font-weight: 700;
+  padding: 4px 10px; border-radius: 8px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--d-border);
+  color: var(--d-ink-secondary);
+}
+
+.history-table { width: 100%; border-collapse: collapse; text-align: right; }
+.history-table th {
+  font-size: 10px; font-weight: 600; color: var(--d-ink-secondary);
+  padding: 10px 12px; white-space: nowrap;
+  border-bottom: 1px solid var(--d-border);
+}
+.history-table td {
+  font-size: 11.5px; padding: 12px; border-bottom: 1px solid var(--d-border);
+}
+.history-table tr:last-child td { border-bottom: none }
+.history-table tr:hover td { background: rgba(255,255,255,.02) }
+
+.badge-confirmed {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700;
+  padding: 3px 10px; border-radius: 8px;
+  background: rgba(16,185,129,.1); color: #34d399;
+  border: 1px solid rgba(16,185,129,.25);
+}
+
+/* ═══════════════ 7. NOTIFICATIONS ═══════════════ */
+.notif-section {
+  position: relative; z-index: 2;
+  background: var(--d-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--d-border);
+  border-radius: 20px; padding: 26px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.1), var(--d-glow-inner);
+}
+.notif-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--d-border);
+}
+.notif-head h2 {
+  font-size: 15px; font-weight: 800; margin: 0;
+  display: flex; align-items: center; gap: 9px;
+}
+
+.notif-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--d-border);
+}
+.notif-item:last-child { border-bottom: none }
+.notif-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: rgba(225,29,72,.1); color: #fb7185;
+  display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+}
+.notif-body b { font-size: 12.5px; font-weight: 700; display: block; margin-bottom: 3px }
+.notif-body p { font-size: 11px; color: var(--d-ink-secondary); margin: 0; line-height: 1.7 }
+.notif-body small { font-size: 10px; color: var(--d-ink-secondary); opacity: .7 }
+
+/* ═══════════════ 8. FOOTER ═══════════════ */
+.portal-footer {
+  text-align: center; padding: 24px 0;
+  font-size: 11px; color: var(--d-ink-secondary);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+/* ═══════════════ CERTIFICATE MODAL ═══════════════ */
+.cert-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.78); backdrop-filter: blur(8px);
+  z-index: 99999; align-items: center; justify-content: center; padding: 20px;
+}
+.cert-modal.active { display: flex }
+
+.cert-sheet {
+  background: #fff; max-width: 660px; width: 100%;
+  border-radius: 18px; border: 8px solid #8f1428;
+  padding: 42px 46px; position: relative;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5); color: #1a1a24;
+}
+.cert-seal {
+  position: absolute; left: 44px; bottom: 40px;
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 3px dashed #8f1428; display: grid; place-items: center;
+  color: #8f1428; font-size: 26px; transform: rotate(-15deg);
+}
+
+@media print {
+  body * { visibility: hidden !important }
+  .cert-sheet, .cert-sheet * { visibility: visible !important }
+  .cert-sheet { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border-width: 5px !important }
+  .no-print { display: none !important }
+}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media (max-width: 900px) {
+  .cred-grid, .twin-grid { grid-template-columns: 1fr }
+  .metrics-grid { grid-template-columns: 1fr 1fr }
+}
+@media (max-width: 640px) {
+  .portal-shell { padding: 20px 16px 90px }
+  .portal-header { flex-direction: column; align-items: stretch; gap: 12px }
+  .header-actions { justify-content: flex-end }
+  .metrics-grid { grid-template-columns: 1fr }
+  .cd-chips { grid-template-columns: 1fr 1fr 1fr }
+  .status-hero { padding: 28px 20px }
+  .hero-title { font-size: 20px }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="portal-shell">
+
+  <!-- Ambient Crimson Ceiling Glow -->
+  <div class="portal-ambient"></div>
+
+  <!-- ═══ 1. HEADER ═══ -->
+  <header class="portal-header">
+    <div class="header-profile">
+      <div class="header-avatar">
+        {{ request.user.first_name|first|default:request.user.username|first|upper }}
+        <span class="online-dot {{ profile.status_color }}"></span>
+      </div>
+      <div>
+        <h1 class="header-name">
+          {{ request.user.get_full_name|default:request.user.username }}
+          <span class="header-badge"><i class="fa-solid fa-circle-check"></i> متبرع جامعي موثق</span>
+        </h1>
+        <p class="header-sub">
+          <i class="fa-solid fa-graduation-cap"></i>
+          {{ profile.faculty.name }}
+        </p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Account Settings Modal Trigger -->
+      <button type="button" class="btn-g" onclick="openSettingsModal()" title="إعدادات الحساب وبيانات الاتصال">
+        <i class="fa-solid fa-gear" style="color:#818cf8"></i>
+        <span>إعدادات الحساب</span>
+      </button>
+
+      {% if donations_count %}
+      <button type="button" onclick="openCertificate()" class="btn-g btn-g-award" title="شهادة التقدير الرسمية">
+        <i class="fa-solid fa-award"></i>
+        <span>شهادة التقدير</span>
+      </button>
+      {% endif %}
+      <button type="button" onclick="toggleTheme()" class="btn-g btn-g-icon" title="تبديل الوضع الليلي / النهاري">
+        <i class="fa-solid fa-sun theme-toggle-icon"></i>
+      </button>
+      <form method="post" action="{% url 'logout' %}" style="margin:0;display:inline-flex">
+        {% csrf_token %}
+        <button class="btn-g" type="submit" style="color:#fb7185" title="تسجيل الخروج">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>خروج</span>
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <!-- ═══ 2. STATUS HERO ═══ -->
+  {% if profile.verification_status == 'APPROVED' %}
+  {% if profile.is_available and profile.is_available_platelets %}
+  <!-- 🟢 AVAILABLE FOR BOTH -->
+  <section class="status-hero st-green">
+    <svg class="hero-ecg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+      <path d="M0,50 L250,50 L270,20 L290,80 L310,10 L330,90 L350,50 L650,50 L670,20 L690,80 L710,10 L730,90 L750,50 L1000,50" fill="none" stroke="#34d399" stroke-width="2.5"/>
+    </svg>
+    <div class="hero-center">
+      <div class="status-pill"><span class="pulse-dot"></span> أنت متاح للتبرع بالدم 🩸 والصفائح 🟡 الآن</div>
+      <h2 class="hero-title">أنت في أتم الجاهزية لإنقاذ حياة جديدة اليوم</h2>
+      <p class="hero-desc">
+        جميع الشروط الطبية والبيولوجية مستوفاة للتبرع بالدم الكامل أو الصفائح الدموية. شكراً لعطائك الإنساني المستمر في إنقاذ المرضى.
+      </p>
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:700;color:#10b981;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);padding:6px 14px;border-radius:10px">
+          🩸 الدم الكامل: جاهز ومؤهل
+        </span>
+        <span style="font-size:11px;font-weight:700;color:#fbbf24;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);padding:6px 14px;border-radius:10px">
+          🟡 الصفائح الدموية: جاهز ومؤهل
+        </span>
+      </div>
+    </div>
+  </section>
+
+  {% elif profile.is_available_platelets and not profile.is_available %}
+  <!-- 🟡 AVAILABLE FOR PLATELETS (WHILE BLOOD RESTING) -->
+  <section class="status-hero" style="background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(217,119,6,0.06));border:1px solid rgba(245,158,11,0.3);position:relative;overflow:hidden;border-radius:24px;padding:32px 24px;text-align:center">
+    <div class="hero-center">
+      <div class="status-pill" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.4)">
+        <span class="pulse-dot" style="background:#fbbf24"></span> متاح للتبرع بالصفائح الدموية الآن 🟡
+      </div>
+      <h2 class="hero-title" style="color:var(--d-ink)">صفائح دمك جاهزة لإنقاذ مرضى الأورام والجراحة</h2>
+      <p class="hero-desc">
+        أنت في فترة راحة من التبرع بالدم الكامل (متبقي {{ days_remaining }} يوم)، ولكنك <b>مؤهل وجاهز تماماً للتبرع بالصفائح الدموية</b> نظراً لسرعة تعويضها في الجسم (تتجدد خلال 48-72 ساعة).
+      </p>
+      <div class="cd-gauge" style="margin-top:18px">
+        <div class="cd-chips">
+          <div class="cd-chip" style="border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.1)">
+            <strong style="color:#fbbf24">متاح الآن 🟡</strong>
+            <small>الصفائح الدموية</small>
+          </div>
+          <div class="cd-chip">
+            <strong>{{ days_remaining }} يوم</strong>
+            <small>راحة الدم الكامل ({{ progress_pct }}%)</small>
+          </div>
+          <div class="cd-chip">
+            <strong>{{ profile.next_eligibility_date|date:'d M' }}</strong>
+            <small>عودة الدم الكامل 🩸</small>
+          </div>
+        </div>
+        <div class="cd-bar-track">
+          <div class="cd-bar-fill" style="width:{{ progress_pct }}%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% else %}
+  <!-- 🔴 COOLDOWN (BOTH RESTING) -->
+  <section class="status-hero st-red">
+    <svg class="hero-ecg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+      <path d="M0,50 L300,50 L315,35 L330,65 L345,50 L650,50 L665,35 L680,65 L695,50 L1000,50" fill="none" stroke="#fb7185" stroke-width="2"/>
+    </svg>
+    <div class="hero-center">
+      <div class="status-pill"><span class="pulse-dot"></span> فترة راحة بيولوجية لحماية صحتك وتجديد الخلايا</div>
+      <h2 class="hero-title">جسمك يمر الآن بمرحلة تجديد الخلايا الحيوية</h2>
+      <p class="hero-desc">
+        تبرعت مشكوراً، ويقوم نخاع العظم حالياً بإنتاج كريات دم وصفائح جديدة لتعزيز مناعتك.
+        ستعود بطاقتك تلقائياً إلى اللون الأخضر 🟢 فور اكتمال فترة التعافي البيولوجي.
+      </p>
+
+      <!-- Dual Biological Recovery Bars -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:680px;margin:20px auto 0">
+        <!-- Whole Blood Gauge -->
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--d-border);border-radius:14px;padding:14px;text-align:right">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:11px;font-weight:700;color:#fb7185"><i class="fa-solid fa-droplet"></i> كريات الدم (3 أشهر)</span>
+            <small style="font-weight:800;font-size:11px;color:var(--d-ink)">{{ progress_pct }}%</small>
+          </div>
+          <div class="cd-bar-track" style="max-width:100%;height:6px">
+            <div class="cd-bar-fill" style="width:{{ progress_pct }}%;background:linear-gradient(90deg,#e11d48,#fb7185)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--d-ink-secondary);margin-top:6px">
+            <span>متبقي: {{ days_remaining }} يوم</span>
+            <span>العودة: {{ profile.next_eligibility_date|date:'d M'|default:'—' }}</span>
+          </div>
+        </div>
+
+        <!-- Platelets Gauge -->
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--d-border);border-radius:14px;padding:14px;text-align:right">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:11px;font-weight:700;color:#fbbf24"><i class="fa-solid fa-vial"></i> الصفائح الدموية (30 يوماً)</span>
+            <small style="font-weight:800;font-size:11px;color:var(--d-ink)">{{ platelets_progress_pct }}%</small>
+          </div>
+          <div class="cd-bar-track" style="max-width:100%;height:6px">
+            <div class="cd-bar-fill" style="width:{{ platelets_progress_pct }}%;background:linear-gradient(90deg,#d97706,#fbbf24)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--d-ink-secondary);margin-top:6px">
+            <span>متبقي: {{ platelets_days_remaining }} يوم</span>
+            <span>العودة: {{ profile.next_platelets_eligibility_date|date:'d M'|default:'—' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% else %}
+  <!-- ⏳ PENDING -->
+  <section class="status-hero st-amber">
+    <div class="hero-center">
+      <div class="status-pill"><span class="pulse-dot"></span> حسابك قيد التدقيق الطبي لدى الإدارة الجامعية</div>
+      <h2 class="hero-title">طلبك مسجل بنجاح وهو قيد المراجعة والاعتماد</h2>
+      <p class="hero-desc">
+        يقوم المشرف الطبي بمراجعة بياناتك والتأكد من مطابقة الزمرة ورقم التسجيل الجامعي.
+        فور الاعتماد سيتحول حسابك مباشرة إلى اللون الأخضر 🟢.
+      </p>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ═══ 3. METRIC TILES ═══ -->
+  <div class="metrics-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+    <div class="m-tile">
+      <div class="m-tile-head">
+        <div class="m-tile-icon ic-ruby"><i class="fa-solid fa-droplet"></i></div>
+        <span class="m-tile-tag">فصيلة الدم الرسمية</span>
+      </div>
+      <div class="m-tile-val">{{ profile.blood_group }}</div>
+      <div class="m-tile-label">{{ profile.whole_blood_role_badge|truncatechars:28 }}</div>
+      <div class="m-tile-sub">صفائح: {{ profile.platelets_role_badge|truncatechars:28 }}</div>
+    </div>
+    <div class="m-tile">
+      <div class="m-tile-head">
+        <div class="m-tile-icon ic-ruby"><i class="fa-solid fa-hand-holding-droplet"></i></div>
+        <span class="m-tile-tag">تبرعات الدم الكامل</span>
+      </div>
+      <div class="m-tile-val">{{ blood_donations_count }} <span>تبرعات</span></div>
+      <div class="m-tile-label">حجم الدم: {{ volume_ml }} مل</div>
+      <div class="m-tile-sub">فترة الراحة الطبية: 3 أشهر</div>
+    </div>
+    <div class="m-tile">
+      <div class="m-tile-head">
+        <div class="m-tile-icon" style="background:rgba(245,158,11,0.15);color:#fbbf24"><i class="fa-solid fa-vial"></i></div>
+        <span class="m-tile-tag">تبرعات الصفائح الدموية</span>
+      </div>
+      <div class="m-tile-val" style="color:#fbbf24">{{ platelets_donations_count }} <span>تبرعات</span></div>
+      <div class="m-tile-label">لأقسام الأورام واللوكيميا</div>
+      <div class="m-tile-sub">فترة الراحة الطبية: شهر واحد (30 يوماً)</div>
+    </div>
+    <div class="m-tile">
+      <div class="m-tile-head">
+        <div class="m-tile-icon ic-green"><i class="fa-solid fa-heart-pulse"></i></div>
+        <span class="m-tile-tag">الأثر الإنساني</span>
+      </div>
+      <div class="m-tile-val">{{ lives_saved }} <span>أرواح</span></div>
+      <div class="m-tile-label">أرواح ساهمت في إنقاذها</div>
+      <div class="m-tile-sub">دم كامل + صفائح دموية علاجية</div>
+    </div>
+  </div>
+
+  <!-- ═══ 4. TWIN CARDS: DUAL COMPATIBILITY + CHECKLIST ═══ -->
+  <div class="twin-grid">
+    <!-- Interactive Dual Biological Compatibility Switcher -->
+    <div class="panel-card">
+      <div>
+        <!-- Card Header with Switcher Tabs -->
+        <div class="panel-title-bar" style="flex-direction:column;align-items:stretch;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2><i class="fa-solid fa-shuffle" style="color:#e11d48"></i> دليل التوافق البيولوجي لزمرتك ({{ profile.blood_group }})</h2>
+            <span style="font-size:10px;font-weight:700;color:var(--d-ink-secondary);background:rgba(255,255,255,.05);padding:3px 8px;border-radius:6px">معايير دولية</span>
+          </div>
+
+          <!-- Track Switcher Tabs -->
+          <div style="display:flex;gap:6px;background:rgba(255,255,255,0.03);padding:4px;border-radius:12px;border:1px solid var(--d-border)">
+            <button type="button" id="tabCompatBloodBtn" onclick="switchCompatTrack('blood')" style="flex:1;padding:8px 10px;font-size:11.5px;font-weight:700;border-radius:9px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;transition:all .2s ease">
+              <i class="fa-solid fa-droplet"></i> كريات الدم (RBC)
+            </button>
+            <button type="button" id="tabCompatPlateletsBtn" onclick="switchCompatTrack('platelets')" style="flex:1;padding:8px 10px;font-size:11.5px;font-weight:700;border-radius:9px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--d-ink-secondary);transition:all .2s ease">
+              <i class="fa-solid fa-vial" style="color:#fbbf24"></i> الصفائح الدموية (Platelets)
+            </button>
+          </div>
+        </div>
+
+        <!-- TRACK 1: WHOLE BLOOD (RBC) COMPATIBILITY VIEW -->
+        <div id="compatBloodView">
+          <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fb7185;background:rgba(225,29,72,.1);border:1px solid rgba(225,29,72,.25);padding:4px 10px;border-radius:8px;margin-bottom:12px">
+            <i class="fa-solid fa-shield-heart"></i> {{ compatibility.role|default:profile.whole_blood_role_badge }}
+          </div>
+
+          <div class="compat-zone">
+            <div class="compat-block">
+              <div class="compat-label">
+                <i class="fa-solid fa-arrow-up-from-bracket" style="color:#10b981"></i>
+                تمنح كريات الدم الحمراء بأمان إلى:
+              </div>
+              <div class="compat-pills">
+                {% for g in compatibility.give %}<span class="bp bp-give">{{ g }}</span>{% empty %}<span style="color:var(--d-ink-secondary);font-size:11px">—</span>{% endfor %}
+              </div>
+            </div>
+            <div class="compat-block">
+              <div class="compat-label">
+                <i class="fa-solid fa-arrow-down-to-bracket" style="color:#3b82f6"></i>
+                تستقبل كريات دم حمراء بأمان من:
+              </div>
+              <div class="compat-pills">
+                {% for g in compatibility.receive %}<span class="bp bp-receive">{{ g }}</span>{% empty %}<span style="color:var(--d-ink-secondary);font-size:11px">—</span>{% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="panel-note">
+            <i class="fa-solid fa-circle-info" style="color:#e11d48"></i>
+            نظام مستضدات كريات الدم الحمراء (ABO &amp; Rh). فصيلة O- هي المعطي العام للدم عالمياً.
+          </div>
+        </div>
+
+        <!-- TRACK 2: PLATELETS & PLASMA APHERESIS VIEW -->
+        <div id="compatPlateletsView" style="display:none">
+          <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);padding:4px 10px;border-radius:8px;margin-bottom:12px">
+            <i class="fa-solid fa-star"></i> {{ platelets_compatibility.role|default:profile.platelets_role_badge }}
+          </div>
+
+          <div class="compat-zone">
+            <div class="compat-block" style="border-color:rgba(245,158,11,.25)">
+              <div class="compat-label" style="color:#fbbf24">
+                <i class="fa-solid fa-arrow-up-from-bracket" style="color:#fbbf24"></i>
+                تمنح الصفائح الدموية والبلازما بأمان إلى:
+              </div>
+              <div class="compat-pills">
+                {% for g in platelets_compatibility.give %}
+                <span class="bp" style="background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.3)">{{ g }}</span>
+                {% empty %}<span style="color:var(--d-ink-secondary);font-size:11px">—</span>{% endfor %}
+              </div>
+            </div>
+            <div class="compat-block">
+              <div class="compat-label">
+                <i class="fa-solid fa-arrow-down-to-bracket" style="color:#3b82f6"></i>
+                تستقبل صفائح دموية بأمان عند الحاجة من:
+              </div>
+              <div class="compat-pills">
+                {% for g in platelets_compatibility.receive %}<span class="bp bp-receive">{{ g }}</span>{% empty %}<span style="color:var(--d-ink-secondary);font-size:11px">—</span>{% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Scientific Inversion Callout -->
+          <div style="background:rgba(245,158,11,.05);border:1px dashed rgba(245,158,11,.3);border-radius:12px;padding:12px;margin-top:12px;font-size:11px;line-height:1.7;color:var(--d-ink)">
+            <i class="fa-solid fa-lightbulb" style="color:#fbbf24;margin-left:5px"></i>
+            <b>قاعدة التوافق المعكوس للصفائح:</b> تُعد زمرة <b>AB</b> هي المعطي العام الشامل للصفائح والبلازما (Universal Platelet Donor) لأن بلازماها خالية تماماً من الأجسام المضادة!
+            <div style="color:var(--d-ink-secondary);margin-top:4px">{{ platelets_compatibility.notes }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-Donation Checklist -->
+    <div class="panel-card">
+      <div>
+        <div class="panel-title-bar">
+          <h2><i class="fa-solid fa-clipboard-check" style="color:#10b981"></i> فحص الجاهزية الذاتي السريع (قبل التوجه)</h2>
+          <span id="readinessStatusPill" style="font-size:10.5px;font-weight:700;color:#10b981;background:rgba(16,185,129,.1);padding:3px 9px;border-radius:8px">4/4 جاهز</span>
+        </div>
+        <div class="checklist">
+          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>العمر بين 18 و 65 سنة والوزن فوق 50 كيلوغرام</span></label>
+          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>نلت قسطاً كافياً من النوم (6 ساعات على الأقل) الليلة الماضية</span></label>
+          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>تناولت وجبة خفيفة وشربت كمية كافية من الماء والسوائل</span></label>
+          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>لا تتناول مضادات حيوية أو مسيلات دم (أسبرين قبل 48 ساعة للصفائح)</span></label>
+        </div>
+      </div>
+      <div class="panel-note">
+        <i class="fa-solid fa-shield-heart" style="color:#10b981"></i>
+        سلامتك هي أولويتنا القصوى، ويتم قياس الضغط ونسبة الهيموغلوبين قبل كل تبرع.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 4.5. SMART GAMIFICATION & MILESTONES (نظام التكريم والتحفيز الطلابي الذكي) ═══ -->
+  <section style="margin-bottom:30px">
+    <div style="background:var(--d-surface);border:1px solid var(--d-border);border-radius:20px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden">
+      <!-- Ambient top aura line -->
+      <div style="position:absolute;top:0;left:0;width:100%;height:4px;background:linear-gradient(90deg, #cd7f32, #94a3b8, #fbbf24, #38bdf8)"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div>
+          <h2 style="font-size:16px;font-weight:800;color:var(--d-ink);display:flex;align-items:center;gap:8px;margin:0 0 4px">
+            <i class="fa-solid fa-trophy" style="color:#fbbf24"></i>
+            نظام التكريم والتحفيز الطلابي الذكي
+            <span style="font-size:11px;font-weight:700;color:{{ profile.milestone.color }};background:{{ profile.milestone.bg_color }};padding:2px 8px;border-radius:6px;border:1px solid {{ profile.milestone.border_color }}">
+              {{ profile.milestone.badge_icon }} {{ profile.milestone.name }}
+            </span>
+          </h2>
+          <p style="font-size:11.5px;color:var(--d-ink-secondary);margin:0">
+            {{ profile.milestone.tier_title }} • ارتقِ في سلم الشرف الجامعي بإنقاذ الأرواح
+          </p>
+        </div>
+
+        <!-- Progress to Next Tier -->
+        <div style="text-align:left">
+          <div style="font-size:11px;color:var(--d-ink-secondary)">
+            {% if profile.milestone.next_needed > 0 %}
+              متبقي <b>{{ profile.milestone.next_needed }}</b> تبرع للترقية القادمة
+            {% else %}
+              <span style="color:#38bdf8;font-weight:700">أعلى وسام شرفي متاح 💎</span>
+            {% endif %}
+          </div>
+          <div style="font-family:'Manrope';font-weight:800;font-size:13px;color:var(--d-ink)">
+            {{ donations_count }} تبرعات معتمدة
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Milestone Progress Bar -->
+      <div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--d-ink-secondary);margin-bottom:6px">
+          <span>المسار التكريمي نحو الوسام التالي:</span>
+          <span style="font-family:'Manrope';font-weight:700">{{ profile.milestone.progress_pct }}%</span>
+        </div>
+        <div style="height:8px;width:100%;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden;border:1px solid var(--d-border)">
+          <div style="height:100%;width:{{ profile.milestone.progress_pct }}%;background:linear-gradient(90deg, {{ profile.milestone.color }}, #fbbf24);border-radius:999px;transition:width 0.5s ease"></div>
+        </div>
+      </div>
+
+      <!-- The 4 Tier Cards Grid -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+        {% for b in badges %}
+        <div style="background:rgba(255,255,255,0.02);border:1px solid {% if b.unlocked %}rgba(245,158,11,0.35){% else %}var(--d-border){% endif %};border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px;opacity:{% if b.unlocked %}1{% else %}0.45{% endif %};transition:all 0.2s;position:relative">
+          {% if b.unlocked %}
+          <div style="position:absolute;top:8px;left:8px;width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981" title="وسام مكتسب"></div>
+          {% endif %}
+          <div style="width:44px;height:44px;border-radius:12px;background:{% if b.unlocked %}rgba(245,158,11,0.15){% else %}rgba(255,255,255,0.03){% endif %};color:{{ b.color }};display:grid;place-items:center;font-size:20px;flex-shrink:0">
+            <i class="{{ b.icon }}"></i>
+          </div>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--d-ink);display:flex;align-items:center;gap:6px">
+              {{ b.title }}
+              {% if b.unlocked %}<i class="fa-solid fa-circle-check" style="color:#10b981;font-size:11px"></i>{% endif %}
+            </div>
+            <small style="font-size:10.5px;color:var(--d-ink-secondary);display:block;margin-top:2px">{{ b.desc }}</small>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 4.7. WORLD-CLASS PLATELET CLINICAL CENTER ═══ -->
+  <section style="margin-bottom:30px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="font-size:16px;font-weight:800;color:var(--d-ink);display:flex;align-items:center;gap:8px;margin:0">
+        <i class="fa-solid fa-vial-circle-check" style="color:#fbbf24"></i>
+        المنظومة الإكلينيكية للتبرع بالصفائح الدموية (Platelet Apheresis Center)
+      </h2>
+      <span style="font-size:11px;font-weight:700;color:#fbbf24;background:rgba(245,158,11,.1);padding:3px 9px;border-radius:8px">
+        معايير بنوك الدم الدولية
+      </span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+      <!-- Card 1: What is Apheresis -->
+      <div style="background:var(--d-surface);border:1px solid var(--d-border);border-radius:18px;padding:20px;position:relative;overflow:hidden">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(245,158,11,.12);color:#fbbf24;display:grid;place-items:center;font-size:16px;margin-bottom:14px">
+          <i class="fa-solid fa-microscope"></i>
+        </div>
+        <h3 style="font-size:13.5px;font-weight:800;color:var(--d-ink);margin:0 0 6px">ما هي فصادة الصفائح (Apheresis)؟</h3>
+        <p style="font-size:11.5px;color:var(--d-ink-secondary);line-height:1.7;margin:0">
+          تقنية طبية متطورة تفصل الصفائح النقية وتُعيد باقي مكونات الدم إلى جسمك مباشرة. تتجدد الصفائح الطبيعية في نخاع العظم خلال 48 إلى 72 ساعة، مما يسمح بالتبرع كل 30 يوماً بأمان تام لحماية صحتك.
+        </p>
+      </div>
+
+      <!-- Card 2: 5-Day Shelf Life -->
+      <div style="background:var(--d-surface);border:1px solid var(--d-border);border-radius:18px;padding:20px;position:relative;overflow:hidden">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(239,68,68,.12);color:#fb7185;display:grid;place-items:center;font-size:16px;margin-bottom:14px">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <h3 style="font-size:13.5px;font-weight:800;color:var(--d-ink);margin:0 0 6px">صلاحية 5 أيام فقط (أهمية الاستجابة)</h3>
+        <p style="font-size:11.5px;color:var(--d-ink-secondary);line-height:1.7;margin:0">
+          على عكس كريات الدم الحمراء التي تدوم 42 يوماً، فإن عمر الصفائح الدموية 5 أيام فقط. لذلك لا يمكن تخزينها طويلاً، ويعتمد بنك الدم كلياً على قائمة المتبرعين المستعدين للنداءات الفورية عند الحالات الحرجة.
+        </p>
+      </div>
+
+      <!-- Card 3: Oncology & Leukemia Lifeline -->
+      <div style="background:var(--d-surface);border:1px solid var(--d-border);border-radius:18px;padding:20px;position:relative;overflow:hidden">
+        <div style="width:38px;height:38px;border-radius:10px;background:rgba(16,185,129,.12);color:#34d399;display:grid;place-items:center;font-size:16px;margin-bottom:14px">
+          <i class="fa-solid fa-ribbon"></i>
+        </div>
+        <h3 style="font-size:13.5px;font-weight:800;color:var(--d-ink);margin:0 0 6px">شريان الحياة لمرضى السرطان واللوكيميا</h3>
+        <p style="font-size:11.5px;color:var(--d-ink-secondary);line-height:1.7;margin:0">
+          العلاج الكيميائي يُهبط إنتاج الصفائح في الجسم؛ وتبرعك الواحد بالصفائح يوفر جرعة كاملة تعادل ما يستخلَص من 6 متبرعين بالدم الكامل، مما يوقف النزيف وينقذ حياة مريض السرطان بشكل حاسم.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 5. CREDENTIAL SHOWCASE ═══ -->
+  <section class="cred-section">
+    <h2 class="cred-section-title">
+      <i class="fa-solid fa-id-card" style="color:#e11d48"></i>
+      بطاقة المتبرع الرقمية المعتمدة
+    </h2>
+    <div class="cred-grid">
+      <!-- 3D Holographic Card -->
+      <div class="pass-viewport">
+        <div class="holo-pass" id="donorInteractivePass">
+          <div class="pass-top">
+            <div class="pass-brand-block">
+              <span class="pass-brand-dot"><i class="fa-solid fa-droplet"></i></span>
+              <div><b>UNI BLOOD ID</b><small>بنك الدم الجامعي</small></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              {% if profile.milestone.code != 'starter' %}
+              <span style="font-size:10px;font-weight:800;background:{{ profile.milestone.bg_color }};border:1px solid {{ profile.milestone.border_color }};color:{{ profile.milestone.color }};padding:3px 8px;border-radius:8px;backdrop-filter:blur(6px);white-space:nowrap" title="{{ profile.milestone.tier_title }}">
+                {{ profile.milestone.badge_icon }} {{ profile.milestone.name }}
+              </span>
+              {% endif %}
+              <div class="pass-blood-badge">{{ profile.blood_group }}</div>
+            </div>
+          </div>
+          <div class="pass-body">
+            <div class="pass-chip"></div>
+            <div class="pass-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+            <div class="pass-reg">REG ID: {{ profile.registration_number }}</div>
+          </div>
+          <div class="pass-bottom">
+            <div class="pass-meta-col">
+              <small>{{ profile.faculty.name }}</small>
+              <small style="color:{% if profile.is_available %}#4ade80{% else %}#f87171{% endif %};font-weight:700;margin-top:3px">
+                {% if profile.is_available %}● مؤهل للتبرع فوراً (أخضر 🟢){% else %}● في فترة راحة بيولوجية (أحمر 🔴){% endif %}
+              </small>
+            </div>
+            <div class="pass-qr" title="رمز التحقق الرقمي المعتمد">
+              {% if profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% else %}<i class="fa-solid fa-qrcode" style="color:#000;font-size:24px"></i>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info & Actions -->
+      <div class="cred-info">
+        <h3>بطاقة هويتك الطبية الرسمية</h3>
+        <p>
+          هذه البطاقة معتمدة رسمياً لدى بنك الدم ومصالح حقن الدم الاستشفائية بالولاية.
+          تتضمن رمز QR مشفر للتحقق الفوري من الهوية الطبية والأهلية.
+        </p>
+        <div class="cred-checks">
+          <div class="cred-check"><i class="fa-solid fa-circle-check"></i> معتمدة من عمادة شؤون الطلاب وبنك الدم الجامعي</div>
+          <div class="cred-check"><i class="fa-solid fa-circle-check"></i> تحديث تلقائي لحالة الجاهزية عبر السجل البيولوجي</div>
+          <div class="cred-check"><i class="fa-solid fa-circle-check"></i> أولوية في الاستقبال الطبي وشهادات التقدير السنوية</div>
+        </div>
+        {% if donations_count %}
+        <div class="cred-btns">
+          <button class="btn-solid btn-amber" type="button" onclick="openCertificate()">
+            <i class="fa-solid fa-award"></i> عرض شهادة الشكر والتقدير
+          </button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 6. DONATION HISTORY TABLE ═══ -->
+  {% if profile.donations.exists %}
+  <section class="history-section">
+    <div class="history-head">
+      <h2><i class="fa-solid fa-clock-rotate-left" style="color:#e11d48"></i> سجل عمليات التبرع المؤكدة</h2>
+      <span class="history-count">{{ donations_count }} تبرعات مسجلة</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>تاريخ التبرع</th>
+            <th>نوع العملية</th>
+            <th>المشرف الطبي المعتمد</th>
+            <th>حالة العملية</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in profile.donations.all %}
+          <tr>
+            <td style="font-family:'Manrope';font-weight:600">{{ d.donation_date|date:'Y/m/d' }}</td>
+            <td>
+              {% if d.donation_type == 'PLATELETS' %}
+              <span style="color:#fbbf24;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+                <i class="fa-solid fa-vial"></i> تبرع بالصفائح الدموية 🟡
+              </span>
+              {% else %}
+              <span style="color:#fb7185;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+                <i class="fa-solid fa-droplet"></i> تبرع بالدم الكامل 🩸
+              </span>
+              {% endif %}
+            </td>
+            <td style="color:var(--d-ink-secondary)">{{ d.confirmed_by.get_full_name|default:'مدير المنصة' }}</td>
+            <td><span class="badge-confirmed"><i class="fa-solid fa-circle-check"></i> مؤكد رسمياً</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ═══ 7. NOTIFICATIONS ═══ -->
+  {% if profile.notices.exists %}
+  <section class="notif-section">
+    <div class="notif-head">
+      <h2><i class="fa-solid fa-bell" style="color:#f59e0b"></i> الإشعارات والتنبيهات الطبية</h2>
+    </div>
+    {% for n in profile.notices.all %}
+    <div class="notif-item">
+      <div class="notif-icon"><i class="fa-solid fa-bell"></i></div>
+      <div class="notif-body">
+        <b>{{ n.title }}</b>
+        <p>{{ n.message }}</p>
+        <small>{{ n.created_at|date:'Y/m/d H:i' }}</small>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="portal-footer">
+    <i class="fa-solid fa-droplet" style="color:#e11d48"></i>
+    UNI BLOOD — بنك الدم الجامعي — المنظومة الذكية {{ today|date:'Y' }}
+  </footer>
+
+</div>
+
+<!-- ═══ CERTIFICATE MODAL ═══ -->
+<div class="cert-modal no-print" id="certificateModal" onclick="closeCertificateOnBackdrop(event)">
+  <div class="cert-sheet">
+    <div style="text-align:center;border-bottom:2px solid #8f1428;padding-bottom:18px;margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;color:#666">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+      <div style="font-size:14px;font-weight:800;color:#8f1428;margin:4px 0">جامعة قاصدي مرباح ورقلة — منصة UNI BLOOD</div>
+      <h2 style="font-size:26px;font-weight:800;margin:12px 0 0;color:#18151c">شـهـادة شـكـر وتـقـديـر</h2>
+      <p style="font-size:11px;color:#888;margin:2px 0 0">CERTIFICATE OF RECOGNITION &amp; GRATITUDE</p>
+    </div>
+    <div style="text-align:center;line-height:2.2;font-size:13.5px;margin:25px 0">
+      تتقدم إدارة جامعة قاصدي مرباح ورقلة ومنظومة بنك الدم الجامعية بأسمى عبارات الشكر والامتنان للطالب(ة) المتبرع(ة):
+      <br>
+      <span style="font-size:22px;font-weight:800;color:#8f1428;display:inline-block;padding:3px 18px;border-bottom:2px dashed #8f1428">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </span>
+      <br>
+      فصيلة الدم: <b>{{ profile.blood_group }}</b> &nbsp;|&nbsp; الكلية: <b>{{ profile.faculty.name }}</b>
+      <br>
+      تقديراً لعطائه السخي ومشاركته النبيلة في إنقاذ الأرواح وإحياء الأمل في المستشفيات الجامعية.
+    </div>
+    <div class="cert-seal"><i class="fa-solid fa-droplet"></i></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:35px;font-size:10.5px">
+      <div style="text-align:right">
+        <b>رقم الاعتماد الجامعي</b>
+        <div style="font-family:'Manrope';color:#666;margin-top:2px">{{ profile.registration_number }}</div>
+        <div style="font-size:9.5px;color:#16845a;margin-top:2px"><i class="fa-solid fa-circle-check"></i> متبرع جامعي موثق</div>
+      </div>
+      <div style="text-align:center">
+        {% if profile.qr_code_svg %}
+        <div style="width:58px;height:58px;margin:0 auto 3px;padding:2px;border:1px solid #e5dfe1;border-radius:6px;background:#fff">
+          {{ profile.qr_code_svg|safe }}
+        </div>
+        <span style="font-size:8px;color:#888;display:block">تحقق رقمي موثق</span>
+        {% endif %}
+      </div>
+      <div style="text-align:left">
+        <b>التاريخ: {{ today|date:'d F Y' }}</b>
+        <div style="color:#888;margin-top:2px">عمادة شؤون الطلاب وبنك الدم الجامعي</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:30px" class="no-print">
+      <button class="btn-solid btn-ruby" type="button" onclick="window.print()">
+        <i class="fa-solid fa-print"></i> طباعة الشهادة الرسمية
+      </button>
+      <button class="btn-g" type="button" onclick="closeCertificate()" style="margin-right:8px">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ACCOUNT SETTINGS MODAL ═══ -->
+<div class="cert-modal" id="settingsModal" onclick="closeSettingsOnBackdrop(event)">
+  <div style="max-width:540px;width:100%;background:var(--d-surface-raised);border:1px solid var(--d-border);border-radius:24px;padding:32px 28px;box-shadow:0 25px 60px rgba(0,0,0,0.4);position:relative;max-height:90vh;overflow-y:auto;color:var(--d-ink)">
+    <!-- Modal Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--d-border)">
+      <div>
+        <span style="font-size:11px;font-weight:700;color:var(--d-ruby)"><i class="fa-solid fa-gear"></i> المنظومة الذكية</span>
+        <h3 style="margin:2px 0 0;font-size:18px;font-weight:800;color:var(--d-ink)">إعدادات الحساب الجامعي</h3>
+      </div>
+      <button class="btn-g btn-g-icon" type="button" onclick="closeSettingsModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Settings Tabs -->
+    <div style="display:flex;gap:8px;margin-bottom:20px;background:rgba(255,255,255,0.03);padding:4px;border-radius:12px;border:1px solid var(--d-border)">
+      <button type="button" id="tabContactBtn" onclick="switchSettingsTab('contact')" class="btn-g" style="flex:1;justify-content:center;font-size:11.5px;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;border:none">
+        <i class="fa-solid fa-address-card"></i> بيانات الاتصال
+      </button>
+      <button type="button" id="tabSecurityBtn" onclick="switchSettingsTab('security')" class="btn-g" style="flex:1;justify-content:center;font-size:11.5px;background:transparent;color:var(--d-ink-secondary)">
+        <i class="fa-solid fa-lock"></i> تغيير كلمة المرور
+      </button>
+    </div>
+
+    <!-- Tab 1: Contact Details Form -->
+    <div id="tabContactContent">
+      <form method="post" action="{% url 'profile' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">الاسم</label>
+            <input type="text" name="first_name" value="{{ profile_form.first_name.value|default:request.user.first_name }}" required style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:inherit;font-size:12px;outline:none;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">اللقب</label>
+            <input type="text" name="last_name" value="{{ profile_form.last_name.value|default:request.user.last_name }}" required style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:inherit;font-size:12px;outline:none;box-sizing:border-box">
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">البريد الإلكتروني المعتمد</label>
+          <input type="email" name="email" value="{{ profile_form.email.value|default:request.user.email }}" required style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:inherit;font-size:12px;outline:none;box-sizing:border-box">
+        </div>
+
+        <div style="margin-bottom:14px">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">رقم الهاتف (الجزائر)</label>
+          <input type="tel" name="phone" value="{{ profile_form.phone.value|default:profile.phone }}" required placeholder="06XXXXXXXX" style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:'Manrope';direction:ltr;font-size:12px;outline:none;box-sizing:border-box">
+        </div>
+
+        <div style="margin:14px 0 20px;padding:12px;background:rgba(255,255,255,0.02);border:1px solid var(--d-border);border-radius:12px">
+          <label style="display:flex;align-items:center;gap:10px;font-size:11.5px;cursor:pointer">
+            <input type="checkbox" name="contact_consent" value="true" {% if profile_form.contact_consent.value or profile.contact_consent %}checked{% endif %} style="accent-color:var(--d-ruby);width:16px;height:16px">
+            <span>أوافق على تلقي نداءات استغاثة عاجلة عبر واتساب عند حاجة المستشفى لزمرتي</span>
+          </label>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn-solid btn-ruby" style="flex:1;justify-content:center;font-size:12px">
+            <i class="fa-solid fa-check"></i> حفظ تعديلات الاتصال
+          </button>
+          <button type="button" class="btn-g" onclick="closeSettingsModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tab 2: Password Change Form -->
+    <div id="tabSecurityContent" style="display:none">
+      <form method="post" action="{% url 'profile' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_password">
+
+        <div style="margin-bottom:12px">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">كلمة المرور الحالية</label>
+          <input type="password" name="old_password" required placeholder="أدخل كلمة المرور الحالية" style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:inherit;font-size:12px;outline:none;box-sizing:border-box">
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">كلمة المرور الجديدة</label>
+          <input type="password" name="new_password1" required placeholder="8 أحرف على الأقل" style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:inherit;font-size:12px;outline:none;box-sizing:border-box">
+        </div>
+
+        <div style="margin-bottom:16px">
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--d-ink-secondary);margin-bottom:4px">تأكيد كلمة المرور الجديدة</label>
+          <input type="password" name="new_password2" required placeholder="أعد إدخال كلمة المرور" style="width:100%;height:40px;border-radius:10px;border:1px solid var(--d-border);background:rgba(255,255,255,0.02);color:var(--d-ink);padding:0 12px;font-family:inherit;font-size:12px;outline:none;box-sizing:border-box">
+        </div>
+
+        <div style="margin-bottom:18px;padding:10px 12px;background:rgba(255,255,255,0.02);border:1px dashed var(--d-border);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:11px;color:var(--d-ink-secondary)">هل نسيت كلمة المرور الحالية؟</span>
+          <a href="{% url 'password_reset' %}" style="font-size:11px;font-weight:700;color:var(--d-ruby);text-decoration:none;display:inline-flex;align-items:center;gap:4px">
+            <i class="fa-solid fa-key"></i> طلب رابط استعادة فوري
+          </a>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn-solid btn-ruby" style="flex:1;justify-content:center;font-size:12px">
+            <i class="fa-solid fa-shield-check"></i> حفظ كلمة المرور الجديدة
+          </button>
+          <button type="button" class="btn-g" onclick="closeSettingsModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Biological Compatibility Track Switcher (Blood vs Platelets)
+  function switchCompatTrack(track) {
+    const bloodView = document.getElementById('compatBloodView');
+    const pltView = document.getElementById('compatPlateletsView');
+    const bloodBtn = document.getElementById('tabCompatBloodBtn');
+    const pltBtn = document.getElementById('tabCompatPlateletsBtn');
+
+    if (!bloodView || !pltView || !bloodBtn || !pltBtn) return;
+
+    if (track === 'blood') {
+      bloodView.style.display = 'block';
+      pltView.style.display = 'none';
+      bloodBtn.style.background = 'linear-gradient(135deg,#e11d48,#be123c)';
+      bloodBtn.style.color = '#fff';
+      pltBtn.style.background = 'transparent';
+      pltBtn.style.color = 'var(--d-ink-secondary)';
+    } else {
+      bloodView.style.display = 'none';
+      pltView.style.display = 'block';
+      pltBtn.style.background = 'linear-gradient(135deg,#d97706,#b45309)';
+      pltBtn.style.color = '#fff';
+      bloodBtn.style.background = 'transparent';
+      bloodBtn.style.color = 'var(--d-ink-secondary)';
+    }
+  }
+
+  // Settings Modal Controls
+  function openSettingsModal() { document.getElementById('settingsModal').classList.add('active'); }
+  function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('active'); }
+  function closeSettingsOnBackdrop(e) { if (e.target.id === 'settingsModal') closeSettingsModal(); }
+
+  function switchSettingsTab(tab) {
+    const contactTab = document.getElementById('tabContactContent');
+    const secTab = document.getElementById('tabSecurityContent');
+    const contactBtn = document.getElementById('tabContactBtn');
+    const secBtn = document.getElementById('tabSecurityBtn');
+
+    if (tab === 'contact') {
+      contactTab.style.display = 'block';
+      secTab.style.display = 'none';
+      contactBtn.style.background = 'linear-gradient(135deg,#e11d48,#be123c)';
+      contactBtn.style.color = '#fff';
+      contactBtn.style.border = 'none';
+      secBtn.style.background = 'transparent';
+      secBtn.style.color = 'var(--d-ink-secondary)';
+      secBtn.style.border = 'none';
+    } else {
+      contactTab.style.display = 'none';
+      secTab.style.display = 'block';
+      secBtn.style.background = 'linear-gradient(135deg,#e11d48,#be123c)';
+      secBtn.style.color = '#fff';
+      secBtn.style.border = 'none';
+      contactBtn.style.background = 'transparent';
+      contactBtn.style.color = 'var(--d-ink-secondary)';
+      contactBtn.style.border = 'none';
+    }
+  }
+
+  // Auto-open settings if directed via URL query
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('settings') || urlParams.get('open_settings')) {
+    openSettingsModal();
+    if (urlParams.get('tab') === 'security') {
+      switchSettingsTab('security');
+    }
+  }
+
+  // Certificate Modal
+  function openCertificate() { document.getElementById('certificateModal').classList.add('active') }
+  function closeCertificate() { document.getElementById('certificateModal').classList.remove('active') }
+  function closeCertificateOnBackdrop(e) { if (e.target.id === 'certificateModal') closeCertificate() }
+
+  // Checklist
+  function toggleCheckItem(cb) {
+    const row = cb.closest('.ck-row');
+    if (row) row.classList.toggle('ck-on', cb.checked);
+    const total = document.querySelectorAll('.checklist input[type="checkbox"]').length;
+    const checked = document.querySelectorAll('.checklist input[type="checkbox"]:checked').length;
+    const pill = document.getElementById('readinessStatusPill');
+    if (pill) {
+      pill.textContent = checked + '/' + total + ' ' + (checked === total ? 'جاهز بالكامل' : 'مستوفى');
+      pill.style.color = checked === total ? '#10b981' : '#f59e0b';
+      pill.style.background = checked === total ? 'rgba(16,185,129,.1)' : 'rgba(245,158,11,.1)';
+    }
+  }
+
+  // 3D Tilt Effect on Digital Pass
+  document.addEventListener('DOMContentLoaded', () => {
+    const pass = document.getElementById('donorInteractivePass');
+    if (!pass) return;
+    const vp = pass.parentElement;
+    vp.addEventListener('mousemove', (e) => {
+      const r = vp.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const rx = ((y - r.height/2) / (r.height/2)) * -8;
+      const ry = ((x - r.width/2) / (r.width/2)) * 8;
+      pass.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02,1.02,1.02)`;
+    });
+    vp.addEventListener('mouseleave', () => {
+      pass.style.transform = 'rotateX(0) rotateY(0) scale3d(1,1,1)';
+    });
+  });
+</script>
+{% endblock %}

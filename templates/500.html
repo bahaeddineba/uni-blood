@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}حدث خطأ غير متوقع (500) | UNI BLOOD{% endblock %}
+
+{% block extra_head %}
+<style>
+.error-page-shell {
+  min-height: 85vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+  background: var(--bg);
+  text-align: center;
+}
+.error-card {
+  max-width: 520px;
+  background: var(--glass-bg);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 50px 35px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+.error-number {
+  font-family: 'Manrope', sans-serif;
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  color: #dc2626;
+  margin-bottom: 12px;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="error-page-shell">
+  <div class="error-card">
+    <div class="error-number">500</div>
+    <span class="section-kicker"><i class="fa-solid fa-server"></i> خطأ في النظام</span>
+    <h2 style="font-size:24px;margin:8px 0 14px;font-weight:800">حدث خطأ غير متوقع في الخادم</h2>
+    <p style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:30px">
+      نعتذر عن هذا الخطأ المؤقت. تم تسجيل الحادثة وسيقوم الفريق التقني بمعالجتها فوراً.
+      يرجى إعادة المحاولة لاحقاً أو العودة للرئيسية.
+    </p>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-primary btn-lg" href="/">
+        <i class="fa-solid fa-house"></i> العودة للرئيسية
+      </a>
+      <button class="btn btn-outline btn-lg" onclick="window.location.reload()">
+        <i class="fa-solid fa-rotate-right"></i> إعادة المحاولة
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

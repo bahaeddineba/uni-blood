@@ -1,0 +1,610 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إنشاء حساب متبرع جديد | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ══════════════════════════════════════════════════════════
+   UNI BLOOD — SPLIT CINEMATIC REGISTRATION EXPERIENCE
+   ══════════════════════════════════════════════════════════ */
+
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  position: relative;
+  background: #0d0c14;
+  color: #f3f4f6;
+  overflow: hidden;
+}
+
+/* ═══ RIGHT ASIDE (CRIMSON BRAND SHOWCASE) ═══ */
+.auth-aside {
+  background: radial-gradient(circle at 80% 20%, #b91c32 0%, #8f1225 45%, #590916 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  padding: 60px 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-aside-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #fff;
+}
+.auth-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+.auth-brand-text b {
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: block;
+  line-height: 1.1;
+}
+.auth-brand-text small {
+  font-family: 'Alexandria', 'Manrope', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  display: block;
+}
+
+.auth-aside-content {
+  position: relative;
+  z-index: 3;
+  margin: auto 0;
+  max-width: 480px;
+}
+
+.auth-kicker {
+  font-family: 'Alexandria', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd2d9;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(6px);
+}
+
+.auth-heading {
+  font-size: clamp(34px, 3.6vw, 48px);
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0 0 20px;
+  letter-spacing: -1px;
+}
+.auth-heading span {
+  color: #ffd2d9;
+}
+
+.auth-desc {
+  font-size: 14px;
+  line-height: 2.1;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+.auth-aside-footer {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.quote-mark {
+  font-size: 32px;
+  line-height: 1;
+  font-family: 'Manrope', serif;
+  opacity: 0.4;
+}
+.auth-aside-footer p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+}
+
+/* Watermark Circles Background */
+.auth-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.auth-decoration span {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+}
+.auth-decoration span:nth-child(1) { width: 500px; height: 500px; left: -150px; bottom: -100px; }
+.auth-decoration span:nth-child(2) { width: 700px; height: 700px; left: -220px; bottom: -180px; }
+.auth-decoration span:nth-child(3) { width: 950px; height: 950px; left: -300px; bottom: -280px; }
+
+/* ═══ LEFT MAIN (FORM EXPERIENCE) ═══ */
+.auth-main {
+  display: block;
+  overflow-y: auto;
+  padding: 50px 36px 60px;
+  position: relative;
+  background: #0d0c14;
+}
+
+.top-bar-controls {
+  position: absolute;
+  top: 28px;
+  left: 35px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+.auth-form-wrap {
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+
+.form-heading {
+  margin-bottom: 26px;
+}
+.form-kicker-red {
+  color: #fb7185;
+  font-size: 11px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+.form-heading h2 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.form-heading p {
+  font-size: 12px;
+  color: #9ca3af;
+  margin: 0;
+  line-height: 1.8;
+}
+
+/* 2-Column Grid */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+.field-label .required {
+  color: #fb7185;
+  margin-right: 2px;
+}
+
+.input-wrap-elite {
+  height: 48px;
+  background: #15131f;
+  border: 1px solid #282438;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  color: #6b7280;
+  transition: all 0.25s ease;
+}
+.input-wrap-elite:focus-within {
+  border-color: #e11d48;
+  background: #1a1626;
+  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+  color: #fb7185;
+}
+.input-wrap-elite i {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.input-wrap-elite input, .input-wrap-elite select {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+}
+.input-wrap-elite select option {
+  background: #181523;
+  color: #fff;
+}
+.input-wrap-elite input::placeholder {
+  color: #4b5563;
+}
+
+/* Consent Box */
+.consent-box {
+  background: #15131f;
+  border: 1px solid #282438;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 14px 0 20px;
+}
+.consent-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #d1d5db;
+  cursor: pointer;
+}
+.consent-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #e11d48;
+  cursor: pointer;
+}
+
+/* Submit Button */
+.btn-submit-elite {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+}
+.btn-submit-elite:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(225, 29, 72, 0.45);
+}
+
+.auth-bottom-switch {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+.auth-bottom-switch a {
+  color: #fb7185;
+  font-weight: 700;
+  text-decoration: none;
+}
+.auth-bottom-switch a:hover {
+  text-decoration: underline;
+}
+
+.auth-alert {
+  background: #2b1118;
+  border: 1px solid #5a1c27;
+  color: #fca5a5;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: 1fr; }
+  .auth-aside { display: none; }
+  .auth-main { padding: 40px 20px; }
+  .form-grid-2 { grid-template-columns: 1fr; gap: 10px; }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+
+  <!-- ═══ MAIN FORM (LEFT SIDE) ═══ -->
+  <div class="auth-main">
+    <!-- Top Controls: Theme Toggle -->
+    <div class="top-bar-controls">
+      <button type="button" onclick="toggleTheme()" class="btn btn-outline" title="تبديل المظهر" style="width:38px;height:38px;padding:0;border-radius:12px;display:grid;place-items:center;background:#15131f;border-color:#282438;color:#9ca3af">
+        <i class="fa-solid fa-moon theme-toggle-icon"></i>
+      </button>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="form-heading">
+        <span class="form-kicker-red">تسجيل جديد</span>
+        <h2>إنشاء حساب متبرع بالدم</h2>
+        <p>أدخل بياناتك للانضمام إلى قائمة المتبرعين المعتمدين بجامعة قاصدي مرباح ورقلة.</p>
+      </div>
+
+      {% if form.errors %}
+      <div class="auth-alert">
+        <div style="font-weight:700;margin-bottom:4px"><i class="fa-solid fa-circle-exclamation"></i> يرجى تصحيح الأخطاء التالية:</div>
+        <ul style="margin:0;padding-right:20px;font-size:11px">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Row 1: First Name & Last Name -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">الاسم <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-regular fa-user"></i>
+              <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" required placeholder="الاسم الشخصي">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">اللقب <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-regular fa-user"></i>
+              <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" required placeholder="اللقب العائلي">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Username & Blood Group -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">اسم المستخدم (للدخول) <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-at"></i>
+              <input type="text" name="username" value="{{ form.username.value|default:'' }}" required placeholder="مثال: ahmed_2026">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">زمرة الدم <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-droplet" style="color:#fb7185"></i>
+              <select name="blood_group" required>
+                {% for val, label in form.fields.blood_group.choices %}
+                  <option value="{{ val }}" {% if form.blood_group.value == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Phone & Email -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">رقم الهاتف <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-phone" style="color:#22c55e"></i>
+              <input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" required placeholder="06XXXXXXXX">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">البريد الإلكتروني <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" name="email" value="{{ form.email.value|default:'' }}" required placeholder="example@univ-ouargla.dz">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: University & Campus -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">الجامعة <span class="required">*</span></label>
+            <div class="input-wrap-elite" style="background:#13111c;">
+              <i class="fa-solid fa-landmark" style="color:#fb7185"></i>
+              <select name="university" id="id_university" required style="cursor:pointer">
+                {% for u in form.fields.university.queryset %}
+                  <option value="{{ u.id }}" {% if form.university.value == u.id or form.fields.university.initial == u.id %}selected{% endif %}>{{ u.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">القطب الجامعي <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-building-columns" style="color:#60a5fa"></i>
+              <select name="campus" id="id_campus" required onchange="onCampusChange(this.value)">
+                {% for c in form.fields.campus.queryset %}
+                  <option value="{{ c.id }}" {% if form.campus.value == c.id|stringformat:'s' or not form.campus.value and form.fields.campus.initial == c.id %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 5: Faculty & Student Registration ID -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">الكلية / المعهد <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-graduation-cap" style="color:#a78bfa"></i>
+              <select name="faculty" id="id_faculty" required>
+                <!-- Populated dynamically via JS -->
+              </select>
+            </div>
+            <div id="campusNotice" style="display:none;font-size:11px;color:#f87171;margin-top:6px;line-height:1.5;">
+              <i class="fa-solid fa-circle-exclamation"></i> كليات هذا القطب قيد الإدراج حالياً، يرجى اختيار "القطب الجامعي 3".
+            </div>
+          </div>
+          <div>
+            <label class="field-label">رقم التسجيل الجامعي <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-id-card"></i>
+              <input type="text" name="registration_number" value="{{ form.registration_number.value|default:'' }}" required placeholder="مثال: 39311305">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 6: Password & Confirmation -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">كلمة المرور <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" name="password1" id="regPass1" required placeholder="8 أحرف على الأقل">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">تأكيد كلمة المرور <span class="required">*</span></label>
+            <div class="input-wrap-elite">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" name="password2" id="regPass2" required placeholder="أعد إدخال كلمة المرور">
+            </div>
+          </div>
+        </div>
+
+        <!-- Consent Checkbox -->
+        <div class="consent-box">
+          <label class="consent-label">
+            <input type="checkbox" name="contact_consent" value="true" checked>
+            <span>أوافق على التواصل معي عبر الهاتف أو الواتساب عند الحاجة الطارئة لزمرة دمي بالجامعة.</span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="btn-submit-elite" type="submit">
+          <i class="fa-solid fa-user-plus"></i> إنشاء الحساب والانضمام لمجتمع المتبرعين
+        </button>
+      </form>
+
+      <!-- Switch to Login -->
+      <div class="auth-bottom-switch">
+        لديك حساب بالفعل؟ <a href="{% url 'login' %}">تسجيل الدخول مباشرة</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ASIDE BRAND SHOWCASE (RIGHT SIDE) ═══ -->
+  <div class="auth-aside">
+    <!-- Top Logo -->
+    <div class="auth-aside-top">
+      <div class="auth-brand">
+        <div class="auth-brand-logo">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+        <div class="auth-brand-text">
+          <b>UNI BLOOD</b>
+          <small>بنك الدم الجامعي</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Hero Message -->
+    <div class="auth-aside-content">
+      <div class="auth-kicker">
+        <i class="fa-solid fa-heart-pulse"></i> انضم لمنقذي الحياة
+      </div>
+      <h1 class="auth-heading">
+        سجّل كمتبرع<br>في <span>دقيقة واحدة.</span>
+      </h1>
+      <p class="auth-desc">
+        بياناتك محمية ومشفرة وفق أعلى معايير الخصوصية الجامعية. لن يتم مشاركة معلوماتك إلا عند الحاجة الطارئة لزمرة دمك لإنقاذ حياة مريض.
+      </p>
+    </div>
+
+    <!-- Bottom Quote -->
+    <div class="auth-aside-footer">
+      <span class="quote-mark">“</span>
+      <p>«ومن أحياها فكأنما أحيا الناس جميعاً» — قطرة دم منك تمنح أملاً لحياة أخرى.</p>
+    </div>
+
+    <!-- Concentric Decorative Circles -->
+    <div class="auth-decoration">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const CAMPUS_FACULTIES = {{ campus_faculties_json|safe }};
+  const PRESELECTED_FACULTY = "{{ form.faculty.value|default:'' }}";
+
+  function onCampusChange(campusId, preserveSelection = false) {
+    const facultySelect = document.getElementById('id_faculty');
+    const notice = document.getElementById('campusNotice');
+    if (!facultySelect) return;
+
+    const list = CAMPUS_FACULTIES[String(campusId)] || [];
+    facultySelect.innerHTML = '';
+
+    if (list.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '— لا توجد كليات مسجلة بهذا القطب حالياً —';
+      opt.disabled = true;
+      opt.selected = true;
+      facultySelect.appendChild(opt);
+      if (notice) notice.style.display = 'block';
+    } else {
+      if (notice) notice.style.display = 'none';
+      list.forEach((item, index) => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.name;
+        if (preserveSelection && PRESELECTED_FACULTY && String(item.id) === String(PRESELECTED_FACULTY)) {
+          opt.selected = true;
+        } else if (!preserveSelection && index === 0) {
+          opt.selected = true;
+        }
+        facultySelect.appendChild(opt);
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const campusSelect = document.getElementById('id_campus');
+    if (campusSelect) {
+      onCampusChange(campusSelect.value, true);
+    }
+  });
+</script>
+{% endblock %}

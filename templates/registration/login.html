@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تسجيل الدخول | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ══════════════════════════════════════════════════════════
+   UNI BLOOD — SPLIT CINEMATIC LOGIN EXPERIENCE
+   ══════════════════════════════════════════════════════════ */
+
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  position: relative;
+  background: #0d0c14;
+  color: #f3f4f6;
+  overflow: hidden;
+}
+
+/* ═══ RIGHT ASIDE (CRIMSON BRAND SHOWCASE) ═══ */
+.auth-aside {
+  background: radial-gradient(circle at 80% 20%, #b91c32 0%, #8f1225 45%, #590916 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  padding: 60px 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-aside-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #fff;
+}
+.auth-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+.auth-brand-text b {
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: block;
+  line-height: 1.1;
+}
+.auth-brand-text small {
+  font-family: 'Alexandria', 'Manrope', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  display: block;
+}
+
+.auth-aside-content {
+  position: relative;
+  z-index: 3;
+  margin: auto 0;
+  max-width: 480px;
+}
+
+.auth-kicker {
+  font-family: 'Alexandria', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd2d9;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(6px);
+}
+
+.auth-heading {
+  font-size: clamp(38px, 4vw, 54px);
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 20px;
+  letter-spacing: -1px;
+}
+.auth-heading span {
+  color: #ffd2d9;
+}
+
+.auth-desc {
+  font-size: 14px;
+  line-height: 2.1;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+.auth-aside-footer {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.quote-mark {
+  font-size: 32px;
+  line-height: 1;
+  font-family: 'Manrope', serif;
+  opacity: 0.4;
+}
+.auth-aside-footer p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+}
+
+/* Watermark Circles Background */
+.auth-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.auth-decoration span {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+}
+.auth-decoration span:nth-child(1) { width: 500px; height: 500px; left: -150px; bottom: -100px; }
+.auth-decoration span:nth-child(2) { width: 700px; height: 700px; left: -220px; bottom: -180px; }
+.auth-decoration span:nth-child(3) { width: 950px; height: 950px; left: -300px; bottom: -280px; }
+
+/* ═══ LEFT MAIN (FORM EXPERIENCE) ═══ */
+.auth-main {
+  display: grid;
+  place-items: center;
+  padding: 50px 30px;
+  position: relative;
+  background: #0d0c14;
+}
+
+.top-bar-controls {
+  position: absolute;
+  top: 28px;
+  left: 35px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+.auth-form-wrap {
+  width: min(100%, 420px);
+}
+
+.form-heading {
+  margin-bottom: 30px;
+}
+.form-kicker-red {
+  color: #fb7185;
+  font-size: 11px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+.form-heading h2 {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.form-heading p {
+  font-size: 12px;
+  color: #9ca3af;
+  margin: 0;
+  line-height: 1.8;
+}
+
+/* Already Logged Notice */
+.already-logged-box {
+  background: #1e1520;
+  border: 1px solid #4a1d28;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+/* Input Fields */
+.form-group {
+  margin-bottom: 18px;
+}
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9ca3af;
+  margin-bottom: 8px;
+}
+
+.input-wrap-elite {
+  height: 52px;
+  background: #15131f;
+  border: 1px solid #282438;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  color: #6b7280;
+  transition: all 0.25s ease;
+}
+.input-wrap-elite:focus-within {
+  border-color: #e11d48;
+  background: #1a1626;
+  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+  color: #fb7185;
+}
+.input-wrap-elite i {
+  font-size: 14px;
+}
+.input-wrap-elite input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+}
+.input-wrap-elite input::placeholder {
+  color: #4b5563;
+}
+
+.password-toggle-btn {
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s;
+}
+.password-toggle-btn:hover {
+  color: #f3f4f6;
+}
+
+/* Submit Button */
+.btn-submit-elite {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+  margin-top: 10px;
+}
+.btn-submit-elite:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(225, 29, 72, 0.45);
+}
+
+.auth-bottom-switch {
+  text-align: center;
+  margin-top: 26px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+.auth-bottom-switch a {
+  color: #fb7185;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.auth-bottom-switch a:hover {
+  color: #fda4af;
+  text-decoration: underline;
+}
+
+.security-badge {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 11px;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.security-badge i {
+  color: #22c55e;
+}
+
+/* Alert */
+.auth-alert {
+  background: #2b1118;
+  border: 1px solid #5a1c27;
+  color: #fca5a5;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: 1fr; }
+  .auth-aside { display: none; }
+  .auth-main { padding: 40px 20px; }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+
+  <!-- ═══ MAIN FORM (LEFT SIDE) ═══ -->
+  <div class="auth-main">
+    <!-- Top Controls: Theme Toggle -->
+    <div class="top-bar-controls">
+      <button type="button" onclick="toggleTheme()" class="btn btn-outline" title="تبديل المظهر" style="width:38px;height:38px;padding:0;border-radius:12px;display:grid;place-items:center;background:#15131f;border-color:#282438;color:#9ca3af">
+        <i class="fa-solid fa-moon theme-toggle-icon"></i>
+      </button>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="form-heading">
+        <span class="form-kicker-red">مرحباً بعودتك</span>
+        <h2>تسجيل الدخول</h2>
+        <p>أدخل بيانات حسابك للمتابعة إلى لوحة التحكم الخاصة بك.</p>
+      </div>
+
+      {% if user.is_authenticated %}
+      <div class="already-logged-box">
+        <i class="fa-solid fa-circle-check" style="color:#22c55e;font-size:24px;margin-bottom:6px"></i>
+        <div style="font-weight:700;font-size:12px;margin-bottom:2px">أنت مسجل الدخول حالياً بحساب:</div>
+        <div style="font-size:16px;color:#fb7185;font-weight:800;margin-bottom:12px;font-family:'Manrope'">{{ user.username }}</div>
+        
+        <div style="display:flex;gap:10px;justify-content:center">
+          {% if user.is_staff %}
+          <a class="btn btn-primary btn-small" href="{% url 'admin_dashboard' %}" style="background:#e11d48">
+            <i class="fa-solid fa-shield-halved"></i> لوحة الإدارة
+          </a>
+          {% else %}
+          <a class="btn btn-primary btn-small" href="{% url 'dashboard' %}" style="background:#e11d48">
+            <i class="fa-regular fa-id-card"></i> لوحة المتبرع
+          </a>
+          {% endif %}
+          
+          <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0">
+            {% csrf_token %}
+            <button class="btn btn-outline btn-small" type="submit" style="color:#f87171;border-color:#3f1f28;background:#1b1218">
+              تسجيل الخروج
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {% if form.errors %}
+        <div class="auth-alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التأكد وإعادة المحاولة.</span>
+        </div>
+        {% endif %}
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="field-label">اسم المستخدم (أو الحساب)</label>
+          <div class="input-wrap-elite">
+            <i class="fa-regular fa-user"></i>
+            <input
+              type="text"
+              name="username"
+              placeholder="أدخل اسم المستخدم الخاص بك"
+              autocomplete="username"
+              required
+              autofocus
+            >
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <label class="field-label" style="margin:0">كلمة المرور</label>
+            <a href="{% url 'password_reset' %}" style="font-size:11px;color:#fb7185;text-decoration:none;font-weight:600">
+              نسيت كلمة المرور؟
+            </a>
+          </div>
+          <div class="input-wrap-elite">
+            <i class="fa-solid fa-lock"></i>
+            <input
+              type="password"
+              name="password"
+              id="loginPassword"
+              placeholder="أدخل كلمة المرور"
+              autocomplete="current-password"
+              required
+            >
+            <button class="password-toggle-btn" type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="عرض كلمة المرور">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="btn-submit-elite" type="submit">
+          دخول إلى حسابي <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </form>
+
+      <!-- Switch to Register -->
+      <div class="auth-bottom-switch">
+        ليس لديك حساب بعد؟ <a href="{% url 'register' %}">أنشئ حساب متبرع جديد</a>
+      </div>
+
+      <!-- Security Note -->
+      <div class="security-badge">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>بياناتك محمية ومشفرة وفق أعلى معايير الخصوصية الجامعية.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ASIDE BRAND SHOWCASE (RIGHT SIDE) ═══ -->
+  <div class="auth-aside">
+    <!-- Top Logo -->
+    <div class="auth-aside-top">
+      <div class="auth-brand">
+        <div class="auth-brand-logo">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+        <div class="auth-brand-text">
+          <b>UNI BLOOD</b>
+          <small>بنك الدم الجامعي</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Hero Message -->
+    <div class="auth-aside-content">
+      <div class="auth-kicker">
+        <i class="fa-solid fa-heart-pulse"></i> مجتمع منقذي الحياة
+      </div>
+      <h1 class="auth-heading">
+        كل قطرة دم<br>تحمل <span>قصة أمل.</span>
+      </h1>
+      <p class="auth-desc">
+        بوابتك الرقمية إلى مجتمع جامعي يؤمن بأن التبرع بالدم مسؤولية إنسانية مشتركة، وأن دقائق قليلة من وقتك قد تعني حياة كاملة لمريض.
+      </p>
+    </div>
+
+    <!-- Bottom Quote -->
+    <div class="auth-aside-footer">
+      <span class="quote-mark">“</span>
+      <p>«ومن أحياها فكأنما أحيا الناس جميعاً» — إنقاذ الأرواح يبدأ من مبادرتك.</p>
+    </div>
+
+    <!-- Concentric Decorative Circles -->
+    <div class="auth-decoration">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  btn.innerHTML = isPass ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+}
+</script>
+{% endblock %}

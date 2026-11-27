@@ -1,0 +1,595 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>التحقق الطبي الفوري من بطاقة المتبرع | UNI BLOOD</title>
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: #0f131c;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --ink: #f8fafc;
+      --ink-muted: #94a3b8;
+      --primary: #e11d48;
+      --primary-glow: rgba(225, 29, 72, 0.25);
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.2);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.2);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Alexandria', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Aura */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .verify-wrap {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Brand */
+    .verify-brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .verify-brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .verify-brand-badge i {
+      color: var(--primary);
+    }
+    .verify-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    /* Master Card */
+    .verify-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .status-banner.approved-ready {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+      border-bottom-color: rgba(16, 185, 129, 0.25);
+    }
+    .status-banner.approved-cooldown {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+      border-bottom-color: rgba(239, 68, 68, 0.25);
+    }
+    .status-banner.pending {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+      border-bottom-color: rgba(245, 158, 11, 0.25);
+    }
+    .status-banner.not-found {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.08));
+      border-bottom-color: rgba(239, 68, 68, 0.35);
+    }
+    .status-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .status-banner.approved-ready .status-icon {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+    .status-banner.approved-cooldown .status-icon {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fb7185;
+    }
+    .status-banner.pending .status-icon {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+    .status-banner.not-found .status-icon {
+      background: rgba(239, 68, 68, 0.25);
+      color: #f87171;
+    }
+    .status-meta h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .status-meta p {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Card Content */
+    .card-body {
+      padding: 24px 20px;
+    }
+
+    /* Donor Header Hero */
+    .donor-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 20px;
+    }
+    .donor-info-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .donor-full-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .donor-reg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .blood-badge-large {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #ffffff;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 26px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* University / Campus Details */
+    .detail-grid {
+      display: grid;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+    }
+    .detail-item i {
+      width: 16px;
+      color: var(--primary);
+      text-align: center;
+      font-size: 13px;
+    }
+    .detail-item strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Dual Clinical Eligibility Boxes */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 480px) {
+      .tracks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .track-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .track-box.ready {
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.04);
+    }
+    .track-box.cooldown {
+      border-color: rgba(239, 68, 68, 0.25);
+      background: rgba(239, 68, 68, 0.03);
+    }
+    .track-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .track-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .track-status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .track-box.ready .track-status-pill {
+      color: #34d399;
+    }
+    .track-box.cooldown .track-status-pill {
+      color: #fb7185;
+    }
+    .track-meta {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Milestone Honors Strip */
+    .milestone-strip {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.02));
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .milestone-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .milestone-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .milestone-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    .milestone-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+    .donations-pill {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Privacy & Security Stamp */
+    .privacy-notice {
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 14px 20px;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.5;
+    }
+    .privacy-notice i {
+      color: #10b981;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Footer Stamp */
+    .verify-foot {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .verify-foot-time {
+      font-family: 'Manrope', sans-serif;
+      direction: ltr;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+    }
+    .back-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .back-link:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="verify-wrap">
+    <!-- Brand Header -->
+    <div class="verify-brand">
+      <div class="verify-brand-badge">
+        <i class="fa-solid fa-droplet"></i>
+        <span>جامعة قاصدي مرباح ورقلة • بنك الدم الجامعي</span>
+      </div>
+      <h1 class="verify-title">منظومة التحقق الطبي المعتمدة عند الاستقبال</h1>
+    </div>
+
+    <!-- Master Verification Card -->
+    <div class="verify-card">
+      {% if donor and donor.is_approved %}
+        <!-- Status 1: Approved Donor -->
+        {% if donor.is_available %}
+        <div class="status-banner approved-ready">
+          <div class="status-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="status-meta">
+            <h2 style="color:#34d399">متبرع معتمد ومؤهل للتبرع فوراً (أخضر 🟢)</h2>
+            <p>سجل بيولوجي سليم وجاهز لاستقبال التبرع بالدم أو الصفائح الدموية</p>
+          </div>
+        </div>
+        {% else %}
+        <div class="status-banner approved-cooldown">
+          <div class="status-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div class="status-meta">
+            <h2 style="color:#fb7185">متبرع معتمد • في فترة تعافي بيولوجية (أحمر 🔴)</h2>
+            <p>يخضع لفترة الراحة الموصى بها طبياً لحماية صحته قبل التبرع القادم</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card-body">
+          <!-- Donor Hero -->
+          <div class="donor-hero">
+            <div class="donor-info-col">
+              <h2 class="donor-full-name">{{ donor.user.get_full_name|default:donor.user.username }}</h2>
+              <div class="donor-reg-pill">
+                <i class="fa-solid fa-id-badge" style="color:var(--primary)"></i>
+                REG ID: {{ donor.registration_number }}
+              </div>
+            </div>
+            <div class="blood-badge-large" title="زمرة الدم الرسمية">
+              {{ donor.blood_group }}
+            </div>
+          </div>
+
+          <!-- Academic Affiliation -->
+          <div class="detail-grid">
+            <div class="detail-item">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>الكلية: <strong>{{ donor.faculty.name|default:"غير محدد" }}</strong></span>
+            </div>
+            <div class="detail-item">
+              <i class="fa-solid fa-building-columns"></i>
+              <span>القطب الجامعي: <strong>{{ donor.campus.name|default:"غير محدد" }}</strong></span>
+            </div>
+            <div class="detail-item">
+              <i class="fa-solid fa-landmark"></i>
+              <span>المؤسسة: <strong>{{ donor.university.name|default:"جامعة قاصدي مرباح ورقلة" }}</strong></span>
+            </div>
+          </div>
+
+          <!-- Dual Clinical Tracks -->
+          <div class="tracks-grid">
+            <!-- Whole Blood Track -->
+            <div class="track-box {% if donor.is_available %}ready{% else %}cooldown{% endif %}">
+              <div class="track-head">
+                <span class="track-title"><i class="fa-solid fa-droplet" style="color:#fb7185"></i> التبرع بالدم</span>
+                <span class="track-status-pill">
+                  {% if donor.is_available %}
+                    <i class="fa-solid fa-circle-check"></i> مؤهل الآن
+                  {% else %}
+                    <i class="fa-solid fa-hourglass-half"></i> فترة راحة
+                  {% endif %}
+                </span>
+              </div>
+              <div class="track-meta">
+                {% if donor.is_available %}
+                  جاهز للتبرع بـ 450ml كاملة
+                {% else %}
+                  يعود بعد {{ donor.days_until_eligible }} يوم
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Platelet Apheresis Track -->
+            <div class="track-box {% if donor.is_available_platelets %}ready{% else %}cooldown{% endif %}">
+              <div class="track-head">
+                <span class="track-title"><i class="fa-solid fa-vial" style="color:#fbbf24"></i> الصفائح الدموية</span>
+                <span class="track-status-pill">
+                  {% if donor.is_available_platelets %}
+                    <i class="fa-solid fa-circle-check" style="color:#fbbf24"></i> مؤهل الآن
+                  {% else %}
+                    <i class="fa-solid fa-hourglass-half"></i> فترة راحة
+                  {% endif %}
+                </span>
+              </div>
+              <div class="track-meta">
+                {% if donor.is_available_platelets %}
+                  جاهز لفصادة الصفائح (Apheresis)
+                {% else %}
+                  يعود بعد {{ donor.days_until_platelets_eligible }} يوم
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Milestone Honors Strip -->
+          <div class="milestone-strip">
+            <div class="milestone-badge">
+              <span class="milestone-icon">{{ donor.milestone.badge_icon }}</span>
+              <div>
+                <div class="milestone-name">{{ donor.milestone.name }}</div>
+                <div class="milestone-sub">{{ donor.milestone.tier_title }}</div>
+              </div>
+            </div>
+            <div class="donations-pill">
+              {{ donor.donations.count }} تبرعات معتمدة
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy & Protection Footer -->
+        <div class="privacy-notice">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div>
+            <b>بيانات طبية معتمدة ومحمية:</b> تم حجب رقم الهاتف والبريد الإلكتروني للخصوصية طبقاً لبروتوكول حماية بيانات الطلبة.
+          </div>
+        </div>
+
+      {% elif donor and not donor.is_approved %}
+        <!-- Status 2: Pending Approval -->
+        <div class="status-banner pending">
+          <div class="status-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div class="status-meta">
+            <h2 style="color:#fbbf24">ملف المتبرع قيد المراجعة الطبية</h2>
+            <p>مسجل في النظام ولم يتم اعتماده نهائياً من قبل إدارة بنك الدم الجامعي</p>
+          </div>
+        </div>
+        <div class="card-body" style="text-align:center;padding:32px 20px">
+          <h2 style="font-size:16px;font-weight:800;margin-bottom:6px">{{ donor.user.get_full_name|default:donor.user.username }}</h2>
+          <p style="color:var(--ink-muted);font-size:12px">رقم القيد: {{ donor.registration_number }} | فصيلة الدم: {{ donor.blood_group }}</p>
+          <div style="margin-top:16px;font-size:11.5px;color:var(--ink-muted)">
+            يرجى مراجعة المشرف الطبي لاعتماد الملف وتفعيل الأهلية.
+          </div>
+        </div>
+
+      {% else %}
+        <!-- Status 3: Not Found -->
+        <div class="status-banner not-found">
+          <div class="status-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+          <div class="status-meta">
+            <h2 style="color:#f87171">تعذر التحقق من الهوية الطبية</h2>
+            <p>لا يوجد متبرع مسجل برقم القيد المدخل في قاعدة بيانات الجامعة</p>
+          </div>
+        </div>
+        <div class="card-body" style="text-align:center;padding:36px 20px">
+          <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:12px">
+            رقم القيد المفحوص: <code style="font-family:'Manrope';color:#fb7185;background:rgba(239,68,68,0.1);padding:3px 8px;border-radius:6px">{{ reg_number }}</code>
+          </div>
+          <p style="font-size:11.5px;color:var(--ink-muted);max-width:340px;margin:0 auto">
+            تأكد من مسح الرمز الأصلي المطبوع على بطاقة الطالب الرقمية أو تواصل مع إدارة بنك الدم الجامعي.
+          </p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Verified Timestamp Footer -->
+    <div class="verify-foot">
+      <span>معتمد رسمياً من جامعة قاصدي مرباح ورقلة • المركز الاستشفائي الجامعي</span>
+      <div class="verify-foot-time">
+        <i class="fa-solid fa-clock" style="margin-left:4px"></i>
+        فُحص بتاريخ: {{ now|date:"Y/m/d H:i:s" }}
+      </div>
+      <a href="/" class="back-link">
+        <i class="fa-solid fa-arrow-right"></i> العودة إلى منصة بنك الدم
+      </a>
+    </div>
+  </div>
+
+</body>
+</html>

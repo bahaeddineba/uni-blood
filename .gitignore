@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment
+.env
+.venv/
+env/
+venv/
+
+# Database
+db.sqlite3
+db.sqlite3-journal
+
+# Media uploads (user content, not in repo)
+media/
+
+# Collected static files (built during deploy)
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test & scratch
+scratch/
+sent_emails/
+*.log

@@ -1,0 +1,263 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <meta name="theme-color" content="#b91c32">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UNI BLOOD">
+  <meta name="application-name" content="UNI BLOOD">
+  <meta name="description" content="المنظومة الرقمية الذكية للتبرع بالدم بجامعة قاصدي مرباح - ورقلة">
+
+  <!-- PWA Web App Manifest & App Icons -->
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+  <link rel="icon" type="image/png" sizes="64x64" href="{% static 'img/favicon-64.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
+
+  <title>{% block title %}UNI BLOOD — نبض الجامعة{% endblock %}</title>
+
+  <!-- Pre-render theme to prevent flash -->
+  <script>
+    (function() {
+      try {
+        const saved = localStorage.getItem('uniblood_theme') || localStorage.getItem('uniblood-theme');
+        if (saved === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts: Alexandria & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Core App CSS -->
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+
+  <style>
+    /* ════ GLOBAL VISUAL PERFECTION SYSTEM ════ */
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection {
+      background: #e11d48;
+      color: #ffffff;
+    }
+    /* Luxury Minimal Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(167, 25, 48, 0.25);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(167, 25, 48, 0.55);
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Floating Glassmorphic Toasts */
+    .toast-stack {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(22, 163, 74, 0.25);
+      border-right: 4px solid #16a34a;
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.4s ease;
+      min-width: 280px;
+      max-width: 440px;
+    }
+    .toast.error, .toast.danger {
+      border-color: rgba(225, 29, 72, 0.25);
+      border-right-color: #e11d48;
+    }
+    .toast.error i, .toast.danger i {
+      color: #e11d48;
+    }
+    [data-theme="dark"] .toast {
+      background: rgba(20, 18, 27, 0.95);
+      border-color: rgba(255, 255, 255, 0.1);
+      border-right-color: #22c55e;
+      color: #f3f4f6;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    [data-theme="dark"] .toast.error, [data-theme="dark"] .toast.danger {
+      border-right-color: #fb7185;
+    }
+    .toast-hide {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% if messages %}
+  <div class="toast-stack">
+    {% for message in messages %}
+    <div class="toast {{ message.tags }}">
+      <i class="fa-solid fa-circle-check"></i>
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block body %}{% endblock %}
+
+  <!-- ═══ PWA FLOATING INSTALL BANNER ═══ -->
+  <div id="pwaInstallBanner" class="pwa-install-banner" style="display:none">
+    <div class="pwa-install-content">
+      <div class="pwa-app-icon">
+        <i class="fa-solid fa-droplet"></i>
+      </div>
+      <div class="pwa-install-text">
+        <b>تثبيت تطبيق UNI BLOOD</b>
+        <small>تطبيق سريع، خفيف، ويعمل بدون إنترنت</small>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button id="pwaInstallBtn" class="btn-pwa-install">تثبيت التطبيق</button>
+      <button id="pwaDismissBtn" class="btn-pwa-dismiss" title="إغلاق">✕</button>
+    </div>
+  </div>
+
+  <!-- ═══ REAL-TIME NETWORK STATUS BANNER ═══ -->
+  <div id="networkStatusBanner" class="network-status-banner offline-hidden">
+    <i class="fa-solid fa-wifi-slash"></i>
+    <span>أنت الآن في وضع عدم الاتصال — يمكنك الاستمرار بتصفح البيانات المحفوظة</span>
+  </div>
+
+  <!-- ═══ IOS SAFARI INSTALL HELPER MODAL ═══ -->
+  <div id="iosInstallModal" class="ios-install-modal" style="display:none" onclick="if(event.target.id==='iosInstallModal')this.style.display='none'">
+    <div class="ios-install-card">
+      <div class="ios-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="fa-brands fa-apple" style="font-size:22px;color:#e11d48"></i>
+          <h3>تثبيت UNI BLOOD على الآيفون</h3>
+        </div>
+        <button onclick="document.getElementById('iosInstallModal').style.display='none'" class="ios-close">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.7;margin:4px 0 10px">لتثبيت التطبيق على الشاشة الرئيسية والتمتع بكامل التجربة التطبيقية:</p>
+      <ol class="ios-steps">
+        <li>اضغط على زر المشاركة <i class="fa-solid fa-arrow-up-from-bracket" style="color:#3b82f6;margin:0 4px"></i> في شريط سفاري السفلي.</li>
+        <li>مرر للأسفل في القائمة واختر <b>«إضافة إلى الشاشة الرئيسية»</b> (Add to Home Screen <i class="fa-solid fa-square-plus" style="color:#10b981;margin:0 4px"></i>).</li>
+        <li>اضغط <b>«إضافة»</b> (Add) أعلى اليمين. سيظهر التطبيق فوراً على شاشتك!</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ═══ MOBILE BOTTOM NAVIGATION DOCK (APP-LIKE EXPERIENCE) ═══ -->
+  <nav class="mobile-bottom-bar" aria-label="شريط التنقل السريع">
+    {% if request.user.is_authenticated %}
+      {% if request.user.is_staff %}
+        <!-- Admin Dock -->
+        <a href="{% url 'admin_dashboard' %}" class="mobile-nav-item">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>المؤشرات</span>
+        </a>
+        <a href="{% url 'admin_dashboard' %}#donorsTable" class="mobile-nav-item">
+          <i class="fa-solid fa-users"></i>
+          <span>المتبرعون</span>
+        </a>
+        <a href="{% url 'admin_dashboard' %}#pendingSection" class="mobile-nav-item">
+          <i class="fa-solid fa-user-clock"></i>
+          <span>الطلبات</span>
+        </a>
+        <a href="/django-admin/" class="mobile-nav-item">
+          <i class="fa-solid fa-sliders"></i>
+          <span>الإدارة</span>
+        </a>
+        <a href="{% url 'profile' %}" class="mobile-nav-item">
+          <i class="fa-solid fa-circle-user"></i>
+          <span>حسابي</span>
+        </a>
+      {% else %}
+        <!-- Donor Dock -->
+        <a href="{% url 'dashboard' %}" class="mobile-nav-item">
+          <i class="fa-solid fa-heart-pulse"></i>
+          <span>الأهلية</span>
+        </a>
+        <a href="{% url 'dashboard' %}#donorInteractivePass" class="mobile-nav-item">
+          <i class="fa-solid fa-id-card"></i>
+          <span>بطاقتي</span>
+        </a>
+        <a href="{% url 'dashboard' %}#bloodCompatGuide" class="mobile-nav-item">
+          <i class="fa-solid fa-droplet"></i>
+          <span>التوافق</span>
+        </a>
+        <a href="{% url 'profile' %}" class="mobile-nav-item">
+          <i class="fa-solid fa-circle-user"></i>
+          <span>ملفي</span>
+        </a>
+      {% endif %}
+    {% else %}
+      <!-- Guest Dock -->
+      <a href="{% url 'login' %}" class="mobile-nav-item">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>دخول</span>
+      </a>
+      <a href="{% url 'register' %}" class="mobile-nav-item">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>تسجيل</span>
+      </a>
+      <a href="https://univ-ouargla.dz" target="_blank" rel="noopener" class="mobile-nav-item">
+        <i class="fa-solid fa-building-columns"></i>
+        <span>الجامعة</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
