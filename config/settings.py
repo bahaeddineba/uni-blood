@@ -5,7 +5,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'dev-only-change-this-secret-key-before-deployment')
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
-_default_hosts = '127.0.0.1,localhost,testserver,*' if DEBUG else '127.0.0.1,localhost,.onrender.com'
+_default_hosts = '127.0.0.1,localhost,testserver,*' if DEBUG else '127.0.0.1,localhost,.onrender.com,.pythonanywhere.com'
 ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOSTS', _default_hosts).split(',') if x.strip()]
 _render_host = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
 if _render_host and _render_host not in ALLOWED_HOSTS:
@@ -85,6 +85,8 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://localhost:8000',
     'http://0.0.0.0:8000',
+    'https://*.pythonanywhere.com',
+    'https://*.onrender.com',
 ]
 _extra_trusted = os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '')
 if _extra_trusted:
