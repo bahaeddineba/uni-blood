@@ -47,43 +47,114 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
   <style>
-    /* ════ GLOBAL VISUAL PERFECTION SYSTEM ════ */
+    /* ════ UNI BLOOD — SWISS CLINICAL DESIGN SYSTEM ════ */
+    :root, [data-theme="dark"] {
+      --ub-bg: #09090b;
+      --ub-surface: #111114;
+      --ub-surface-2: #18181b;
+      --ub-surface-glass: rgba(17, 17, 20, 0.84);
+      --ub-border: rgba(255, 255, 255, 0.08);
+      --ub-border-strong: rgba(255, 255, 255, 0.14);
+      --ub-hairline: rgba(255, 255, 255, 0.05);
+      --ub-ink: #fafafa;
+      --ub-ink-2: #a1a1aa;
+      --ub-ink-3: #71717a;
+      --ub-input-bg: #0c0c0f;
+      --ub-crimson: #e11d48;
+      --ub-crimson-soft: rgba(225, 29, 72, 0.10);
+      --ub-crimson-text: #fb7185;
+      --ub-emerald: #10b981;
+      --ub-emerald-soft: rgba(16, 185, 129, 0.10);
+      --ub-emerald-text: #34d399;
+      --ub-amber: #f59e0b;
+      --ub-amber-soft: rgba(245, 158, 11, 0.10);
+      --ub-amber-text: #fbbf24;
+      --ub-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+      --ub-specular: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    }
+
+    [data-theme="light"] {
+      --ub-bg: #f6f7f9;
+      --ub-surface: #ffffff;
+      --ub-surface-2: #f8fafc;
+      --ub-surface-glass: rgba(255, 255, 255, 0.88);
+      --ub-border: rgba(15, 23, 42, 0.08);
+      --ub-border-strong: rgba(15, 23, 42, 0.15);
+      --ub-hairline: rgba(15, 23, 42, 0.05);
+      --ub-ink: #0f172a;
+      --ub-ink-2: #475569;
+      --ub-ink-3: #64748b;
+      --ub-input-bg: #f8fafc;
+      --ub-crimson: #be123c;
+      --ub-crimson-soft: #fff1f2;
+      --ub-crimson-text: #be123c;
+      --ub-emerald: #059669;
+      --ub-emerald-soft: #ecfdf5;
+      --ub-emerald-text: #047857;
+      --ub-amber: #d97706;
+      --ub-amber-soft: #fffbeb;
+      --ub-amber-text: #b45309;
+      --ub-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+      --ub-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
     html {
       scroll-behavior: smooth;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
     }
+    body {
+      background: var(--ub-bg);
+      color: var(--ub-ink);
+      font-family: 'Alexandria', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .tnum {
+      font-family: 'Manrope', 'Alexandria', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
     ::selection {
       background: #e11d48;
       color: #ffffff;
     }
-    /* Luxury Minimal Scrollbars */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(167, 25, 48, 0.25);
+    /* Unified Dark/Light Input Class */
+    .search-input-clean, .ui-input {
+      width: 100%;
+      height: 42px;
       border-radius: 10px;
+      border: 1px solid var(--ub-border);
+      background: var(--ub-input-bg);
+      color: var(--ub-ink);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(167, 25, 48, 0.55);
+    .search-input-clean::placeholder, .ui-input::placeholder {
+      color: var(--ub-ink-3);
     }
-    [data-theme="dark"] ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
-    }
-    [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.3);
+    .search-input-clean:focus, .ui-input:focus {
+      border-color: #e11d48;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
     }
 
-    /* Floating Glassmorphic Toasts */
+    /* Minimal Precision Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(113, 113, 122, 0.28);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(225, 29, 72, 0.55);
+    }
+
+    /* Floating Glassmorphic Toasts (Bottom-left so topbar is NEVER covered) */
     .toast-stack {
       position: fixed;
-      top: 24px;
+      top: auto;
+      bottom: 24px;
       left: 24px;
       z-index: 999999;
       display: flex;
@@ -93,48 +164,36 @@
     }
     .toast {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(22, 163, 74, 0.25);
-      border-right: 4px solid #16a34a;
-      border-radius: 14px;
-      padding: 14px 20px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+      background: var(--ub-surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--ub-border-strong);
+      border-right: 3px solid var(--ub-emerald);
+      border-radius: 12px;
+      padding: 13px 18px;
+      box-shadow: var(--ub-shadow);
       font-size: 12px;
       font-weight: 600;
-      color: #1f2937;
+      color: var(--ub-ink);
       display: flex;
       align-items: center;
-      gap: 12px;
-      animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      transition: all 0.4s ease;
-      min-width: 280px;
-      max-width: 440px;
+      gap: 10px;
+      animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.35s ease;
+      min-width: 260px;
+      max-width: 420px;
     }
-    .toast.error, .toast.danger {
-      border-color: rgba(225, 29, 72, 0.25);
-      border-right-color: #e11d48;
-    }
-    .toast.error i, .toast.danger i {
-      color: #e11d48;
-    }
-    [data-theme="dark"] .toast {
-      background: rgba(20, 18, 27, 0.95);
-      border-color: rgba(255, 255, 255, 0.1);
-      border-right-color: #22c55e;
-      color: #f3f4f6;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-    }
-    [data-theme="dark"] .toast.error, [data-theme="dark"] .toast.danger {
-      border-right-color: #fb7185;
-    }
+    .toast i { color: var(--ub-emerald-text); }
+    .toast.error, .toast.danger { border-right-color: #e11d48; }
+    .toast.error i, .toast.danger i { color: #fb7185; }
     .toast-hide {
       opacity: 0;
-      transform: translateX(-30px);
+      pointer-events: none !important;
+      visibility: hidden;
+      transform: translateY(14px);
     }
     @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateX(-40px); }
-      to { opacity: 1; transform: translateX(0); }
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 

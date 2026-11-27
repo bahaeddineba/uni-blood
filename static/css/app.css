@@ -5,18 +5,18 @@
    GLOBAL DARK MODE SYSTEM (UNI BLOOD)
    ═══════════════════════════════════════════════════════════════════════════ */
 [data-theme="dark"] {
-  --red: #f43f5e;
+  --red: #e11d48;
   --red2: #fb7185;
-  --red-soft: #271219;
-  --ink: #f3f4f6;
-  --muted: #9ca3af;
-  --line: #262335;
-  --bg: #0c0a12;
-  --green: #22c55e;
-  --green-bg: #0c281e;
+  --red-soft: rgba(225, 29, 72, 0.10);
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.08);
+  --bg: #09090b;
+  --green: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.10);
   --amber: #f59e0b;
-  --amber-bg: #2d1e07;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --amber-bg: rgba(245, 158, 11, 0.10);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="dark"] body {
@@ -25,25 +25,25 @@
 }
 
 [data-theme="dark"] .app-shell {
-  background: #09080e;
+  background: #09090b;
 }
 
 [data-theme="dark"] .sidebar {
-  background: #121019;
-  border-color: #232032;
+  background: #111114;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="dark"] .sidebar .brand small {
-  color: #6b7280;
+  color: #71717a;
 }
 
 [data-theme="dark"] .side-link {
-  color: #9ca3af;
+  color: #a1a1aa;
 }
 
 [data-theme="dark"] .side-link:hover,
 [data-theme="dark"] .side-link.active {
-  background: #25121b;
+  background: rgba(225, 29, 72, 0.12);
   color: #fb7185;
 }
 
@@ -53,24 +53,24 @@
 [data-theme="dark"] .admin-welcome,
 [data-theme="dark"] .register-card,
 [data-theme="dark"] .auth-main {
-  background: #14111d;
-  border-color: #262235;
+  background: #111114;
+  border-color: rgba(255, 255, 255, 0.08);
   color: var(--ink);
 }
 
 [data-theme="dark"] .help-card {
-  background: #1a1420;
-  border-color: #2f2130;
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="dark"] th {
-  background: #181523;
-  color: #9ca3af;
+  background: #18181b;
+  color: #a1a1aa;
 }
 
 [data-theme="dark"] td {
-  color: #e5e7eb;
-  border-color: #242032;
+  color: #e4e4e7;
+  border-color: rgba(255, 255, 255, 0.06);
 }
 
 [data-theme="dark"] tr:hover td {
@@ -78,24 +78,24 @@
 }
 
 [data-theme="dark"] .input-wrap {
-  background: #171422;
-  border-color: #2e2a3f;
-  color: #f3f4f6;
+  background: #0c0c0f;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #fafafa;
 }
 
 [data-theme="dark"] .input-wrap input {
-  color: #f3f4f6;
+  color: #fafafa;
 }
 
 [data-theme="dark"] .btn-outline {
-  background: #171422;
-  border-color: #2f2b40;
-  color: #e5e7eb;
+  background: #18181b;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
 }
 
 [data-theme="dark"] .btn-light {
-  background: #231f31;
-  color: #e5e7eb;
+  background: #18181b;
+  color: #e4e4e7;
 }
 
 [data-theme="dark"] .blood-card {

@@ -96,14 +96,14 @@ def dashboard(request):
 
     # Medically accurate blood compatibility table (Red Blood Cells / Whole Blood)
     COMPATIBILITY = {
-        'O-': {'give': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], 'receive': ['O-'], 'role': 'المعطي العام الشامل لكريات الدم الحمراء 🩸 (Universal Donor)'},
+        'O-': {'give': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], 'receive': ['O-'], 'role': 'المعطي العام الشامل لكريات الدم الحمراء'},
         'O+': {'give': ['A+', 'B+', 'AB+', 'O+'], 'receive': ['O+', 'O-'], 'role': 'معطي إيجابي شائع ينقذ أكثر من 80% من الحالات الطارئة'},
         'A-': {'give': ['A+', 'A-', 'AB+', 'AB-'], 'receive': ['A-', 'O-'], 'role': 'متوافق مع فصائل A و AB السالبة والموجبة'},
         'A+': {'give': ['A+', 'AB+'], 'receive': ['A+', 'A-', 'O+', 'O-'], 'role': 'معطي لزمر A+ و AB+ الأكثر انتشاراً في المشافي'},
         'B-': {'give': ['B+', 'B-', 'AB+', 'AB-'], 'receive': ['B-', 'O-'], 'role': 'متوافق مع فصائل B و AB السالبة والموجبة'},
         'B+': {'give': ['B+', 'AB+'], 'receive': ['B+', 'B-', 'O+', 'O-'], 'role': 'معطي لزمر B+ و AB+'},
         'AB-': {'give': ['AB+', 'AB-'], 'receive': ['AB-', 'A-', 'B-', 'O-'], 'role': 'فصيلة نادرة مستقبلة للكريات السالبة'},
-        'AB+': {'give': ['AB+'], 'receive': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], 'role': 'المستقبل العام الشامل لكريات الدم الحمراء (Universal Recipient)'},
+        'AB+': {'give': ['AB+'], 'receive': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], 'role': 'المستقبل العام الشامل لكريات الدم الحمراء'},
     }
     compat = COMPATIBILITY.get(profile.blood_group, {'give': [], 'receive': [], 'role': ''})
 
@@ -112,26 +112,26 @@ def dashboard(request):
         'AB+': {
             'give': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
             'receive': ['AB+', 'AB-'],
-            'role': 'معطي عام للصفائح الدموية والبلازما (Universal Platelet Donor) 🌟',
-            'notes': 'بلازما هذه الزمرة خالية تماماً من الأجسام المضادة، مما يجعل صفائحك الخيار الأول لمرضى السرطان واللوكيميا والأطفال الخدج.'
+            'role': 'معطي عام للصفائح الدموية والبلازما',
+            'notes': 'بلازما هذه الزمرة خالية تماماً من الأجسام المضادة، مما يجعل صفائحك الخيار الأول لمرضى الأورام واللوكيميا.'
         },
         'AB-': {
             'give': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
             'receive': ['AB-'],
-            'role': 'معطي عام للصفائح الدموية والبلازما (Universal Platelet Donor) 🌟',
+            'role': 'معطي عام للصفائح الدموية والبلازما',
             'notes': 'معطي عام للصفائح لجميع الفصائل بدون أي تفاعل مناعي، دورها إنقاذي استثنائي في العمليات الكبرى.'
         },
         'A+': {
             'give': ['A+', 'A-', 'AB+', 'AB-'],
             'receive': ['A+', 'A-', 'O+', 'O-'],
-            'role': 'متبرع صفائح لزمر A و AB (أقسام الجراحة والأورام)',
+            'role': 'متبرع صفائح لزمر A و AB',
             'notes': 'تسد صفائحك حاجة أكثر من 45% من المرضى المنومين في المستشفيات الجامعية.'
         },
         'A-': {
             'give': ['A+', 'A-', 'AB+', 'AB-'],
             'receive': ['A-', 'O-'],
             'role': 'متبرع صفائح لزمر A و AB السالبة والموجبة',
-            'notes': 'صفائح نادرة وحيوية لحالات النزيف الحاد بعد الولادة وأمراض الدم.'
+            'notes': 'صفائح نادرة وحيوية لحالات النزيف الحاد وأمراض الدم.'
         },
         'B+': {
             'give': ['B+', 'B-', 'AB+', 'AB-'],
@@ -148,13 +148,13 @@ def dashboard(request):
         'O+': {
             'give': ['O+', 'O-'],
             'receive': ['O+', 'A+', 'B+', 'AB+'],
-            'role': 'المعطي الأوسع للدم الكامل 🩸 / مستقبل آمن للصفائح',
-            'notes': 'تمنح صفائحك لأصحاب زمرة O (الشريحة الأكبر)، وتستقبل الصفائح بأمان من جميع الزمر عند الحاجة.'
+            'role': 'المعطي الأوسع للدم الكامل ومستقبل آمن للصفائح',
+            'notes': 'تمنح صفائحك لأصحاب زمرة O، وتستقبل الصفائح بأمان من جميع الزمر عند الحاجة.'
         },
         'O-': {
             'give': ['O-'],
             'receive': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
-            'role': 'المعطي العام الشامل للدم الكامل 🩸 / مستقبل آمن للصفائح',
+            'role': 'المعطي العام للدم الكامل ومستقبل آمن للصفائح',
             'notes': 'حاملو هذه الزمرة هم أعظم معطي للدم الكامل عالمياً، ويمكنهم استقبال الصفائح من أي متبرع.'
         },
     }
@@ -163,7 +163,7 @@ def dashboard(request):
     badges = [
         {
             'id': 'bronze',
-            'title': 'المتبرع البرونزي 🥉',
+            'title': 'المتبرع البرونزي',
             'desc': 'تسجيل أول عملية تبرع مؤكدة بنجاح',
             'icon': 'fa-solid fa-shield-heart',
             'unlocked': donations_count >= 1,
@@ -172,7 +172,7 @@ def dashboard(request):
         },
         {
             'id': 'silver',
-            'title': 'المتبرع الفضي 🥈',
+            'title': 'المتبرع الفضي',
             'desc': 'إتمام 3 عمليات تبرع مؤكدة بالدم أو الصفائح',
             'icon': 'fa-solid fa-medal',
             'unlocked': donations_count >= 3,
@@ -181,17 +181,17 @@ def dashboard(request):
         },
         {
             'id': 'gold',
-            'title': 'المتبرع الذهبي 🥇',
+            'title': 'المتبرع الذهبي',
             'desc': 'إتمام 5 عمليات تبرع مؤكدة ونبيلة',
             'icon': 'fa-solid fa-award',
             'unlocked': donations_count >= 5,
-            'color': '#fbbf24',
+            'color': '#f59e0b',
             'target': 5,
         },
         {
             'id': 'ambassador',
-            'title': 'سفير الحياة الجامعي 💎',
-            'desc': 'إتمام 10 تبرعات (مؤهل لشهادة تكريم رئيس الجامعة)',
+            'title': 'سفير الحياة الجامعي',
+            'desc': 'إتمام 10 تبرعات — مؤهل لشهادة تكريم رئيس الجامعة',
             'icon': 'fa-solid fa-gem',
             'unlocked': donations_count >= 10,
             'color': '#38bdf8',
@@ -383,24 +383,24 @@ def admin_dashboard(request):
         # >= 9: Safe (آمن وكافٍ) 🟢
         if avail_blood < 3:
             stock_status = 'critical'
-            stock_label = 'حرج جداً'
-            stock_badge = '🔴'
+            stock_label = 'حرج'
+            stock_badge = 'fa-solid fa-triangle-exclamation'
             stock_color = '#ef4444'
-            stock_bg = 'rgba(239, 68, 68, 0.14)'
-            stock_pct = min(100, max(14, int((avail_blood / 3) * 33)))
+            stock_bg = 'rgba(239, 68, 68, 0.12)'
+            stock_pct = min(100, max(12, int((avail_blood / 3) * 33)))
         elif avail_blood <= 8:
             stock_status = 'moderate'
             stock_label = 'متوسط'
-            stock_badge = '🟡'
+            stock_badge = 'fa-solid fa-circle-half-stroke'
             stock_color = '#f59e0b'
-            stock_bg = 'rgba(245, 158, 11, 0.14)'
+            stock_bg = 'rgba(245, 158, 11, 0.12)'
             stock_pct = min(100, int(35 + ((avail_blood - 3) / 5) * 45))
         else:
             stock_status = 'safe'
-            stock_label = 'آمن وكافٍ'
-            stock_badge = '🟢'
+            stock_label = 'آمن'
+            stock_badge = 'fa-solid fa-circle-check'
             stock_color = '#10b981'
-            stock_bg = 'rgba(16, 185, 129, 0.14)'
+            stock_bg = 'rgba(16, 185, 129, 0.12)'
             stock_pct = min(100, int(80 + ((avail_blood - 8) / 10) * 20))
 
         blood_groups_with_counts.append({

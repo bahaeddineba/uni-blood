@@ -114,27 +114,27 @@ class DonorProfile(models.Model):
     def platelets_role_badge(self):
         """Clinical role designation for Platelet Apheresis."""
         if self.blood_group in ['AB+', 'AB-']:
-            return 'معطي عام للصفائح الدموية والبلازما 🌟'
+            return 'معطي عام للصفائح والبلازما'
         elif self.blood_group in ['A+', 'A-']:
             return 'متبرع صفائح لزمر A و AB'
         elif self.blood_group in ['B+', 'B-']:
             return 'متبرع صفائح لزمر B و AB'
         elif self.blood_group in ['O+', 'O-']:
-            return 'معطي عام للدم الكامل 🩸 / صفائح لمرضى O'
+            return 'معطي رئيسي للدم وصفائح O'
         return 'متبرع معتمد بالصفائح'
 
     @property
     def whole_blood_role_badge(self):
         """Clinical role designation for Whole Blood (RBC)."""
         if self.blood_group == 'O-':
-            return 'المعطي العام الشامل للدم الكامل 🩸 (Universal Red Cell Donor)'
+            return 'المعطي العام الشامل لكريات الدم'
         elif self.blood_group == 'O+':
-            return 'المعطي الإيجابي الأوسع انتشاراً للدم'
+            return 'المعطي الإيجابي الأوسع للدم'
         elif self.blood_group == 'AB+':
-            return 'المستقبل العام الشامل لكريات الدم (Universal Recipient)'
+            return 'المستقبل العام الشامل للدم'
         elif self.blood_group == 'AB-':
-            return 'فصيلة نادرة ومستقبل كريات سالب'
-        return 'متبرع بالدم الكامل لزمر متوافقة'
+            return 'فصيلة نادرة ومستقبل سالب'
+        return 'متبرع بالدم لزمر متوافقة'
 
     @property
     def milestone(self):
@@ -146,18 +146,18 @@ class DonorProfile(models.Model):
                 'code': 'ambassador',
                 'count': count,
                 'name': 'سفير الحياة الجامعي',
-                'title': 'سفير الحياة الجامعي 💎',
-                'tier_title': 'أرفع وسام إنساني جامعي (مؤهل لشهادة التكريم السنوية من عميد الجامعة)',
+                'title': 'سفير الحياة الجامعي',
+                'tier_title': 'أرفع وسام إنساني جامعي — مؤهل لشهادة التكريم السنوية من عميد الجامعة',
                 'icon': 'fa-solid fa-gem',
-                'badge_icon': '💎',
+                'badge_icon': 'fa-solid fa-gem',
                 'color': '#38bdf8',
-                'bg': 'rgba(56, 189, 248, 0.15)',
-                'bg_color': 'rgba(56, 189, 248, 0.15)',
-                'border': 'rgba(56, 189, 248, 0.4)',
-                'border_color': 'rgba(56, 189, 248, 0.4)',
+                'bg': 'rgba(56, 189, 248, 0.12)',
+                'bg_color': 'rgba(56, 189, 248, 0.12)',
+                'border': 'rgba(56, 189, 248, 0.3)',
+                'border_color': 'rgba(56, 189, 248, 0.3)',
                 'next_needed': 0,
                 'progress_pct': 100,
-                'desc': 'أرفع وسام إنساني جامعي (مؤهل لشهادة التكريم السنوية من عميد الجامعة)',
+                'desc': 'أرفع وسام إنساني جامعي — مؤهل لشهادة التكريم السنوية',
             }
         elif count >= 5:
             return {
@@ -165,18 +165,18 @@ class DonorProfile(models.Model):
                 'code': 'gold',
                 'count': count,
                 'name': 'المتبرع الذهبي',
-                'title': 'المتبرع الذهبي 🥇',
-                'tier_title': 'عطاء استثنائي ومستمر (5 تبرعات مؤكدة)',
+                'title': 'المتبرع الذهبي',
+                'tier_title': 'عطاء استثنائي ومستمر عند 5 تبرعات مؤكدة',
                 'icon': 'fa-solid fa-award',
-                'badge_icon': '🥇',
-                'color': '#fbbf24',
-                'bg': 'rgba(251, 191, 36, 0.15)',
-                'bg_color': 'rgba(251, 191, 36, 0.15)',
-                'border': 'rgba(251, 191, 36, 0.4)',
-                'border_color': 'rgba(251, 191, 36, 0.4)',
+                'badge_icon': 'fa-solid fa-award',
+                'color': '#f59e0b',
+                'bg': 'rgba(245, 158, 11, 0.12)',
+                'bg_color': 'rgba(245, 158, 11, 0.12)',
+                'border': 'rgba(245, 158, 11, 0.3)',
+                'border_color': 'rgba(245, 158, 11, 0.3)',
                 'next_needed': 10 - count,
                 'progress_pct': min(100, int((count / 10) * 100)),
-                'desc': 'عطاء استثنائي ومستمر (5 تبرعات مؤكدة)',
+                'desc': 'عطاء استثنائي ومستمر — 5 تبرعات مؤكدة',
             }
         elif count >= 3:
             return {
@@ -184,18 +184,18 @@ class DonorProfile(models.Model):
                 'code': 'silver',
                 'count': count,
                 'name': 'المتبرع الفضي',
-                'title': 'المتبرع الفضي 🥈',
-                'tier_title': 'عضو وفيّ ومبادر في بنك الدم (3 تبرعات مؤكدة)',
+                'title': 'المتبرع الفضي',
+                'tier_title': 'عضو وفيّ ومبادر في بنك الدم عند 3 تبرعات مؤكدة',
                 'icon': 'fa-solid fa-medal',
-                'badge_icon': '🥈',
+                'badge_icon': 'fa-solid fa-medal',
                 'color': '#94a3b8',
-                'bg': 'rgba(148, 163, 184, 0.15)',
-                'bg_color': 'rgba(148, 163, 184, 0.15)',
-                'border': 'rgba(148, 163, 184, 0.4)',
-                'border_color': 'rgba(148, 163, 184, 0.4)',
+                'bg': 'rgba(148, 163, 184, 0.12)',
+                'bg_color': 'rgba(148, 163, 184, 0.12)',
+                'border': 'rgba(148, 163, 184, 0.3)',
+                'border_color': 'rgba(148, 163, 184, 0.3)',
                 'next_needed': 5 - count,
                 'progress_pct': min(100, int((count / 5) * 100)),
-                'desc': 'عضو وفيّ ومبادر في بنك الدم (3 تبرعات مؤكدة)',
+                'desc': 'عضو وفيّ ومبادر في بنك الدم — 3 تبرعات مؤكدة',
             }
         elif count >= 1:
             return {
@@ -203,15 +203,15 @@ class DonorProfile(models.Model):
                 'code': 'bronze',
                 'count': count,
                 'name': 'المتبرع البرونزي',
-                'title': 'المتبرع البرونزي 🥉',
-                'tier_title': 'انطلاقة مسيرة الإحسان وإنقاذ الأرواح (تبرع مؤكد واحد)',
+                'title': 'المتبرع البرونزي',
+                'tier_title': 'انطلاقة مسيرة العطاء وإنقاذ الأرواح — أول تبرع مؤكد',
                 'icon': 'fa-solid fa-shield-heart',
-                'badge_icon': '🥉',
+                'badge_icon': 'fa-solid fa-shield-heart',
                 'color': '#d97706',
-                'bg': 'rgba(217, 119, 6, 0.15)',
-                'bg_color': 'rgba(217, 119, 6, 0.15)',
-                'border': 'rgba(217, 119, 6, 0.4)',
-                'border_color': 'rgba(217, 119, 6, 0.4)',
+                'bg': 'rgba(217, 119, 6, 0.12)',
+                'bg_color': 'rgba(217, 119, 6, 0.12)',
+                'border': 'rgba(217, 119, 6, 0.3)',
+                'border_color': 'rgba(217, 119, 6, 0.3)',
                 'next_needed': 3 - count,
                 'progress_pct': min(100, int((count / 3) * 100)),
                 'desc': 'انطلاقة مسيرة الإحسان وإنقاذ الأرواح',
@@ -221,16 +221,16 @@ class DonorProfile(models.Model):
                 'tier': 'starter',
                 'code': 'starter',
                 'count': count,
-                'name': 'متبرع مسجل جديد',
-                'title': 'متبرع مسجل جديد 🌱',
+                'name': 'متبرع مسجل',
+                'title': 'متبرع مسجل',
                 'tier_title': 'جاهز لأول عملية تبرع بالدم أو الصفائح',
-                'icon': 'fa-solid fa-seedling',
-                'badge_icon': '🌱',
+                'icon': 'fa-solid fa-heart-pulse',
+                'badge_icon': 'fa-solid fa-heart-pulse',
                 'color': '#10b981',
-                'bg': 'rgba(16, 185, 129, 0.15)',
-                'bg_color': 'rgba(16, 185, 129, 0.15)',
-                'border': 'rgba(16, 185, 129, 0.4)',
-                'border_color': 'rgba(16, 185, 129, 0.4)',
+                'bg': 'rgba(16, 185, 129, 0.12)',
+                'bg_color': 'rgba(16, 185, 129, 0.12)',
+                'border': 'rgba(16, 185, 129, 0.3)',
+                'border_color': 'rgba(16, 185, 129, 0.3)',
                 'next_needed': 1,
                 'progress_pct': 0,
                 'desc': 'جاهز لأول عملية تبرع بالدم أو الصفائح',

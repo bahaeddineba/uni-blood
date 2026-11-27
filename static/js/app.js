@@ -26,9 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Auto-hide toast notifications
+  // Auto-hide toast notifications cleanly and remove pointer capture
   document.querySelectorAll('.toast').forEach(t => {
-    setTimeout(() => t.classList.add('toast-hide'), 4500);
+    setTimeout(() => t.classList.add('toast-hide'), 4200);
+    setTimeout(() => t.remove(), 4800);
   });
 
   // Form styling helpers

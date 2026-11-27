@@ -3,7 +3,7 @@
    High-performance offline caching, asset resilience, and background sync
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const CACHE_VERSION = 'uniblood-v1.0.5';
+const CACHE_VERSION = 'uniblood-v1.1.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -76,15 +76,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // B. Static Assets (CSS, JS, Fonts, Images): Stale-While-Revalidate
-  const isStaticAsset = (
-    url.pathname.startsWith('/static/') ||
+  // B. Same-origin Static CSS/JS: Network-First so UI updates apply immediately, fallback to cache offline
+  if (url.pathname.startsWith('/static/')) {
+    event.respondWith(
+      fetch(request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+        }
+        return networkResponse;
+      }).catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // C. External Fonts/CDN: Stale-While-Revalidate
+  const isExternalAsset = (
     url.hostname.includes('fonts.googleapis.com') ||
     url.hostname.includes('fonts.gstatic.com') ||
     url.hostname.includes('cdnjs.cloudflare.com')
   );
 
-  if (isStaticAsset) {
+  if (isExternalAsset) {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
         const fetchPromise = fetch(request).then((networkResponse) => {

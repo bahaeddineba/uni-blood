@@ -1,59 +1,20 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}ملفي الجامعي للمتبرع | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+{% block title %}ملفي الجامعي | UNI BLOOD — بنك الدم الجامعي{% endblock %}
 
 {% block extra_head %}
 <style>
-/* ═══════════════════════════════════════════════════════════════════════════
-   UNI BLOOD — STUDENT PROFILE & CREDENTIALS PORTAL
-   Architected for Precision, Visual Purity, and High-Performance Management
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-:root, [data-theme="dark"] {
-  --d-bg: #0a0910;
-  --d-surface: rgba(17, 14, 26, 0.85);
-  --d-surface-raised: rgba(22, 19, 34, 0.95);
-  --d-border: rgba(255, 255, 255, 0.08);
-  --d-border-hover: rgba(255, 255, 255, 0.16);
-  --d-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --d-ink: #f3f4f6;
-  --d-ink-secondary: #9ca3af;
-  --d-ruby: #e11d48;
-  --d-ruby-glow: rgba(225, 29, 72, 0.35);
-  --d-emerald: #10b981;
-  --d-emerald-glow: rgba(16, 185, 129, 0.25);
-  --d-card-bg: rgba(255, 255, 255, 0.025);
-}
-
-[data-theme="light"] {
-  --d-bg: #f6f7fb;
-  --d-surface: rgba(255, 255, 255, 0.95);
-  --d-surface-raised: rgba(255, 255, 255, 0.98);
-  --d-border: rgba(0, 0, 0, 0.08);
-  --d-border-hover: rgba(0, 0, 0, 0.15);
-  --d-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --d-ink: #111827;
-  --d-ink-secondary: #6b7280;
-  --d-ruby: #be123c;
-  --d-ruby-glow: rgba(225, 29, 72, 0.15);
-  --d-emerald: #059669;
-  --d-emerald-glow: rgba(16, 185, 129, 0.12);
-  --d-card-bg: #ffffff;
-}
-
 body {
-  background: var(--d-bg);
-  color: var(--d-ink);
+  background: var(--ub-bg);
+  color: var(--ub-ink);
   min-height: 100vh;
-  transition: background .25s ease, color .25s ease;
-  overflow-x: hidden;
 }
 
 .portal-shell {
   max-width: 980px;
   margin: 0 auto;
-  padding: 32px 24px 100px;
+  padding: 28px 24px 96px;
   position: relative;
 }
 
@@ -63,15 +24,13 @@ body {
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 1200px;
-  height: 500px;
+  max-width: 1100px;
+  height: 360px;
   pointer-events: none;
   z-index: 0;
-  opacity: .45;
-  background: radial-gradient(ellipse at 50% -5%, rgba(225, 29, 72, 0.18) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% -10%, rgba(225, 29, 72, 0.10) 0%, transparent 70%);
 }
 
-/* ═══ 1. TOP EXECUTIVE HEADER ═══ */
 .portal-header {
   position: relative;
   z-index: 2;
@@ -79,453 +38,265 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 24px;
-  margin-bottom: 28px;
-  background: var(--d-surface);
-  backdrop-filter: blur(28px) saturate(1.5);
-  border: 1px solid var(--d-border);
-  border-radius: 18px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), var(--d-glow-inner);
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  background: var(--ub-surface);
+  border: 1px solid var(--ub-border);
+  border-radius: 16px;
+  box-shadow: var(--ub-shadow), var(--ub-specular);
+  flex-wrap: wrap;
 }
 
-.header-profile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
+.header-profile { display: flex; align-items: center; gap: 14px; }
 .header-avatar {
   position: relative;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #e11d48, #9f1239);
   color: #fff;
   display: grid;
   place-items: center;
-  font: 800 20px/1 'Manrope', 'Alexandria', sans-serif;
-  box-shadow: 0 6px 18px var(--d-ruby-glow);
+  font: 800 18px/1 'Manrope', sans-serif;
   flex-shrink: 0;
 }
 .header-avatar .online-dot {
   position: absolute;
   bottom: -2px;
   right: -2px;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  border: 2px solid var(--d-bg);
+  border: 2px solid var(--ub-surface);
 }
-.online-dot.green { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-.online-dot.red   { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
-.online-dot.amber { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+.online-dot.green { background: #10b981; }
+.online-dot.red { background: #ef4444; }
+.online-dot.amber { background: #f59e0b; }
 
 .header-name {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   margin: 0;
-  line-height: 1.2;
-  color: var(--d-ink);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.header-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 20px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.25);
-}
-.header-sub {
-  margin: 2px 0 0;
-  font-size: 11.5px;
-  color: var(--d-ink-secondary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
+.header-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--ub-emerald-soft);
+  color: var(--ub-emerald-text);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.header-sub {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--ub-ink-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .btn-g {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--d-border);
-  color: var(--d-ink);
+  background: var(--ub-surface-2);
+  border: 1px solid var(--ub-border);
+  color: var(--ub-ink);
   padding: 8px 14px;
   border-radius: 10px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  transition: all .2s;
+  transition: all 0.16s ease;
   text-decoration: none;
+  font-family: inherit;
 }
-.btn-g:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--d-border-hover);
-  transform: translateY(-1px);
-}
+.btn-g:hover { border-color: var(--ub-border-strong); transform: translateY(-1px); }
 .btn-g-primary {
-  background: linear-gradient(135deg, #e11d48, #be123c);
+  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
   color: #fff !important;
-  border: none;
-  box-shadow: 0 4px 14px var(--d-ruby-glow);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px -4px rgba(225, 29, 72, 0.45);
 }
-.btn-g-primary:hover {
-  box-shadow: 0 6px 20px var(--d-ruby-glow);
-  transform: translateY(-1px);
-}
-.btn-g-icon {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
+.btn-g-icon { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; }
 
-/* ═══ 2. PROFILE HERO SHOWCASE CARD ═══ */
 .profile-hero-card {
   position: relative;
   z-index: 2;
-  background: var(--d-surface);
-  backdrop-filter: blur(24px);
-  border: 1px solid var(--d-border);
-  border-radius: 20px;
-  padding: 28px;
-  margin-bottom: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  background: var(--ub-surface);
+  border: 1px solid var(--ub-border);
+  border-radius: 18px;
+  padding: 26px;
+  margin-bottom: 20px;
+  box-shadow: var(--ub-shadow), var(--ub-specular);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
 }
-
-.hero-avatar-wrap {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
+.hero-avatar-wrap { display: flex; align-items: center; gap: 18px; }
 .large-avatar-glow {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
   background: linear-gradient(135deg, #e11d48, #9f1239);
   color: #fff;
   display: grid;
   place-items: center;
-  font: 800 32px 'Manrope', 'Alexandria', sans-serif;
-  box-shadow: 0 10px 28px rgba(225, 29, 72, 0.35);
+  font: 800 28px 'Manrope', sans-serif;
   flex-shrink: 0;
   position: relative;
 }
-.large-avatar-glow .hero-status-dot {
+.hero-status-dot {
   position: absolute;
   bottom: -3px;
   right: -3px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  border: 3px solid var(--d-bg);
+  border: 3px solid var(--ub-surface);
 }
-
-.hero-info-text h2 {
-  font-size: 24px;
-  font-weight: 800;
-  margin: 0 0 4px;
-  color: var(--d-ink);
-  letter-spacing: -0.3px;
-}
-.hero-info-text p {
-  margin: 0 0 10px;
-  font-size: 12.5px;
-  color: var(--d-ink-secondary);
-}
-
-.hero-status-tags {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.hero-info-text h2 { font-size: 22px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.3px; }
+.hero-info-text p { margin: 0 0 10px; font-size: 12px; color: var(--ub-ink-2); }
+.hero-status-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .status-pill-lg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: 20px;
+  padding: 4px 11px;
+  border-radius: 99px;
   font-size: 11px;
   font-weight: 700;
 }
-.status-pill-lg.green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.25);
-}
-.status-pill-lg.red {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.25);
-}
+.status-pill-lg.green { background: var(--ub-emerald-soft); color: var(--ub-emerald-text); border: 1px solid rgba(16, 185, 129, 0.25); }
+.status-pill-lg.red { background: var(--ub-crimson-soft); color: var(--ub-crimson-text); border: 1px solid rgba(225, 29, 72, 0.25); }
 
 .blood-badge-luxury {
   text-align: center;
-  background: radial-gradient(circle at 35% 35%, rgba(225, 29, 72, 0.2) 0%, rgba(159, 18, 57, 0.08) 100%);
-  border: 1px solid rgba(225, 29, 72, 0.3);
-  border-radius: 18px;
-  padding: 14px 28px;
-  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.15);
+  background: var(--ub-crimson-soft);
+  border: 1px solid rgba(225, 29, 72, 0.26);
+  border-radius: 14px;
+  padding: 12px 26px;
   flex-shrink: 0;
 }
-.blood-badge-luxury span {
-  font-size: 10px;
-  color: var(--d-ink-secondary);
-  display: block;
-  font-weight: 700;
-}
+.blood-badge-luxury span { font-size: 10.5px; color: var(--ub-ink-2); display: block; font-weight: 600; }
 .blood-badge-luxury strong {
   font-family: 'Manrope', sans-serif;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
-  color: var(--d-ruby);
-  line-height: 1.1;
-  letter-spacing: -0.5px;
+  color: var(--ub-crimson-text);
+  line-height: 1.15;
 }
 
-/* ═══ 3. CREDENTIALS MATRIX GRID ═══ */
 .cred-cards-grid {
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
-
 .cred-tile {
-  background: var(--d-surface);
-  border: 1px solid var(--d-border);
-  border-radius: 16px;
-  padding: 16px 20px;
-  transition: all .2s;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  background: var(--ub-surface);
+  border: 1px solid var(--ub-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--ub-specular);
+  transition: border-color 0.18s ease;
 }
-.cred-tile:hover {
-  border-color: var(--d-border-hover);
-  transform: translateY(-2px);
-}
+.cred-tile:hover { border-color: var(--ub-border-strong); }
 .cred-tile-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--d-ink-secondary);
+  color: var(--ub-ink-2);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 8px;
 }
-.cred-tile-head i {
-  color: var(--d-ruby);
-  font-size: 13px;
-}
-.cred-tile-val {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--d-ink);
-  line-height: 1.3;
-}
-.cred-tile-sub {
-  font-size: 10.5px;
-  color: var(--d-ink-secondary);
-  margin-top: 4px;
-}
+.cred-tile-head i { color: var(--ub-crimson-text); font-size: 12.5px; }
+.cred-tile-val { font-size: 14px; font-weight: 700; color: var(--ub-ink); line-height: 1.4; }
+.cred-tile-sub { font-size: 11px; color: var(--ub-ink-3); margin-top: 5px; }
 
-/* ═══ 4. WHATSAPP & IDENTITY ACTIONS BAR ═══ */
-.identity-actions-bar {
-  position: relative;
-  z-index: 2;
-  background: var(--d-surface);
-  border: 1px solid var(--d-border);
-  border-radius: 16px;
-  padding: 16px 20px;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.actions-bar-text {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.actions-bar-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(37, 211, 102, 0.12);
-  color: #25d366;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-.actions-bar-text b {
-  font-size: 13px;
-  display: block;
-  color: var(--d-ink);
-}
-.actions-bar-text small {
-  font-size: 11px;
-  color: var(--d-ink-secondary);
-}
-
-.actions-btns-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.btn-wa-share {
-  background: #25d366;
-  color: #ffffff !important;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-size: 11.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: all .2s;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
-}
-.btn-wa-share:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
-}
-
-/* ═══ 5. SECURITY & PASSWORD MANAGEMENT ═══ */
 .security-split-grid {
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  gap: 16px;
 }
-
 .security-card {
-  background: var(--d-surface);
-  border: 1px solid var(--d-border);
-  border-radius: 18px;
+  background: var(--ub-surface);
+  border: 1px solid var(--ub-border);
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--ub-shadow), var(--ub-specular);
 }
-.security-card-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.security-card-title i {
-  color: var(--d-ruby);
-  font-size: 16px;
-}
-.security-card-title h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--d-ink);
-}
-.security-card-desc {
-  font-size: 11.5px;
-  color: var(--d-ink-secondary);
-  line-height: 1.6;
-  margin: 0 0 16px;
-}
+.security-card-title { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.security-card-title i { color: var(--ub-crimson-text); font-size: 15px; }
+.security-card-title h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.security-card-desc { font-size: 11.5px; color: var(--ub-ink-2); line-height: 1.7; margin: 0 0 18px; }
 
-.form-field-group {
-  margin-bottom: 12px;
-}
+.form-field-group { margin-bottom: 12px; }
 .form-field-group label {
   display: block;
   font-size: 11px;
-  font-weight: 700;
-  color: var(--d-ink-secondary);
+  font-weight: 600;
+  color: var(--ub-ink-2);
   margin-bottom: 5px;
 }
 .form-field-group input {
   width: 100%;
   height: 42px;
   border-radius: 10px;
-  border: 1px solid var(--d-border);
-  background: var(--d-card-bg);
-  color: var(--d-ink);
-  padding: 0 12px;
+  border: 1px solid var(--ub-border);
+  background: var(--ub-input-bg);
+  color: var(--ub-ink);
+  padding: 0 13px;
   font-size: 12px;
   outline: none;
   font-family: inherit;
-  transition: all .2s;
 }
 .form-field-group input:focus {
-  border-color: var(--d-ruby);
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+  border-color: #e11d48;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
 }
 
-/* ═══ 6. EDIT MODAL ═══ */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(8px);
   z-index: 99999;
   display: none;
   place-items: center;
   padding: 20px;
 }
-.modal-backdrop.active {
-  display: grid;
-}
+.modal-backdrop.active { display: grid; }
 .modal-dialog-box {
-  background: var(--d-surface-raised);
-  border: 1px solid var(--d-border);
-  border-radius: 20px;
-  max-width: 520px;
+  background: var(--ub-surface);
+  border: 1px solid var(--ub-border-strong);
+  border-radius: 18px;
+  max-width: 500px;
   width: 100%;
-  padding: 28px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
-  position: relative;
+  padding: 26px;
+  box-shadow: var(--ub-shadow);
   max-height: 90vh;
   overflow-y: auto;
-  color: var(--d-ink);
-}
-.modal-dialog-box h3 {
-  font-size: 18px;
-  font-weight: 800;
-  margin: 0 0 4px;
+  color: var(--ub-ink);
 }
 
 @media (max-width: 768px) {
-  .cred-cards-grid { grid-template-columns: 1fr; }
-  .security-split-grid { grid-template-columns: 1fr; }
-  .portal-header { flex-direction: column; align-items: stretch; gap: 12px; }
-  .profile-hero-card { flex-direction: column; align-items: stretch; text-align: right; }
+  .cred-cards-grid, .security-split-grid { grid-template-columns: 1fr; }
+  .portal-header { flex-direction: column; align-items: stretch; }
+  .profile-hero-card { flex-direction: column; align-items: stretch; }
   .blood-badge-luxury { width: 100%; }
 }
 </style>
@@ -533,11 +304,8 @@ body {
 
 {% block body %}
 <div class="portal-shell">
-
-  <!-- Ambient Light Backdrop -->
   <div class="portal-ambient"></div>
 
-  <!-- ═══ 1. TOP EXECUTIVE HEADER ═══ -->
   <header class="portal-header">
     <div class="header-profile">
       <div class="header-avatar">
@@ -557,27 +325,20 @@ body {
     </div>
 
     <div class="header-actions">
-      <!-- Back to Dashboard -->
-      <a class="btn-g" href="{% url 'dashboard' %}" title="العودة إلى لوحة التبرع">
+      <a class="btn-g" href="{% url 'dashboard' %}">
         <i class="fa-solid fa-chart-pie" style="color:#818cf8"></i>
-        <span>لوحة التبرع</span>
+        <span>بوابة التبرع</span>
       </a>
-
-      <!-- Edit Contact Info -->
-      <button class="btn-g btn-g-primary" type="button" onclick="openEditModal()" title="تحديث الهاتف والبريد">
+      <button class="btn-g btn-g-primary" type="button" onclick="openEditModal()">
         <i class="fa-solid fa-pen-to-square"></i>
         <span>تعديل الاتصال</span>
       </button>
-
-      <!-- Theme Switcher -->
-      <button type="button" onclick="toggleTheme()" class="btn-g btn-g-icon" title="تبديل الوضع الليلي / النهاري">
+      <button type="button" onclick="toggleTheme()" class="btn-g btn-g-icon" title="تبديل المظهر">
         <i class="fa-solid fa-sun theme-toggle-icon"></i>
       </button>
-
-      <!-- Logout -->
       <form method="post" action="{% url 'logout' %}" style="margin:0;display:inline-flex">
         {% csrf_token %}
-        <button class="btn-g" type="submit" style="color:#fb7185" title="تسجيل الخروج">
+        <button class="btn-g" type="submit" style="color:var(--ub-crimson-text)">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>خروج</span>
         </button>
@@ -585,7 +346,6 @@ body {
     </div>
   </header>
 
-  <!-- ═══ 2. PROFILE HERO SHOWCASE CARD ═══ -->
   <section class="profile-hero-card">
     <div class="hero-avatar-wrap">
       <div class="large-avatar-glow">
@@ -594,189 +354,134 @@ body {
       </div>
       <div class="hero-info-text">
         <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
-        <p><i class="fa-solid fa-building-columns" style="margin-left:6px;color:var(--d-ruby)"></i> {{ profile.university.name }} — {{ profile.campus.name }}</p>
+        <p><i class="fa-solid fa-building-columns" style="margin-left:6px;color:var(--ub-crimson-text)"></i> {{ profile.university.name }} — {{ profile.campus.name }}</p>
         <div class="hero-status-tags">
           <span class="status-pill-lg {% if profile.is_available %}green{% else %}red{% endif %}">
-            <span class="status-dot-active" style="width:7px;height:7px;border-radius:50%;background:{% if profile.is_available %}#10b981{% else %}#ef4444{% endif %}"></span>
+            <span style="width:6px;height:6px;border-radius:50%;background:{% if profile.is_available %}#10b981{% else %}#ef4444{% endif %}"></span>
             {{ profile.availability_label }}
           </span>
-          <span class="status-pill-lg green">
-            <i class="fa-solid fa-id-card"></i> رقم التسجيل: {{ profile.registration_number }}
+          <span class="status-pill-lg green tnum">
+            <i class="fa-solid fa-id-card"></i> رقم القيد: {{ profile.registration_number }}
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Luxury Blood Group Tile -->
     <div class="blood-badge-luxury">
       <span>فصيلة الدم المعتمدة</span>
       <strong>{{ profile.blood_group }}</strong>
     </div>
   </section>
 
-  <!-- ═══ 3. ACADEMIC & MEDICAL CREDENTIALS GRID ═══ -->
   <section class="cred-cards-grid">
     <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-regular fa-envelope"></i>
-        <span>البريد الإلكتروني المعتمد</span>
-      </div>
-      <div class="cred-tile-val">{{ request.user.email }}</div>
-      <div class="cred-tile-sub">يستخدم لتلقي إشعارات الحساب واستعادة كلمة المرور</div>
+      <div class="cred-tile-head"><i class="fa-regular fa-envelope"></i><span>البريد الإلكتروني المعتمد</span></div>
+      <div class="cred-tile-val tnum" dir="ltr" style="text-align:right">{{ request.user.email }}</div>
+      <div class="cred-tile-sub">يُستخدم لإشعارات الحساب واستعادة كلمة المرور</div>
     </div>
 
     <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-solid fa-phone"></i>
-        <span>رقم الهاتف المعتمد</span>
-      </div>
-      <div class="cred-tile-val" style="font-family:'Manrope';direction:ltr;text-align:right">{{ profile.phone }}</div>
-      <div class="cred-tile-sub">مخصص للتواصل السريع ونداءات الاستغاثة الطبية</div>
+      <div class="cred-tile-head"><i class="fa-solid fa-phone"></i><span>رقم الهاتف المعتمد</span></div>
+      <div class="cred-tile-val tnum" dir="ltr" style="text-align:right">{{ profile.phone }}</div>
+      <div class="cred-tile-sub">مخصص للتواصل السريع عند النداءات الطبية الطارئة</div>
     </div>
 
     <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-solid fa-graduation-cap"></i>
-        <span>الكلية أو المعهد</span>
-      </div>
+      <div class="cred-tile-head"><i class="fa-solid fa-graduation-cap"></i><span>الكلية أو المعهد</span></div>
       <div class="cred-tile-val">{{ profile.faculty.name }}</div>
-      <div class="cred-tile-sub">القطب: {{ profile.campus.name }}</div>
+      <div class="cred-tile-sub">{{ profile.campus.name }}</div>
     </div>
 
     <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-regular fa-calendar-check"></i>
-        <span>تاريخ الانضمام لمنظومة بنك الدم</span>
-      </div>
-      <div class="cred-tile-val">{{ profile.created_at|date:'d F Y' }}</div>
+      <div class="cred-tile-head"><i class="fa-regular fa-calendar-check"></i><span>تاريخ الانضمام لبنك الدم</span></div>
+      <div class="cred-tile-val tnum">{{ profile.created_at|date:'Y/m/d' }}</div>
       <div class="cred-tile-sub">حساب متبرع جامعي موثق ونشط</div>
     </div>
 
     <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-solid fa-shield-halved"></i>
-        <span>الأهلية السريرية للدم الكامل</span>
-      </div>
+      <div class="cred-tile-head"><i class="fa-solid fa-shield-halved"></i><span>الأهلية السريرية للدم الكامل</span></div>
       <div class="cred-tile-val">
         {% if profile.is_available %}
-        <span style="color:#10b981"><i class="fa-solid fa-circle-check"></i> متاح للتبرع بالدم فوراً (أخضر 🟢)</span>
+        <span style="color:var(--ub-emerald-text)"><i class="fa-solid fa-circle-check"></i> مؤهل ومتاح للتبرع فوراً</span>
         {% else %}
-        <span style="color:#ef4444"><i class="fa-solid fa-clock"></i> في فترة راحة بيولوجية (يعود بعد {{ profile.days_until_eligible }} يوم)</span>
+        <span style="color:var(--ub-crimson-text)"><i class="fa-solid fa-clock"></i> فترة راحة — متبقي {{ profile.days_until_eligible }} يوم</span>
         {% endif %}
       </div>
-      <div class="cred-tile-sub">حماية لصحة المتبرع وضمان أعلى معايير السلامة الحيوية</div>
+      <div class="cred-tile-sub">متابعة آلية لحماية صحة المتبرع وسلامته</div>
     </div>
 
     <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-solid fa-vial" style="color:#fbbf24"></i>
-        <span>أهلية التبرع بالصفائح الدموية</span>
-      </div>
+      <div class="cred-tile-head"><i class="fa-solid fa-vial" style="color:var(--ub-amber-text)"></i><span>أهلية التبرع بالصفائح الدموية</span></div>
       <div class="cred-tile-val">
         {% if profile.is_available_platelets %}
-        <span style="color:#fbbf24"><i class="fa-solid fa-circle-check"></i> متاح للتبرع بالصفائح الآن (جاهز 🟡)</span>
+        <span style="color:var(--ub-amber-text)"><i class="fa-solid fa-circle-check"></i> مؤهل ومتاح للصفائح الآن</span>
         {% else %}
-        <span style="color:#ef4444"><i class="fa-solid fa-clock"></i> في فترة راحة صفائح (يعود بعد {{ profile.days_until_platelets_eligible }} يوم)</span>
+        <span style="color:var(--ub-crimson-text)"><i class="fa-solid fa-clock"></i> فترة راحة — متبقي {{ profile.days_until_platelets_eligible }} يوم</span>
         {% endif %}
       </div>
-      <div class="cred-tile-sub">{{ profile.platelets_role_badge }} — لأقسام الأورام والجراحة</div>
-    </div>
-
-    <div class="cred-tile">
-      <div class="cred-tile-head">
-        <i class="fa-solid fa-bell"></i>
-        <span>الموافقة على التواصل الطارئ</span>
-      </div>
-      <div class="cred-tile-val">
-        {% if profile.contact_consent %}
-        <span style="color:#10b981"><i class="fa-solid fa-check"></i> موافق على الاتصال في الحالات المستعجلة</span>
-        {% else %}
-        <span style="color:var(--d-ink-secondary)">غير مفعل</span>
-        {% endif %}
-      </div>
-      <div class="cred-tile-sub">يتيح لبنك الدم مراسلتك عبر واتساب عند الحاجة الماسة لزمرتك</div>
+      <div class="cred-tile-sub">{{ profile.platelets_role_badge }}</div>
     </div>
   </section>
 
-
-  <!-- ═══ 5. SECURITY & PASSWORD MANAGEMENT ═══ -->
   <div class="security-split-grid">
-    <!-- Direct Password Change -->
     <section class="security-card">
       <div class="security-card-title">
         <i class="fa-solid fa-key"></i>
         <h3>تغيير كلمة المرور</h3>
       </div>
-      <p class="security-card-desc">
-        قم بتعيين كلمة مرور جديدة قوية لحماية حسابك الجامعي وسجلاتك الطبية.
-      </p>
+      <p class="security-card-desc">قم بتعيين كلمة مرور جديدة قوية لحماية حسابك الجامعي وسجلاتك الطبية.</p>
 
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="change_password">
-
         <div class="form-field-group">
           <label>كلمة المرور الحالية</label>
           <input type="password" name="old_password" required placeholder="أدخل كلمة المرور الحالية">
         </div>
-
         <div class="form-field-group">
           <label>كلمة المرور الجديدة</label>
-          <input type="password" name="new_password1" required placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)">
+          <input type="password" name="new_password1" required placeholder="8 أحرف على الأقل">
         </div>
-
         <div class="form-field-group">
           <label>تأكيد كلمة المرور الجديدة</label>
-          <input type="password" name="new_password2" required placeholder="أعد إدخال كلمة المرور للتأكيد">
+          <input type="password" name="new_password2" required placeholder="أعد إدخال كلمة المرور">
         </div>
-
-        <button type="submit" class="btn-g btn-g-primary" style="width:100%;justify-content:center;margin-top:14px">
-          <i class="fa-solid fa-shield-check"></i>
+        <button type="submit" class="btn-g btn-g-primary" style="width:100%;justify-content:center;height:42px;margin-top:8px">
+          <i class="fa-solid fa-lock"></i>
           <span>حفظ كلمة المرور الجديدة</span>
         </button>
       </form>
     </section>
 
-    <!-- Emergency Recovery & Account Help -->
     <section class="security-card">
       <div class="security-card-title">
         <i class="fa-solid fa-shield-halved"></i>
         <h3>أمان البيانات والاستعادة</h3>
       </div>
-      <p class="security-card-desc">
-        إذا واجهتك أي صعوبة في تذكر كلمة المرور الخاصة بك، يمكنك طلب رابط استعادة مشفر ومباشر إلى بريدك الإلكتروني المسجل.
-      </p>
+      <p class="security-card-desc">إذا واجهت صعوبة في تذكر كلمة المرور، يمكنك طلب رابط استعادة مشفر مباشرة عبر البريد الإلكتروني المسجل.</p>
 
-      <div style="background:var(--d-card-bg);border:1px dashed var(--d-border);border-radius:12px;padding:14px;font-size:11.5px;color:var(--d-ink-secondary);margin-bottom:18px;line-height:1.7">
-        <i class="fa-solid fa-circle-info" style="color:var(--d-ruby);margin-left:6px"></i>
-        لحماية سرية البيانات، يتم تشفير جميع جلسات الدخول وربط بطاقة المتبرع برمز QR محمي وغير قابل للتزوير.
+      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:12px;padding:14px;font-size:11.5px;color:var(--ub-ink-2);margin-bottom:18px;line-height:1.75">
+        <i class="fa-solid fa-circle-info" style="color:var(--ub-crimson-text);margin-left:6px"></i>
+        تُربط بطاقة المتبرع برمز تحقق فوري يخفي بيانات الاتصال الخاصة تلقائياً عند الفحص في الاستقبال الطبي.
       </div>
 
-      <a class="btn-g" href="{% url 'password_reset' %}" style="width:100%;justify-content:center;padding:11px">
-        <i class="fa-solid fa-paper-plane" style="color:#34d399"></i>
+      <a class="btn-g" href="{% url 'password_reset' %}" style="width:100%;justify-content:center;height:42px">
+        <i class="fa-solid fa-paper-plane" style="color:var(--ub-emerald-text)"></i>
         <span>طلب رابط استعادة عبر البريد الإلكتروني</span>
       </a>
     </section>
   </div>
-
 </div>
 
-<!-- ═══ 6. EDIT PROFILE CONTACT MODAL ═══ -->
 <div class="modal-backdrop" id="editModal" onclick="closeEditModalOnBackdrop(event)">
   <div class="modal-dialog-box">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--d-border)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--ub-border)">
       <div>
-        <span style="color:var(--d-ruby);font-size:11px;font-weight:700">تحديث الحساب</span>
-        <h3>تعديل بيانات الاتصال</h3>
+        <span style="color:var(--ub-crimson-text);font-size:11px;font-weight:700">تحديث الحساب</span>
+        <h3 style="margin:2px 0 0;font-size:17px;font-weight:800">تعديل بيانات الاتصال</h3>
       </div>
-      <button class="btn-g btn-g-icon" type="button" onclick="closeEditModal()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+      <button class="btn-g btn-g-icon" type="button" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
     </div>
-
-    <p style="font-size:11.5px;color:var(--d-ink-secondary);margin:0 0 16px;line-height:1.6">
-      يرجى تحديث رقم هاتفك وبريدك الإلكتروني للتأكد من وصول نداءات التبرع العاجلة عند الحاجة لزمرتك.
-    </p>
 
     <form method="post">
       {% csrf_token %}
@@ -795,28 +500,26 @@ body {
 
       <div class="form-field-group">
         <label>البريد الإلكتروني</label>
-        <input type="email" name="email" value="{{ profile_form.email.value|default:request.user.email }}" required>
+        <input type="email" name="email" value="{{ profile_form.email.value|default:request.user.email }}" required dir="ltr" style="text-align:right">
       </div>
 
       <div class="form-field-group">
         <label>رقم الهاتف (الجزائر)</label>
-        <input type="tel" name="phone" value="{{ profile_form.phone.value|default:profile.phone }}" required placeholder="06XXXXXXXX">
+        <input type="tel" name="phone" value="{{ profile_form.phone.value|default:profile.phone }}" required placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
       </div>
 
-      <div style="margin:14px 0 20px;padding:12px;background:var(--d-card-bg);border:1px solid var(--d-border);border-radius:12px">
-        <label style="display:flex;align-items:center;gap:10px;font-size:11.5px;cursor:pointer">
-          <input type="checkbox" name="contact_consent" value="true" {% if profile_form.contact_consent.value or profile.contact_consent %}checked{% endif %} style="accent-color:var(--d-ruby);width:16px;height:16px">
-          <span>أوافق على تلقي نداءات استغاثة عاجلة عبر واتساب عند حاجة المستشفى لزمرتي</span>
+      <div style="margin:14px 0 18px;padding:12px;background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px">
+        <label style="display:flex;align-items:center;gap:10px;font-size:11.5px;cursor:pointer;color:var(--ub-ink-2)">
+          <input type="checkbox" name="contact_consent" value="true" {% if profile_form.contact_consent.value or profile.contact_consent %}checked{% endif %} style="accent-color:#e11d48;width:16px;height:16px">
+          <span>أوافق على تلقي نداءات الاستغاثة الطبية عبر واتساب عند الحاجة لزمرتي</span>
         </label>
       </div>
 
       <div style="display:flex;gap:10px">
-        <button type="submit" class="btn-g btn-g-primary" style="flex:1;justify-content:center">
+        <button type="submit" class="btn-g btn-g-primary" style="flex:1;justify-content:center;height:42px">
           <i class="fa-solid fa-check"></i> حفظ التعديلات
         </button>
-        <button type="button" class="btn-g" onclick="closeEditModal()">
-          إلغاء
-        </button>
+        <button type="button" class="btn-g" onclick="closeEditModal()">إلغاء</button>
       </div>
     </form>
   </div>
@@ -825,14 +528,8 @@ body {
 
 {% block scripts %}
 <script>
-function openEditModal() {
-  document.getElementById('editModal').classList.add('active');
-}
-function closeEditModal() {
-  document.getElementById('editModal').classList.remove('active');
-}
-function closeEditModalOnBackdrop(e) {
-  if (e.target.id === 'editModal') closeEditModal();
-}
+function openEditModal() { document.getElementById('editModal').classList.add('active'); }
+function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
+function closeEditModalOnBackdrop(e) { if (e.target.id === 'editModal') closeEditModal(); }
 </script>
 {% endblock %}

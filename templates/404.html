@@ -6,32 +6,30 @@
 {% block extra_head %}
 <style>
 .error-page-shell {
-  min-height: 85vh;
+  min-height: 92vh;
   display: grid;
   place-items: center;
   padding: 40px 20px;
-  background: var(--bg);
+  background: var(--ub-bg);
   text-align: center;
 }
 .error-card {
-  max-width: 520px;
-  background: var(--glass-bg);
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  padding: 50px 35px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(16px);
+  max-width: 480px;
+  width: 100%;
+  background: var(--ub-surface);
+  border: 1px solid var(--ub-border);
+  border-radius: 18px;
+  padding: 44px 32px;
+  box-shadow: var(--ub-shadow), var(--ub-specular);
 }
 .error-number {
   font-family: 'Manrope', sans-serif;
-  font-size: 88px;
+  font-size: 76px;
   font-weight: 800;
   line-height: 1;
-  background: linear-gradient(135deg, var(--red), #e11d48);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 12px;
+  color: var(--ub-crimson-text);
+  margin-bottom: 10px;
+  letter-spacing: -2px;
 }
 </style>
 {% endblock %}
@@ -40,22 +38,19 @@
 <div class="error-page-shell">
   <div class="error-card">
     <div class="error-number">404</div>
-    <span class="section-kicker"><i class="fa-solid fa-triangle-exclamation"></i> خطأ في المسار</span>
-    <h2 style="font-size:24px;margin:8px 0 14px;font-weight:800">عذراً، الصفحة غير موجودة!</h2>
-    <p style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:30px">
-      يبدو أن الرابط الذي حاولت الوصول إليه قد تم تغييره أو غير متوفر حالياً.
-      يمكنك العودة إلى الصفحة الرئيسية أو لوحة التحكم.
+    <h2 style="font-size:22px;margin:8px 0 12px;font-weight:800;color:var(--ub-ink)">الصفحة غير موجودة</h2>
+    <p style="font-size:12.5px;color:var(--ub-ink-2);line-height:1.85;margin-bottom:28px">
+      الرابط الذي حاولت الوصول إليه غير متوفر أو تم نقله. يمكنك العودة إلى الصفحة الرئيسية أو بوابة حسابك.
     </p>
 
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-      <a class="btn btn-primary btn-lg" href="/">
-        <i class="fa-solid fa-house"></i> الصفحة الرئيسية
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a href="/" style="height:40px;padding:0 18px;border-radius:10px;background:linear-gradient(180deg,#e11d48,#be123c);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none">
+        <i class="fa-solid fa-house"></i> الرئيسية
       </a>
-      <a class="btn btn-outline btn-lg" href="{% url 'dashboard' %}">
+      <a href="{% url 'dashboard' %}" style="height:40px;padding:0 18px;border-radius:10px;background:var(--ub-surface-2);border:1px solid var(--ub-border);color:var(--ub-ink);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none">
         لوحة التحكم
       </a>
     </div>
   </div>
 </div>
 {% endblock %}
-

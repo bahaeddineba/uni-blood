@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}وضع عدم الاتصال | UNI BLOOD — جامعة قاصدي مرباح ورقلة{% endblock %}
+{% block title %}وضع عدم الاتصال | UNI BLOOD{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -14,94 +14,52 @@
     text-align: center;
   }
   .offline-card {
-    background: rgba(20, 18, 28, 0.85);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 24px;
-    padding: 48px 36px;
-    max-width: 520px;
+    background: var(--ub-surface);
+    border: 1px solid var(--ub-border);
+    border-radius: 18px;
+    padding: 42px 32px;
+    max-width: 480px;
     width: 100%;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
-    position: relative;
-    overflow: hidden;
-  }
-  [data-theme="light"] .offline-card {
-    background: rgba(255, 255, 255, 0.95);
-    border-color: rgba(0, 0, 0, 0.08);
-    box-shadow: 0 20px 50px rgba(167, 25, 48, 0.08);
+    box-shadow: var(--ub-shadow), var(--ub-specular);
   }
   .offline-icon-ring {
-    width: 88px;
-    height: 88px;
-    border-radius: 28px;
-    background: linear-gradient(135deg, rgba(225, 29, 72, 0.15), rgba(225, 29, 72, 0.05));
-    border: 1px solid rgba(225, 29, 72, 0.3);
-    color: #fb7185;
-    font-size: 38px;
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    background: var(--ub-crimson-soft);
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    color: var(--ub-crimson-text);
+    font-size: 28px;
     display: grid;
     place-items: center;
-    margin: 0 auto 24px;
-    box-shadow: 0 12px 30px rgba(225, 29, 72, 0.18);
-    animation: offlinePulse 3s infinite ease-in-out;
+    margin: 0 auto 20px;
   }
-  @keyframes offlinePulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.05); opacity: 0.85; }
-  }
-  .offline-card h1 {
-    font-size: 26px;
-    font-weight: 800;
-    margin: 0 0 10px;
-    letter-spacing: -0.5px;
-  }
-  .offline-card p {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.8;
-    margin: 0 0 28px;
-  }
+  .offline-card h1 { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+  .offline-card p { font-size: 12.5px; color: var(--ub-ink-2); line-height: 1.8; margin: 0 0 24px; }
   .offline-quick-contacts {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 28px;
+    background: var(--ub-surface-2);
+    border: 1px solid var(--ub-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
     text-align: right;
   }
-  [data-theme="light"] .offline-quick-contacts {
-    background: #fdf2f4;
-    border-color: #f7dbe0;
-  }
-  .contact-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    margin: 8px 0;
-  }
-  .contact-item i {
-    color: #e11d48;
-    width: 20px;
-    text-align: center;
-  }
+  .contact-item { display: flex; align-items: center; gap: 10px; font-size: 12px; margin: 7px 0; color: var(--ub-ink-2); }
+  .contact-item i { color: var(--ub-crimson-text); width: 18px; text-align: center; }
   .btn-retry {
-    background: linear-gradient(135deg, #e11d48, #be123c);
+    background: linear-gradient(180deg, #e11d48, #be123c);
     color: #fff;
     border: none;
-    border-radius: 12px;
-    padding: 13px 28px;
-    font-size: 13px;
+    border-radius: 10px;
+    height: 44px;
+    padding: 0 24px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.3);
-    transition: all 0.25s;
+    font-family: inherit;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-  }
-  .btn-retry:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(225, 29, 72, 0.45);
+    gap: 8px;
   }
 </style>
 {% endblock %}
@@ -109,34 +67,22 @@
 {% block body %}
 <div class="offline-shell">
   <div class="offline-card">
-    <div class="offline-icon-ring">
-      <i class="fa-solid fa-wifi-slash"></i>
-    </div>
-
+    <div class="offline-icon-ring"><i class="fa-solid fa-wifi"></i></div>
     <h1>أنت غير متصل بالإنترنت</h1>
-    <p>
-      تطبيق <b>UNI BLOOD</b> يعمل بتكنولوجيا PWA المتقدمة. البيانات المعروضة مسبقاً محفوظة بأمان على جهازك، ويمكنك إعادة المحاولة بمجرد عودة الاتصال.
-    </p>
+    <p>يمكنك مواصلة استعراض البيانات المحفوظة، وسيتم تحديث المنصة فور استعادة الاتصال بالشبكة.</p>
 
     <div class="offline-quick-contacts">
-      <div style="font-weight:700;font-size:12px;margin-bottom:10px;color:var(--ink)">
-        <i class="fa-solid fa-hospital" style="color:#e11d48"></i> طوارئ بنك الدم — جامعة قاصدي مرباح ورقلة:
+      <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--ub-ink)">
+        <i class="fa-solid fa-hospital" style="color:var(--ub-crimson-text);margin-left:6px"></i> طوارئ بنك الدم — جامعة قاصدي مرباح ورقلة
       </div>
-      <div class="contact-item">
-        <i class="fa-solid fa-location-dot"></i>
-        <span>المقر: القطب الجامعي 3 — المركز الطبي الجامعي</span>
-      </div>
-      <div class="contact-item">
-        <i class="fa-solid fa-phone"></i>
-        <span>الخط الهاتفي للطوارئ: 029.71.12.34 (أو عبر الواتساب عند عودة الاتصال)</span>
-      </div>
+      <div class="contact-item"><i class="fa-solid fa-location-dot"></i><span>القطب الجامعي 3 — المركز الطبي الجامعي</span></div>
+      <div class="contact-item"><i class="fa-solid fa-phone"></i><span class="tnum" dir="ltr">029 71 12 34</span></div>
     </div>
 
     <button class="btn-retry" onclick="window.location.reload()">
       <i class="fa-solid fa-rotate-right"></i>
-      <span>إعادة المحاولة الآن</span>
+      <span>إعادة المحاولة</span>
     </button>
   </div>
 </div>
 {% endblock %}
-
