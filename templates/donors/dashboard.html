@@ -1035,7 +1035,7 @@ body {
               </small>
             </div>
             <div class="pass-qr" title="رمز التحقق الرقمي المعتمد">
-              {% if profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% else %}<i class="fa-solid fa-qrcode" style="color:#000;font-size:24px"></i>{% endif %}
+              {% if qr_code_svg %}{{ qr_code_svg|safe }}{% elif profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% else %}<i class="fa-solid fa-qrcode" style="color:#000;font-size:24px"></i>{% endif %}
             </div>
           </div>
         </div>
@@ -1155,7 +1155,10 @@ body {
         <div style="font-size:9.5px;color:#16845a;margin-top:2px"><i class="fa-solid fa-circle-check"></i> متبرع جامعي موثق</div>
       </div>
       <div style="text-align:center">
-        {% if profile.qr_code_svg %}
+        {% if qr_code_svg %}
+        <div style="width:58px;height:58px;margin:0 auto 3px;padding:2px;border:1px solid #e5dfe1;border-radius:6px;background:#fff">{{ qr_code_svg|safe }}</div>
+        <span style="font-size:8px;color:#888;display:block">تحقق رقمي موثق</span>
+        {% elif profile.qr_code_svg %}
         <div style="width:58px;height:58px;margin:0 auto 3px;padding:2px;border:1px solid #e5dfe1;border-radius:6px;background:#fff">{{ profile.qr_code_svg|safe }}</div>
         <span style="font-size:8px;color:#888;display:block">تحقق رقمي موثق</span>
         {% endif %}

@@ -236,16 +236,24 @@ class DonorProfile(models.Model):
                 'desc': 'جاهز لأول عملية تبرع بالدم أو الصفائح',
             }
 
-    @property
-    def qr_code_svg(self):
+    def build_qr_svg(self, verify_url=None):
+        """Generate crisp inline QR SVG pointing to the verification URL."""
         try:
+            import os
+            import io
             import qrcode
             import qrcode.image.svg
-            import io
             factory = qrcode.image.svg.SvgPathImage
-            # Dynamic verification route accessible by any mobile scanner
-            url = f"/verify/{self.registration_number}/"
-            img = qrcode.make(url, image_factory=factory, box_size=8, border=1)
+            target_url = verify_url
+            if not target_url:
+                base_url = os.getenv('PUBLIC_BASE_URL', '').strip().rstrip('/')
+                if not base_url:
+                    render_host = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+                    if render_host:
+                        base_url = f'https://{render_host}'
+                path = f'/verify/{self.registration_number}/'
+                target_url = f'{base_url}{path}' if base_url else path
+            img = qrcode.make(target_url, image_factory=factory, box_size=8, border=1)
             stream = io.BytesIO()
             img.save(stream)
             svg = stream.getvalue().decode('utf-8')
@@ -254,6 +262,10 @@ class DonorProfile(models.Model):
             return svg
         except Exception:
             return None
+
+    @property
+    def qr_code_svg(self):
+        return self.build_qr_svg()
 
     def __str__(self): return f'{self.user.get_full_name()} ({self.blood_group})'
 

@@ -75,8 +75,8 @@ def dashboard(request):
         if not Notice.objects.filter(user=request.user, title__icontains='اكتملت فترة الراحة').exists():
             Notice.objects.create(
                 user=request.user,
-                title='اكتملت فترة الراحة البيولوجية 🟢',
-                body='تهانينا! لقد اكتملت فترة الراحة البيولوجية (3 أشهر) بنجاح. دمك الآن في أتم الجاهزية والنشاط للعودة والمساهمة في إنقاذ الأرواح.'
+                title='اكتملت فترة الراحة البيولوجية',
+                body='تهانينا! لقد اكتملت فترة الراحة البيولوجية (3 أشهر) بنجاح. دمك الآن في أتم الجاهزية للعودة والمساهمة في إنقاذ الأرواح.'
             )
     
     donations_count = profile.donations.count()
@@ -208,8 +208,12 @@ def dashboard(request):
     })
     password_form = PasswordChangeForm(user=request.user)
 
+    verify_url = request.build_absolute_uri(reverse('verify_donor', args=[profile.registration_number]))
+    qr_code_svg = profile.build_qr_svg(verify_url)
+
     return render(request, 'donors/dashboard.html', {
         'profile': profile,
+        'qr_code_svg': qr_code_svg,
         'milestone': profile.milestone,
         'days_remaining': days_remaining,
         'progress_pct': progress_pct,
@@ -562,7 +566,7 @@ def bulk_approve_donors(request):
                     body='تم اعتماد حسابك في منصة UNI BLOOD.'
                 )
                 count += 1
-            messages.success(request, f'تم قبول واعتماد {count} متبرع دفعة واحدة بنجاح (أخضر 🟢).')
+            messages.success(request, f'تم قبول واعتماد {count} متبرع دفعة واحدة بنجاح.')
         else:
             messages.warning(request, 'يرجى تحديد طلب واحد على الأقل للاعتماد.')
     return redirect('admin_dashboard')
@@ -629,7 +633,7 @@ def confirm_donation(request, profile_id):
                     title='تم تسجيل عملية التبرع بالدم',
                     body=f'شكراً لمساهمتك النبيلة اليوم {timezone.localdate()}. دخلت في فترة راحة بيولوجية لمدة 3 أشهر، وموعد الأهلية القادم: {p.next_eligibility_date}.'
                 )
-                messages.success(request, f'تم تسجيل تبرع {p.user.get_full_name() or p.user.username} بالدم بنجاح. تحولت حالته إلى الأحمر 🔴 لمدة 3 أشهر (حتى {p.next_eligibility_date}).')
+                messages.success(request, f'تم تسجيل تبرع {p.user.get_full_name() or p.user.username} بالدم بنجاح، ودخوله فترة راحة طبية لمدة 3 أشهر حتى {p.next_eligibility_date}.')
     return redirect('admin_dashboard')
 
 @user_passes_test(staff_required)
@@ -645,7 +649,7 @@ def reset_eligibility(request, profile_id):
             p.next_eligibility_date = None
             p.next_platelets_eligibility_date = None
             p.save(update_fields=['next_eligibility_date', 'next_platelets_eligibility_date'])
-            messages.success(request, f'تمت إعادة تعيين أهلية {p.user.get_full_name() or p.user.username} بنجاح، وأصبح متاحاً باللون الأخضر 🟢.')
+            messages.success(request, f'تمت إعادة تفعيل أهلية {p.user.get_full_name() or p.user.username} للتبرع فوراً بنجاح.')
     return redirect('admin_dashboard')
 
 @login_required
@@ -700,8 +704,8 @@ def profile(request):
 
 def custom_password_reset(request):
     """
-    Robust password reset: accepts username or email, generates authentic reset link,
-    attempts email delivery, and passes direct instant-link & WhatsApp share to the user.
+    Password reset handler: sends encrypted reset token email cleanly.
+    Direct instant reset link preview is restricted strictly to local DEBUG mode for non-staff users.
     """
     error = None
     if request.method == 'POST':
@@ -720,20 +724,20 @@ def custom_password_reset(request):
             except Exception:
                 pass
 
-            phone = ''
-            if hasattr(user, 'donor_profile'):
-                phone = user.donor_profile.phone
-
-            wa_text = f"السلام عليكم، رابط استعادة كلمة المرور لحسابك في منصة UNI BLOOD هو:\n{reset_url}"
-            wa_url = build_whatsapp_url(phone, wa_text) if phone else ''
-
-            request.session['reset_success_data'] = {
-                'username': user.username,
-                'email': user.email,
-                'reset_url': reset_url,
-                'wa_url': wa_url,
-                'phone': phone
-            }
+            if settings.DEBUG and not user.is_staff:
+                phone = user.donor_profile.phone if hasattr(user, 'donor_profile') else ''
+                wa_text = f"السلام عليكم، رابط استعادة كلمة المرور لحسابك في منصة UNI BLOOD هو:\n{reset_url}"
+                wa_url = build_whatsapp_url(phone, wa_text) if phone else ''
+                request.session['reset_success_data'] = {
+                    'reset_url': reset_url,
+                    'wa_url': wa_url,
+                }
+            else:
+                request.session['reset_success_data'] = {'sent': True}
+            return redirect('password_reset_done')
+        elif not settings.DEBUG:
+            # Avoid user enumeration in production
+            request.session['reset_success_data'] = {'sent': True}
             return redirect('password_reset_done')
         else:
             error = 'لم يتم العثور على حساب مسجل بهذا البريد أو اسم المستخدم. يرجى التأكد وإعادة المحاولة.'

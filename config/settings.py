@@ -5,8 +5,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'dev-only-change-this-secret-key-before-deployment')
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
-ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost,testserver,*').split(',') if x.strip()]
-if 'testserver' not in ALLOWED_HOSTS:
+_default_hosts = '127.0.0.1,localhost,testserver,*' if DEBUG else '127.0.0.1,localhost,.onrender.com'
+ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOSTS', _default_hosts).split(',') if x.strip()]
+_render_host = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+if DEBUG and 'testserver' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('testserver')
 INSTALLED_APPS = [
     'django.contrib.admin','django.contrib.auth','django.contrib.contenttypes','django.contrib.sessions',
@@ -85,6 +89,10 @@ CSRF_TRUSTED_ORIGINS = [
 _extra_trusted = os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '')
 if _extra_trusted:
     CSRF_TRUSTED_ORIGINS.extend([x.strip() for x in _extra_trusted.split(',') if x.strip()])
+if _render_host:
+    _render_origin = f'https://{_render_host}'
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 X_FRAME_OPTIONS='DENY'
 
 # Static files production compression & caching via WhiteNoise
@@ -99,6 +107,8 @@ STORAGES = {
 
 # Production SSL & Hardening Security Headers (automatically engaged when DEBUG=False)
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
     SECURE_SSL_REDIRECT = os.getenv('DJANGO_SECURE_SSL_REDIRECT', 'True').lower() == 'true'
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

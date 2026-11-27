@@ -1,17 +1,19 @@
+import os
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from core.models import University, Campus, Faculty
 
+
 class Command(BaseCommand):
-    help = 'Initialize UNI BLOOD institutional data and create default production administrator.'
+    help = 'Initialize UNI BLOOD institutional data and create initial production administrator.'
 
     def add_arguments(self, parser):
-        parser.add_argument('--username', default='admin', help='Superuser username')
-        parser.add_argument('--password', default='AdminPassword2026!', help='Superuser password')
-        parser.add_argument('--email', default='admin@uniblood.dz', help='Superuser email')
+        parser.add_argument('--username', default=os.getenv('ADMIN_INITIAL_USERNAME', 'admin'), help='Superuser username')
+        parser.add_argument('--password', default=os.getenv('ADMIN_INITIAL_PASSWORD', 'AdminPassword2026!'), help='Initial superuser password')
+        parser.add_argument('--email', default=os.getenv('ADMIN_INITIAL_EMAIL', 'admin@uniblood.dz'), help='Superuser email')
+        parser.add_argument('--reset-password', action='store_true', help='Reset password if administrator account already exists')
 
     def handle(self, *args, **options):
-        # 1. Seed University
         univ, _ = University.objects.get_or_create(name='جامعة قاصدي مرباح - ورقلة')
 
         campuses_data = {
@@ -37,40 +39,37 @@ class Command(BaseCommand):
             ],
         }
 
-        created_c = 0
-        created_f = 0
         for campus_name, faculties in campuses_data.items():
-            campus, c_created = Campus.objects.get_or_create(university=univ, name=campus_name)
-            if c_created:
-                created_c += 1
+            campus, _ = Campus.objects.get_or_create(university=univ, name=campus_name)
             for fac_name in faculties:
-                _, f_created = Faculty.objects.get_or_create(campus=campus, name=fac_name)
-                if f_created:
-                    created_f += 1
+                Faculty.objects.get_or_create(campus=campus, name=fac_name)
 
         self.stdout.write(self.style.SUCCESS(
             f'Institutional structure ready: {University.objects.count()} University, '
             f'{Campus.objects.count()} Campuses, {Faculty.objects.count()} Faculties.'
         ))
 
-        # 2. Seed / Update Superuser
         username = options['username']
         password = options['password']
         email = options['email']
 
         admin_user = User.objects.filter(username=username).first()
         if not admin_user:
-            admin_user = User.objects.create_superuser(username=username, email=email, password=password)
-            self.stdout.write(self.style.SUCCESS(
-                f'Administrator account created: username: {username} | password: {password}'
-            ))
+            User.objects.create_superuser(username=username, email=email, password=password)
+            self.stdout.write(self.style.SUCCESS(f'Administrator account created: {username}'))
         else:
-            admin_user.is_staff = True
-            admin_user.is_superuser = True
-            admin_user.set_password(password)
-            admin_user.save()
+            changed = False
+            if not admin_user.is_staff or not admin_user.is_superuser:
+                admin_user.is_staff = True
+                admin_user.is_superuser = True
+                changed = True
+            if options.get('reset_password'):
+                admin_user.set_password(password)
+                changed = True
+            if changed:
+                admin_user.save()
             self.stdout.write(self.style.SUCCESS(
-                f'Existing administrator {username} updated with specified password.'
+                f'Administrator {username} already exists (preserved existing password).'
             ))
 
-        self.stdout.write(self.style.SUCCESS('🎉 UNI BLOOD System Initialization Complete!'))
+        self.stdout.write(self.style.SUCCESS('UNI BLOOD System Initialization Complete!'))
