@@ -1,88 +1,58 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ub_i18n %}
 
-{% block title %}وضع عدم الاتصال | UNI BLOOD{% endblock %}
+{% block title %}{% bi 'وضع عدم الاتصال | UNI BLOOD' 'Offline Mode | UNI BLOOD' %}{% endblock %}
 
 {% block extra_head %}
 <style>
-  .offline-shell {
-    min-height: 90vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 30px 20px;
-    text-align: center;
-  }
-  .offline-card {
-    background: var(--ub-surface);
-    border: 1px solid var(--ub-border);
-    border-radius: 18px;
-    padding: 42px 32px;
-    max-width: 480px;
-    width: 100%;
-    box-shadow: var(--ub-shadow), var(--ub-specular);
-  }
-  .offline-icon-ring {
-    width: 68px;
-    height: 68px;
-    border-radius: 16px;
-    background: var(--ub-crimson-soft);
-    border: 1px solid rgba(225, 29, 72, 0.25);
-    color: var(--ub-crimson-text);
-    font-size: 28px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto 20px;
-  }
-  .offline-card h1 { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
-  .offline-card p { font-size: 12.5px; color: var(--ub-ink-2); line-height: 1.8; margin: 0 0 24px; }
-  .offline-quick-contacts {
-    background: var(--ub-surface-2);
-    border: 1px solid var(--ub-border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 24px;
-    text-align: right;
-  }
-  .contact-item { display: flex; align-items: center; gap: 10px; font-size: 12px; margin: 7px 0; color: var(--ub-ink-2); }
-  .contact-item i { color: var(--ub-crimson-text); width: 18px; text-align: center; }
-  .btn-retry {
-    background: linear-gradient(180deg, #e11d48, #be123c);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    height: 44px;
-    padding: 0 24px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
+.sys-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: radial-gradient(640px 340px at 50% 0%, rgba(90, 16, 37, 0.25) 0%, transparent 70%), var(--bg-canvas);
+}
+.sys-card {
+  width: min(100%, 460px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 38px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-card), var(--highlight-inset);
+}
+.offline-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--crimson-soft);
+  border: 1px solid var(--crimson-border);
+  color: var(--rose-accent);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+}
 </style>
 {% endblock %}
 
 {% block body %}
-<div class="offline-shell">
-  <div class="offline-card">
-    <div class="offline-icon-ring"><i class="fa-solid fa-wifi"></i></div>
-    <h1>أنت غير متصل بالإنترنت</h1>
-    <p>يمكنك مواصلة استعراض البيانات المحفوظة، وسيتم تحديث المنصة فور استعادة الاتصال بالشبكة.</p>
-
-    <div class="offline-quick-contacts">
-      <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--ub-ink)">
-        <i class="fa-solid fa-hospital" style="color:var(--ub-crimson-text);margin-left:6px"></i> طوارئ بنك الدم — جامعة قاصدي مرباح ورقلة
-      </div>
-      <div class="contact-item"><i class="fa-solid fa-location-dot"></i><span>القطب الجامعي 3 — المركز الطبي الجامعي</span></div>
-      <div class="contact-item"><i class="fa-solid fa-phone"></i><span class="tnum" dir="ltr">029 71 12 34</span></div>
+<main class="sys-shell">
+  <div class="sys-card">
+    <div class="offline-ring"><svg class="ub-icon ub-icon-lg"><use href="#ub-wifi-off"></use></svg></div>
+    <h1 style="font-size:21px;font-weight:800;margin:0 0 8px">{% bi 'أنت غير متصل بالإنترنت' 'You Are Offline' %}</h1>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin:0 0 22px">
+      {% bi 'سيتم تحديث المنصة تلقائياً فور استعادة الاتصال بالشبكة.' 'UNI BLOOD will automatically reconnect once your network connection returns.' %}
+    </p>
+    <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:14px 16px;text-align:start;margin-bottom:22px;display:grid;gap:8px;font-size:12.5px;color:var(--text-secondary)">
+      <div style="font-weight:700;color:var(--text-primary)">{% bi 'بنك الدم الجامعي — ورقلة' 'University Blood Bank — Ouargla' %}</div>
+      <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm"><use href="#ub-map-pin"></use></svg><span>{% bi 'القطب الجامعي 03 — المركز الطبي الجامعي' 'University Campus 03 — Medical Center' %}</span></div>
     </div>
-
-    <button class="btn-retry" onclick="window.location.reload()">
-      <i class="fa-solid fa-rotate-right"></i>
-      <span>إعادة المحاولة</span>
+    <button type="button" class="ub-btn ub-btn-primary ub-btn-block" onclick="window.location.reload()">
+      <svg class="ub-icon ub-icon-sm"><use href="#ub-rotate"></use></svg>
+      <span>{% bi 'إعادة المحاولة' 'Try Again' %}</span>
     </button>
   </div>
-</div>
+</main>
 {% endblock %}

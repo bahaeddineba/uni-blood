@@ -94,16 +94,31 @@ class DonorProfile(models.Model):
             return 'amber'
         return 'green' if self.is_available_platelets else 'red'
 
-    @property
-    def availability_label(self):
+    def get_verification_status_label(self, lang='ar'):
+        from .i18n import VERIFICATION_LABELS
+        labels = VERIFICATION_LABELS.get(self.verification_status, {})
+        return labels.get(lang, self.get_verification_status_display())
+
+    def get_availability_label(self, lang='ar'):
+        if lang == 'en':
+            if self.verification_status != self.STATUS_APPROVED:
+                return 'Pending Review' if self.verification_status == self.STATUS_PENDING else 'Inactive'
+            if self.is_available:
+                return 'Eligible to Donate Blood'
+            return f'Resting ({self.days_until_eligible} days left)'
         if self.verification_status != self.STATUS_APPROVED:
             return 'قيد مراجعة الإدارة' if self.verification_status == self.STATUS_PENDING else 'غير نشط'
         if self.is_available:
             return 'متاح للتبرع بالدم الآن'
         return f'غير متاح للدم (فترة راحة {self.days_until_eligible} يوم)'
 
-    @property
-    def platelets_availability_label(self):
+    def get_platelets_availability_label(self, lang='ar'):
+        if lang == 'en':
+            if self.verification_status != self.STATUS_APPROVED:
+                return 'Pending Review' if self.verification_status == self.STATUS_PENDING else 'Inactive'
+            if self.is_available_platelets:
+                return 'Eligible for Platelets'
+            return f'Resting ({self.days_until_platelets_eligible} days left)'
         if self.verification_status != self.STATUS_APPROVED:
             return 'قيد مراجعة الإدارة' if self.verification_status == self.STATUS_PENDING else 'غير نشط'
         if self.is_available_platelets:
@@ -111,8 +126,24 @@ class DonorProfile(models.Model):
         return f'غير متاح للصفائح (فترة راحة {self.days_until_platelets_eligible} يوم)'
 
     @property
-    def platelets_role_badge(self):
-        """Clinical role designation for Platelet Apheresis."""
+    def availability_label(self):
+        return self.get_availability_label('ar')
+
+    @property
+    def platelets_availability_label(self):
+        return self.get_platelets_availability_label('ar')
+
+    def get_platelets_role_badge(self, lang='ar'):
+        if lang == 'en':
+            if self.blood_group in ['AB+', 'AB-']:
+                return 'Universal Platelet & Plasma Donor'
+            elif self.blood_group in ['A+', 'A-']:
+                return 'Platelet Donor for A & AB'
+            elif self.blood_group in ['B+', 'B-']:
+                return 'Platelet Donor for B & AB'
+            elif self.blood_group in ['O+', 'O-']:
+                return 'Primary Whole Blood & O Platelet Donor'
+            return 'Approved Platelet Donor'
         if self.blood_group in ['AB+', 'AB-']:
             return 'معطي عام للصفائح والبلازما'
         elif self.blood_group in ['A+', 'A-']:
@@ -123,9 +154,17 @@ class DonorProfile(models.Model):
             return 'معطي رئيسي للدم وصفائح O'
         return 'متبرع معتمد بالصفائح'
 
-    @property
-    def whole_blood_role_badge(self):
-        """Clinical role designation for Whole Blood (RBC)."""
+    def get_whole_blood_role_badge(self, lang='ar'):
+        if lang == 'en':
+            if self.blood_group == 'O-':
+                return 'Universal Red Blood Cell Donor'
+            elif self.blood_group == 'O+':
+                return 'Broad Positive Blood Donor'
+            elif self.blood_group == 'AB+':
+                return 'Universal Blood Recipient'
+            elif self.blood_group == 'AB-':
+                return 'Rare Rh-Negative Group'
+            return 'Compatible Whole Blood Donor'
         if self.blood_group == 'O-':
             return 'المعطي العام الشامل لكريات الدم'
         elif self.blood_group == 'O+':
@@ -137,104 +176,62 @@ class DonorProfile(models.Model):
         return 'متبرع بالدم لزمر متوافقة'
 
     @property
-    def milestone(self):
+    def platelets_role_badge(self):
+        """Clinical role designation for Platelet Apheresis."""
+        return self.get_platelets_role_badge('ar')
+
+    @property
+    def whole_blood_role_badge(self):
+        """Clinical role designation for Whole Blood (RBC)."""
+        return self.get_whole_blood_role_badge('ar')
+
+    def get_milestone(self, lang='ar'):
         """Gamification & Honor milestone based on confirmed donations."""
+        from .i18n import MILESTONE_TRANSLATIONS
         count = self.donations.count()
         if count >= 10:
-            return {
-                'tier': 'ambassador',
-                'code': 'ambassador',
-                'count': count,
-                'name': 'سفير الحياة الجامعي',
-                'title': 'سفير الحياة الجامعي',
-                'tier_title': 'أرفع وسام إنساني جامعي — مؤهل لشهادة التكريم السنوية من عميد الجامعة',
-                'icon': 'fa-solid fa-gem',
-                'badge_icon': 'fa-solid fa-gem',
-                'color': '#38bdf8',
-                'bg': 'rgba(56, 189, 248, 0.12)',
-                'bg_color': 'rgba(56, 189, 248, 0.12)',
-                'border': 'rgba(56, 189, 248, 0.3)',
-                'border_color': 'rgba(56, 189, 248, 0.3)',
-                'next_needed': 0,
-                'progress_pct': 100,
-                'desc': 'أرفع وسام إنساني جامعي — مؤهل لشهادة التكريم السنوية',
-            }
+            code, color, bg, border, icon, next_needed, pct = (
+                'ambassador', '#38bdf8', 'rgba(56, 189, 248, 0.12)', 'rgba(56, 189, 248, 0.3)', 'fa-solid fa-gem', 0, 100
+            )
         elif count >= 5:
-            return {
-                'tier': 'gold',
-                'code': 'gold',
-                'count': count,
-                'name': 'المتبرع الذهبي',
-                'title': 'المتبرع الذهبي',
-                'tier_title': 'عطاء استثنائي ومستمر عند 5 تبرعات مؤكدة',
-                'icon': 'fa-solid fa-award',
-                'badge_icon': 'fa-solid fa-award',
-                'color': '#f59e0b',
-                'bg': 'rgba(245, 158, 11, 0.12)',
-                'bg_color': 'rgba(245, 158, 11, 0.12)',
-                'border': 'rgba(245, 158, 11, 0.3)',
-                'border_color': 'rgba(245, 158, 11, 0.3)',
-                'next_needed': 10 - count,
-                'progress_pct': min(100, int((count / 10) * 100)),
-                'desc': 'عطاء استثنائي ومستمر — 5 تبرعات مؤكدة',
-            }
+            code, color, bg, border, icon, next_needed, pct = (
+                'gold', '#f59e0b', 'rgba(245, 158, 11, 0.12)', 'rgba(245, 158, 11, 0.3)', 'fa-solid fa-award', 10 - count, min(100, int((count / 10) * 100))
+            )
         elif count >= 3:
-            return {
-                'tier': 'silver',
-                'code': 'silver',
-                'count': count,
-                'name': 'المتبرع الفضي',
-                'title': 'المتبرع الفضي',
-                'tier_title': 'عضو وفيّ ومبادر في بنك الدم عند 3 تبرعات مؤكدة',
-                'icon': 'fa-solid fa-medal',
-                'badge_icon': 'fa-solid fa-medal',
-                'color': '#94a3b8',
-                'bg': 'rgba(148, 163, 184, 0.12)',
-                'bg_color': 'rgba(148, 163, 184, 0.12)',
-                'border': 'rgba(148, 163, 184, 0.3)',
-                'border_color': 'rgba(148, 163, 184, 0.3)',
-                'next_needed': 5 - count,
-                'progress_pct': min(100, int((count / 5) * 100)),
-                'desc': 'عضو وفيّ ومبادر في بنك الدم — 3 تبرعات مؤكدة',
-            }
+            code, color, bg, border, icon, next_needed, pct = (
+                'silver', '#94a3b8', 'rgba(148, 163, 184, 0.12)', 'rgba(148, 163, 184, 0.3)', 'fa-solid fa-medal', 5 - count, min(100, int((count / 5) * 100))
+            )
         elif count >= 1:
-            return {
-                'tier': 'bronze',
-                'code': 'bronze',
-                'count': count,
-                'name': 'المتبرع البرونزي',
-                'title': 'المتبرع البرونزي',
-                'tier_title': 'انطلاقة مسيرة العطاء وإنقاذ الأرواح — أول تبرع مؤكد',
-                'icon': 'fa-solid fa-shield-heart',
-                'badge_icon': 'fa-solid fa-shield-heart',
-                'color': '#d97706',
-                'bg': 'rgba(217, 119, 6, 0.12)',
-                'bg_color': 'rgba(217, 119, 6, 0.12)',
-                'border': 'rgba(217, 119, 6, 0.3)',
-                'border_color': 'rgba(217, 119, 6, 0.3)',
-                'next_needed': 3 - count,
-                'progress_pct': min(100, int((count / 3) * 100)),
-                'desc': 'انطلاقة مسيرة الإحسان وإنقاذ الأرواح',
-            }
+            code, color, bg, border, icon, next_needed, pct = (
+                'bronze', '#d97706', 'rgba(217, 119, 6, 0.12)', 'rgba(217, 119, 6, 0.3)', 'fa-solid fa-shield-heart', 3 - count, min(100, int((count / 3) * 100))
+            )
         else:
-            return {
-                'tier': 'starter',
-                'code': 'starter',
-                'count': count,
-                'name': 'متبرع مسجل',
-                'title': 'متبرع مسجل',
-                'tier_title': 'جاهز لأول عملية تبرع بالدم أو الصفائح',
-                'icon': 'fa-solid fa-heart-pulse',
-                'badge_icon': 'fa-solid fa-heart-pulse',
-                'color': '#10b981',
-                'bg': 'rgba(16, 185, 129, 0.12)',
-                'bg_color': 'rgba(16, 185, 129, 0.12)',
-                'border': 'rgba(16, 185, 129, 0.3)',
-                'border_color': 'rgba(16, 185, 129, 0.3)',
-                'next_needed': 1,
-                'progress_pct': 0,
-                'desc': 'جاهز لأول عملية تبرع بالدم أو الصفائح',
-            }
+            code, color, bg, border, icon, next_needed, pct = (
+                'starter', '#10b981', 'rgba(16, 185, 129, 0.12)', 'rgba(16, 185, 129, 0.3)', 'fa-solid fa-heart-pulse', 1, 0
+            )
+        tr = MILESTONE_TRANSLATIONS[code]['en' if lang == 'en' else 'ar']
+        return {
+            'tier': code,
+            'code': code,
+            'count': count,
+            'name': tr['name'],
+            'title': tr['name'],
+            'tier_title': tr['tier_title'],
+            'icon': icon,
+            'badge_icon': icon,
+            'color': color,
+            'bg': bg,
+            'bg_color': bg,
+            'border': border,
+            'border_color': border,
+            'next_needed': next_needed,
+            'progress_pct': pct,
+            'desc': tr['desc'],
+        }
+
+    @property
+    def milestone(self):
+        return self.get_milestone('ar')
 
     def build_qr_svg(self, verify_url=None):
         """Generate crisp inline QR SVG pointing to the verification URL."""
@@ -318,25 +315,25 @@ class Donation(models.Model):
                 if count == 1:
                     Notice.objects.create(
                         user=self.donor.user,
-                        title='🎉 مبروك! نلت وسام المتبرع البرونزي 🥉',
+                        title='تم بلوغ وسام المتبرع البرونزي',
                         body='تقديراً لتسجيل أول عملية تبرع مؤكدة بنجاح في رصيدك الإنساني.'
                     )
                 elif count == 3:
                     Notice.objects.create(
                         user=self.donor.user,
-                        title='🥈 ترقية مستحقة! نلت وسام المتبرع الفضي',
+                        title='ترقية مستحقة: وسام المتبرع الفضي',
                         body='إنجاز رائع! أكملت 3 تبرعات مؤكدة وساهمت في إنقاذ الأرواح بالجامعة.'
                     )
                 elif count == 5:
                     Notice.objects.create(
                         user=self.donor.user,
-                        title='🥇 إنجاز نبيل! نلت وسام المتبرع الذهبي',
+                        title='إنجاز نبيل: وسام المتبرع الذهبي',
                         body='عطاء استثنائي! أكملت 5 تبرعات مؤكدة، شكرًا لنبلك ووفائك المستمر.'
                     )
                 elif count == 10:
                     Notice.objects.create(
                         user=self.donor.user,
-                        title='💎 فخر الجامعة! أصبحت رسمياً سفير الحياة الجامعي',
+                        title='فخر الجامعة: وسام سفير الحياة الجامعي',
                         body='أعلى وسام إنساني في المنظومة (10 تبرعات مؤكدة)! مؤهل لشهادة التكريم السنوية من رئيس الجامعة.'
                     )
             except Exception:

@@ -1,651 +1,323 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ub_i18n %}
 
-{% block title %}إنشاء حساب متبرع جديد | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+{% block title %}{% bi 'إنشاء حساب متبرع | UNI BLOOD — بنك الدم الجامعي' 'Create Donor Account | UNI BLOOD — University Blood Bank' %}{% endblock %}
 
-{% block extra_head %}
-<style>
-.auth-shell {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  background: var(--ub-bg);
-  color: var(--ub-ink);
-  transition: background 0.25s ease, color 0.25s ease;
-}
-
-/* ═══ FORM COLUMN ═══ */
-.auth-stage {
-  position: relative;
-  overflow-y: auto;
-  padding: 56px 36px 64px;
-  background: var(--ub-bg);
-}
-
-.auth-topbar {
-  position: absolute;
-  top: 22px;
-  left: 28px;
-  right: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.auth-topbar > * { pointer-events: auto; }
-
-.theme-pill-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-surface);
-  color: var(--ub-ink-2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-.theme-pill-btn:hover {
-  border-color: var(--ub-border-strong);
-  color: var(--ub-ink);
-}
-
-.mobile-brand-header {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  color: var(--ub-ink);
-}
-.mobile-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #e11d48, #9f1239);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-}
-
-.reg-form-wrap {
-  width: min(100%, 560px);
-  margin: 18px auto 0;
-}
-
-.auth-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ub-crimson-text);
-  margin-bottom: 8px;
-}
-.auth-eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #e11d48;
-  box-shadow: 0 0 8px rgba(225, 29, 72, 0.7);
-}
-
-.auth-title {
-  font-size: 26px;
-  font-weight: 800;
-  margin: 0 0 6px;
-  letter-spacing: -0.5px;
-  color: var(--ub-ink);
-}
-.auth-subtitle {
-  font-size: 12.5px;
-  color: var(--ub-ink-2);
-  margin: 0 0 24px;
-  line-height: 1.7;
-}
-
-.form-section-sep {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ub-ink-3);
-  text-transform: uppercase;
-  padding-bottom: 8px;
-  margin: 18px 0 12px;
-  border-bottom: 1px solid var(--ub-hairline);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.form-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 14px;
-  margin-bottom: 12px;
-}
-
-.auth-label {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-  margin-bottom: 6px;
-}
-.auth-label .required { color: var(--ub-crimson-text); margin-right: 2px; }
-
-.auth-input-group {
-  height: 45px;
-  border-radius: 10px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-input-bg);
-  display: flex;
-  align-items: center;
-  padding: 0 13px;
-  gap: 10px;
-  color: var(--ub-ink-3);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-}
-.auth-input-group:focus-within {
-  border-color: #e11d48;
-  background: var(--ub-surface);
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
-  color: var(--ub-crimson-text);
-}
-.auth-input-group i { font-size: 12.5px; flex-shrink: 0; }
-.auth-input-group input,
-.auth-input-group select {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ub-ink);
-  font-family: inherit;
-  font-size: 12px;
-}
-.auth-input-group input::placeholder { color: var(--ub-ink-3); }
-.auth-input-group select option {
-  background: var(--ub-surface);
-  color: var(--ub-ink);
-}
-
-.consent-card {
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin: 16px 0 20px;
-}
-.consent-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11.5px;
-  color: var(--ub-ink-2);
-  cursor: pointer;
-  line-height: 1.6;
-}
-.consent-label input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #e11d48;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.auth-primary-btn {
-  width: 100%;
-  height: 48px;
-  border: 0;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px -6px rgba(225, 29, 72, 0.55);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
-}
-.auth-primary-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-}
-
-.auth-error-box {
-  background: var(--ub-crimson-soft);
-  border: 1px solid rgba(225, 29, 72, 0.28);
-  color: var(--ub-crimson-text);
-  border-radius: 10px;
-  padding: 12px 15px;
-  font-size: 11.5px;
-  margin-bottom: 18px;
-}
-
-.auth-switch-row {
-  text-align: center;
-  margin-top: 20px;
-  font-size: 12px;
-  color: var(--ub-ink-2);
-}
-.auth-switch-row a {
-  color: var(--ub-crimson-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-.auth-switch-row a:hover { text-decoration: underline; }
-
-/* ═══ BRAND SHOWCASE ASIDE ═══ */
-.auth-showcase {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  padding: 48px 46px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background:
-    radial-gradient(850px 520px at 85% 12%, rgba(190, 18, 60, 0.42) 0%, transparent 62%),
-    radial-gradient(560px 420px at 15% 88%, rgba(136, 19, 55, 0.32) 0%, transparent 60%),
-    linear-gradient(155deg, #13090e 0%, #09090b 65%, #12060a 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  color: #fafafa;
-}
-.showcase-grid-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.22;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(circle at 60% 45%, #000 10%, transparent 78%);
-}
-.showcase-brand {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.showcase-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e11d48, #9f1239);
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px rgba(225, 29, 72, 0.4);
-}
-.showcase-brand-text b {
-  font-family: 'Manrope', sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-  display: block;
-  line-height: 1.1;
-}
-.showcase-brand-text small { font-size: 11px; color: #a1a1aa; }
-.showcase-hero {
-  position: relative;
-  z-index: 2;
-  margin: auto 0;
-}
-.showcase-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 11px;
-  font-weight: 600;
-  color: #fda4af;
-  margin-bottom: 18px;
-}
-.showcase-hero h1 {
-  font-size: clamp(32px, 3.3vw, 44px);
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.8px;
-  margin: 0 0 16px;
-}
-.showcase-hero h1 span {
-  background: linear-gradient(90deg, #fda4af, #fb7185);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.showcase-hero p {
-  font-size: 13px;
-  line-height: 2;
-  color: #cbd5e1;
-  margin: 0 0 24px;
-}
-.showcase-steps {
-  display: grid;
-  gap: 10px;
-}
-.showcase-step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 11px 14px;
-}
-.step-num {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: rgba(225, 29, 72, 0.2);
-  color: #fda4af;
-  font-family: 'Manrope', sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.showcase-step b { font-size: 12px; display: block; color: #f8fafc; }
-.showcase-step small { font-size: 10.5px; color: #94a3b8; display: block; }
-.showcase-footer {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  padding-top: 16px;
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-@media (max-width: 960px) {
-  .auth-shell { grid-template-columns: 1fr; }
-  .auth-showcase { display: none; }
-  .mobile-brand-header { display: flex; }
-  .auth-stage { padding: 80px 20px 50px; }
-  .form-grid-2 { grid-template-columns: 1fr; gap: 10px; }
-}
-</style>
+{% block page_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
 {% endblock %}
 
 {% block body %}
 <div class="auth-shell">
+  {% include 'partials/brand_panel.html' with mode='register' %}
 
-  <!-- ═══ REGISTRATION FORM STAGE ═══ -->
-  <div class="auth-stage">
-    <div class="auth-topbar">
-      <div class="mobile-brand-header">
-        <div class="mobile-brand-mark"><i class="fa-solid fa-droplet"></i></div>
+  <main class="auth-stage" dir="{{ ub_dir }}">
+    <div class="auth-stage-topbar">
+      <div class="auth-mobile-brand">
+        <div class="ub-mark ub-mark-sm" aria-hidden="true">
+          <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
+        </div>
         <div>
-          <b style="font-family:'Manrope';font-size:15px;display:block;line-height:1.1">UNI BLOOD</b>
-          <small style="font-size:10px;color:var(--ub-ink-2)">بنك الدم الجامعي</small>
+          <strong>UNI BLOOD</strong>
+          <small>{% bi 'تسجيل متبرع جديد' 'New Donor Registration' %}</small>
         </div>
       </div>
 
-      <button type="button" onclick="toggleTheme()" class="theme-pill-btn" title="تبديل المظهر">
-        <i class="fa-solid fa-moon theme-toggle-icon"></i>
-      </button>
+      <a href="{% url 'login' %}" class="auth-back-link">
+        <svg class="ub-icon ub-icon-sm dir-flip"><use href="#ub-arrow-right"></use></svg>
+        <span>{% bi 'العودة لتسجيل الدخول' 'Back to Sign In' %}</span>
+      </a>
+
+      {% include 'partials/utility_controls.html' %}
     </div>
 
-    <div class="reg-form-wrap">
-      <div class="auth-eyebrow">
-        <span class="auth-eyebrow-dot"></span>
-        <span>انضمام لسجل المتبرعين المعتمدين</span>
-      </div>
-      <h2 class="auth-title">إنشاء حساب متبرع</h2>
-      <p class="auth-subtitle">سجّل بياناتك الأكاديمية والبيولوجية في دقيقة واحدة ليتم اعتماد بطاقتك الرقمية.</p>
-
-      {% if form.errors %}
-      <div class="auth-error-box">
-        <div style="font-weight:700;margin-bottom:4px"><i class="fa-solid fa-circle-exclamation"></i> يرجى مراجعة البيانات التالية:</div>
-        <ul style="margin:0;padding-right:18px;font-size:11px;line-height:1.8">
-          {% for field, errors in form.errors.items %}
-            {% for error in errors %}
-              <li>{{ error }}</li>
-            {% endfor %}
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        <div class="form-section-sep"><i class="fa-regular fa-id-badge"></i> البيانات الشخصية والطبية</div>
-
-        <div class="form-grid-2">
-          <div>
-            <label class="auth-label">الاسم <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-regular fa-user"></i>
-              <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" required placeholder="الاسم الشخصي">
-            </div>
-          </div>
-          <div>
-            <label class="auth-label">اللقب <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-regular fa-user"></i>
-              <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" required placeholder="اللقب العائلي">
-            </div>
-          </div>
+    <div class="auth-stage-body is-top">
+      <div class="auth-card is-wide">
+        <div class="auth-portal-badge">
+          <span class="auth-portal-dot" aria-hidden="true"></span>
+          <span>{% bi 'طلب انضمام لسجل المتبرعين المعتمدين' 'University Donor Registry Application' %}</span>
         </div>
 
-        <div class="form-grid-2">
-          <div>
-            <label class="auth-label">اسم المستخدم <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-at"></i>
-              <input type="text" name="username" value="{{ form.username.value|default:'' }}" required placeholder="مثال: ahmed_2026" dir="ltr" style="text-align:right">
-            </div>
+        <h2 class="auth-heading">{% bi 'إنشاء حساب متبرع' 'Create Donor Account' %}</h2>
+        <p class="auth-subheading" style="margin-bottom:18px">
+          {% bi 'أكمل البيانات التالية ليتمكن المشرف الطبي من مراجعة طلبك واعتماد بطاقتك الرقمية.' 'Complete the sections below so the medical team can verify your student profile and issue your donor pass.' %}
+        </p>
+
+        <!-- Quiet Sticky Section Progress -->
+        <div class="reg-progress-sticky" aria-label="{% bi 'مراحل التسجيل' 'Registration sections' %}">
+          <div class="reg-progress-pills">
+            <a href="#sec-personal" class="reg-prog-step is-active" id="progStep1">
+              <span class="tnum">1</span>
+              <span>{% bi 'الشخصية والطبية' 'Personal & Blood' %}</span>
+            </a>
+            <a href="#sec-academic" class="reg-prog-step" id="progStep2">
+              <span class="tnum">2</span>
+              <span>{% bi 'الانتماء الجامعي' 'University' %}</span>
+            </a>
+            <a href="#sec-security" class="reg-prog-step" id="progStep3">
+              <span class="tnum">3</span>
+              <span>{% bi 'تأمين الحساب' 'Security' %}</span>
+            </a>
           </div>
+          <span class="tnum" style="font-size:11px;color:var(--text-muted);font-weight:700" id="regCompletionLabel">0 / 11</span>
+        </div>
+
+        {% if form.errors %}
+        <div class="ub-alert ub-alert-error" role="alert" style="margin-bottom:18px">
+          <svg class="ub-icon ub-icon-sm" style="margin-top:2px"><use href="#ub-alert"></use></svg>
           <div>
-            <label class="auth-label">زمرة الدم <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-droplet" style="color:#e11d48"></i>
-              <select name="blood_group" required>
-                {% for val, label in form.fields.blood_group.choices %}
-                  <option value="{{ val }}" {% if form.blood_group.value == val %}selected{% endif %}>{{ label }}</option>
+            <strong style="display:block;margin-bottom:4px">{% bi 'يرجى مراجعة الحقول المحددة أدناه:' 'Please review the highlighted fields below:' %}</strong>
+            <ul style="margin:0;padding-inline-start:18px;font-size:12px;line-height:1.75">
+              {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                  <li>{{ error }}</li>
                 {% endfor %}
-              </select>
-            </div>
+              {% endfor %}
+            </ul>
           </div>
         </div>
+        {% endif %}
 
-        <div class="form-grid-2">
-          <div>
-            <label class="auth-label">رقم الهاتف <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-phone" style="color:var(--ub-emerald-text)"></i>
-              <input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" required placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
+        <form method="post" id="registerForm" data-submit-loading="true" novalidate>
+          {% csrf_token %}
+
+          <!-- SECTION 1: Personal & Blood Info -->
+          <section class="reg-group" id="sec-personal">
+            <div class="reg-group-head">
+              <div class="reg-group-title">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-user"></use></svg>
+                <span>{% bi 'البيانات الشخصية والطبية' 'Personal & Medical Information' %}</span>
+              </div>
+              <span class="reg-group-num">01 / 03</span>
             </div>
-          </div>
-          <div>
-            <label class="auth-label">البريد الإلكتروني <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-regular fa-envelope"></i>
-              <input type="email" name="email" value="{{ form.email.value|default:'' }}" required placeholder="name@univ-ouargla.dz" dir="ltr" style="text-align:right">
+
+            <div class="form-grid-2">
+              <div class="ub-field">
+                <label class="ub-label" for="id_first_name">{{ form.first_name.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.first_name.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-user"></use></svg>
+                  <input id="id_first_name" type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" required placeholder="{% bi 'الاسم الأول' 'First name' %}" autocomplete="given-name">
+                </div>
+                <div class="ub-field-error">{{ form.first_name.errors.0|default:'' }}</div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="id_last_name">{{ form.last_name.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.last_name.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-user"></use></svg>
+                  <input id="id_last_name" type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" required placeholder="{% bi 'اللقب العائلي' 'Last name' %}" autocomplete="family-name">
+                </div>
+                <div class="ub-field-error">{{ form.last_name.errors.0|default:'' }}</div>
+              </div>
             </div>
+
+            <div class="form-grid-2">
+              <div class="ub-field">
+                <label class="ub-label" for="id_username">{{ form.username.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.username.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
+                  <input id="id_username" type="text" name="username" class="ub-input-ltr" value="{{ form.username.value|default:'' }}" required placeholder="ahmed_2026" autocomplete="username">
+                </div>
+                <div class="ub-field-error">{{ form.username.errors.0|default:'' }}</div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="id_blood_group">{{ form.blood_group.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.blood_group.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-droplet"></use></svg>
+                  <select id="id_blood_group" name="blood_group" required>
+                    {% for val, label in form.fields.blood_group.choices %}
+                      <option value="{{ val }}" {% if form.blood_group.value == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="ub-field-error">{{ form.blood_group.errors.0|default:'' }}</div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="ub-field">
+                <label class="ub-label" for="id_phone">{{ form.phone.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.phone.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-phone"></use></svg>
+                  <input id="id_phone" type="tel" name="phone" class="ub-input-ltr tnum" value="{{ form.phone.value|default:'' }}" required placeholder="06XXXXXXXX" autocomplete="tel">
+                </div>
+                <div class="ub-field-error">{{ form.phone.errors.0|default:'' }}</div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="id_email">{{ form.email.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.email.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-mail"></use></svg>
+                  <input id="id_email" type="email" name="email" class="ub-input-ltr" value="{{ form.email.value|default:'' }}" required placeholder="name@univ-ouargla.dz" autocomplete="email">
+                </div>
+                <div class="ub-field-error">{{ form.email.errors.0|default:'' }}</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 2: Academic Affiliation -->
+          <section class="reg-group" id="sec-academic">
+            <div class="reg-group-head">
+              <div class="reg-group-title">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-building"></use></svg>
+                <span>{% bi 'الانتماء الجامعي' 'University Affiliation' %}</span>
+              </div>
+              <span class="reg-group-num">02 / 03</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="ub-field">
+                <label class="ub-label" for="id_university">{{ form.university.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.university.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-building"></use></svg>
+                  <select name="university" id="id_university" required>
+                    {% for u in form.fields.university.queryset %}
+                      <option value="{{ u.id }}" {% if form.university.value|stringformat:'s' == u.id|stringformat:'s' or not form.university.value and form.fields.university.initial|stringformat:'s' == u.id|stringformat:'s' %}selected{% endif %}>{{ u.name|inst_name:ub_lang }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="ub-field-error">{{ form.university.errors.0|default:'' }}</div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="id_campus">{{ form.campus.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.campus.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-map-pin"></use></svg>
+                  <select name="campus" id="id_campus" required>
+                    {% for c in form.fields.campus.queryset %}
+                      <option value="{{ c.id }}" {% if form.campus.value|stringformat:'s' == c.id|stringformat:'s' or not form.campus.value and form.fields.campus.initial|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name|inst_name:ub_lang }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="ub-field-error">{{ form.campus.errors.0|default:'' }}</div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="ub-field">
+                <label class="ub-label" for="id_faculty">{{ form.faculty.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.faculty.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-graduation"></use></svg>
+                  <select name="faculty" id="id_faculty" required></select>
+                </div>
+                <div class="ub-field-error" id="campusNotice">{{ form.faculty.errors.0|default:'' }}</div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="id_registration_number">{{ form.registration_number.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.registration_number.errors %}has-error{% endif %}">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
+                  <input id="id_registration_number" type="text" name="registration_number" class="ub-input-ltr tnum" value="{{ form.registration_number.value|default:'' }}" required placeholder="39311305">
+                </div>
+                <div class="ub-field-error">{{ form.registration_number.errors.0|default:'' }}</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 3: Security & Consent -->
+          <section class="reg-group" id="sec-security">
+            <div class="reg-group-head">
+              <div class="reg-group-title">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-lock"></use></svg>
+                <span>{% bi 'تأمين الحساب' 'Account Security' %}</span>
+              </div>
+              <span class="reg-group-num">03 / 03</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="ub-field">
+                <label class="ub-label" for="regPass1">{{ form.password1.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.password1.errors %}has-error{% endif %}" id="wrapRegPass1">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-lock"></use></svg>
+                  <input type="password" name="password1" id="regPass1" required placeholder="{% bi '8 أحرف على الأقل' 'At least 8 characters' %}" autocomplete="new-password">
+                  <button type="button" class="ub-eye-btn" data-toggle-password="regPass1" aria-label="{% bi 'إظهار كلمة المرور' 'Show password' %}" aria-pressed="false">
+                    <svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg>
+                  </button>
+                </div>
+                <div class="ub-field-error" id="errRegPass1">{{ form.password1.errors.0|default:'' }}</div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="regPass2">{{ form.password2.label }} <span class="ub-req">*</span></label>
+                <div class="ub-input-wrap {% if form.password2.errors %}has-error{% endif %}" id="wrapRegPass2">
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-lock"></use></svg>
+                  <input type="password" name="password2" id="regPass2" required placeholder="{% bi 'أعد كتابة كلمة المرور' 'Re-enter password' %}" autocomplete="new-password">
+                  <button type="button" class="ub-eye-btn" data-toggle-password="regPass2" aria-label="{% bi 'إظهار تأكيد كلمة المرور' 'Show password confirmation' %}" aria-pressed="false">
+                    <svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg>
+                  </button>
+                </div>
+                <div class="ub-field-error" id="errRegPass2">{{ form.password2.errors.0|default:'' }}</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="consent-box">
+            <label class="consent-label">
+              <input type="checkbox" name="contact_consent" value="true" {% if form.is_bound %}{% if form.contact_consent.value %}checked{% endif %}{% else %}checked{% endif %}>
+              <span>{{ form.contact_consent.label }}</span>
+            </label>
           </div>
+
+          <button class="ub-btn ub-btn-primary ub-btn-lg ub-btn-block" type="submit" data-loading-btn>
+            <span class="ub-spinner" aria-hidden="true"></span>
+            <span class="ub-btn-icon-slot" style="display:inline-flex">
+              <svg class="ub-icon ub-icon-sm"><use href="#ub-check-circle"></use></svg>
+            </span>
+            <span>{% bi 'إنشاء الحساب وإرسال الطلب' 'Create Account & Submit Request' %}</span>
+          </button>
+        </form>
+
+        <div class="auth-switch">
+          <span>{% bi 'لديك حساب بالفعل؟' 'Already have an account?' %}</span>
+          <a href="{% url 'login' %}">{% bi 'تسجيل الدخول' 'Sign In' %}</a>
         </div>
-
-        <div class="form-section-sep"><i class="fa-solid fa-building-columns"></i> الانتماء الجامعي</div>
-
-        <div class="form-grid-2">
-          <div>
-            <label class="auth-label">الجامعة <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-landmark"></i>
-              <select name="university" id="id_university" required>
-                {% for u in form.fields.university.queryset %}
-                  <option value="{{ u.id }}" {% if form.university.value == u.id or form.fields.university.initial == u.id %}selected{% endif %}>{{ u.name }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="auth-label">القطب الجامعي <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-location-dot"></i>
-              <select name="campus" id="id_campus" required onchange="onCampusChange(this.value)">
-                {% for c in form.fields.campus.queryset %}
-                  <option value="{{ c.id }}" {% if form.campus.value == c.id|stringformat:'s' or not form.campus.value and form.fields.campus.initial == c.id %}selected{% endif %}>{{ c.name }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div>
-            <label class="auth-label">الكلية / المعهد <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-graduation-cap"></i>
-              <select name="faculty" id="id_faculty" required></select>
-            </div>
-            <div id="campusNotice" style="display:none;font-size:11px;color:var(--ub-crimson-text);margin-top:6px;">
-              <i class="fa-solid fa-circle-exclamation"></i> لا توجد كليات مسجلة بهذا القطب حالياً.
-            </div>
-          </div>
-          <div>
-            <label class="auth-label">رقم التسجيل الجامعي <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-id-card"></i>
-              <input type="text" name="registration_number" value="{{ form.registration_number.value|default:'' }}" required placeholder="مثال: 39311305" dir="ltr" style="text-align:right">
-            </div>
-          </div>
-        </div>
-
-        <div class="form-section-sep"><i class="fa-solid fa-shield-halved"></i> تأمين الحساب</div>
-
-        <div class="form-grid-2">
-          <div>
-            <label class="auth-label">كلمة المرور <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-lock"></i>
-              <input type="password" name="password1" id="regPass1" required placeholder="8 أحرف على الأقل">
-            </div>
-          </div>
-          <div>
-            <label class="auth-label">تأكيد كلمة المرور <span class="required">*</span></label>
-            <div class="auth-input-group">
-              <i class="fa-solid fa-lock"></i>
-              <input type="password" name="password2" id="regPass2" required placeholder="أعد كتابة كلمة المرور">
-            </div>
-          </div>
-        </div>
-
-        <div class="consent-card">
-          <label class="consent-label">
-            <input type="checkbox" name="contact_consent" value="true" checked>
-            <span>أوافق على التواصل معي عبر الهاتف أو الواتساب عند الحاجة الطارئة لزمرة دمي بالجامعة.</span>
-          </label>
-        </div>
-
-        <button class="auth-primary-btn" type="submit">
-          <i class="fa-solid fa-user-plus"></i>
-          <span>إنشاء الحساب والانضمام للمجتمع</span>
-        </button>
-      </form>
-
-      <div class="auth-switch-row">
-        لديك حساب بالفعل؟ <a href="{% url 'login' %}">تسجيل الدخول</a>
       </div>
     </div>
-  </div>
-
-  <!-- ═══ BRAND SHOWCASE PANEL ═══ -->
-  <div class="auth-showcase">
-    <div class="showcase-grid-bg"></div>
-
-    <div class="showcase-brand">
-      <div class="showcase-mark"><i class="fa-solid fa-droplet"></i></div>
-      <div class="showcase-brand-text">
-        <b>UNI BLOOD</b>
-        <small>جامعة قاصدي مرباح • ورقلة</small>
-      </div>
-    </div>
-
-    <div class="showcase-hero">
-      <div class="showcase-tag">
-        <i class="fa-solid fa-user-shield"></i>
-        <span>تسجيل موثق وسريع</span>
-      </div>
-      <h1>
-        سجّل كمتبرع<br>في <span>دقيقة واحدة.</span>
-      </h1>
-      <p>
-        بياناتك محمية ومشفرة بالكامل؛ لا يتم استخدام وسيلة الاتصال إلا عند الحاجة الطبية الطارئة لإنقاذ مريض.
-      </p>
-
-      <div class="showcase-steps">
-        <div class="showcase-step">
-          <span class="step-num">1</span>
-          <div>
-            <b>أكمل بياناتك الأكاديمية والطبية</b>
-            <small>اختر القطب الجامعي والكلية وزمرة الدم</small>
-          </div>
-        </div>
-        <div class="showcase-step">
-          <span class="step-num">2</span>
-          <div>
-            <b>مراجعة واعتماد الملف الطبي</b>
-            <small>تتحقق إدارة بنك الدم من رقم القيد الجامعي</small>
-          </div>
-        </div>
-        <div class="showcase-step">
-          <span class="step-num">3</span>
-          <div>
-            <b>بطاقة رقمية ورمز تحقق فوري</b>
-            <small>احصل على هويتك الرقمية وسلّم الأوسمة الشرفية</small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="showcase-footer">
-      <span>«ومن أحياها فكأنما أحيا الناس جميعاً»</span>
-    </div>
-  </div>
-
+  </main>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script>
+(function () {
+  const UNIV_CAMPUSES = {{ university_campuses_json|safe }};
   const CAMPUS_FACULTIES = {{ campus_faculties_json|safe }};
+  const PRESELECTED_CAMPUS = "{{ form.campus.value|default:form.fields.campus.initial|default:'' }}";
   const PRESELECTED_FACULTY = "{{ form.faculty.value|default:'' }}";
+  const IS_EN = "{{ ub_lang }}" === "en";
 
-  function onCampusChange(campusId, preserveSelection = false) {
-    const facultySelect = document.getElementById('id_faculty');
-    const notice = document.getElementById('campusNotice');
+  const univSelect = document.getElementById('id_university');
+  const campusSelect = document.getElementById('id_campus');
+  const facultySelect = document.getElementById('id_faculty');
+  const campusNotice = document.getElementById('campusNotice');
+
+  function populateFaculties(campusId, preserveSelection) {
     if (!facultySelect) return;
-
     const list = CAMPUS_FACULTIES[String(campusId)] || [];
     facultySelect.innerHTML = '';
 
     if (list.length === 0) {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = 'لا توجد كليات مسجلة بهذا القطب حالياً';
+      opt.textContent = IS_EN ? 'No faculties registered for this campus' : 'لا توجد كليات مسجلة بهذا القطب حالياً';
       opt.disabled = true;
       opt.selected = true;
       facultySelect.appendChild(opt);
-      if (notice) notice.style.display = 'block';
+      if (campusNotice && !campusNotice.textContent.trim()) {
+        campusNotice.textContent = IS_EN ? 'No faculties available for the selected campus.' : 'لا توجد كليات مسجلة بهذا القطب حالياً.';
+      }
     } else {
-      if (notice) notice.style.display = 'none';
-      list.forEach((item, index) => {
+      if (campusNotice && campusNotice.textContent.includes('لا توجد كليات') || campusNotice?.textContent.includes('No faculties')) {
+        campusNotice.textContent = '';
+      }
+      list.forEach((item, idx) => {
         const opt = document.createElement('option');
         opt.value = item.id;
         opt.textContent = item.name;
         if (preserveSelection && PRESELECTED_FACULTY && String(item.id) === String(PRESELECTED_FACULTY)) {
           opt.selected = true;
-        } else if (!preserveSelection && index === 0) {
+        } else if (!preserveSelection && idx === 0) {
           opt.selected = true;
         }
         facultySelect.appendChild(opt);
@@ -653,11 +325,106 @@
     }
   }
 
+  function populateCampuses(univId, preserveSelection) {
+    if (!campusSelect) return;
+    const list = UNIV_CAMPUSES[String(univId)] || [];
+    if (!list.length) return;
+    campusSelect.innerHTML = '';
+    list.forEach((item, idx) => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.name;
+      if (preserveSelection && PRESELECTED_CAMPUS && String(item.id) === String(PRESELECTED_CAMPUS)) {
+        opt.selected = true;
+      } else if (!preserveSelection && idx === 0) {
+        opt.selected = true;
+      }
+      campusSelect.appendChild(opt);
+    });
+    populateFaculties(campusSelect.value, preserveSelection);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    const campusSelect = document.getElementById('id_campus');
-    if (campusSelect) {
-      onCampusChange(campusSelect.value, true);
+    if (univSelect) {
+      populateCampuses(univSelect.value, true);
+      univSelect.addEventListener('change', () => populateCampuses(univSelect.value, false));
     }
+    if (campusSelect) {
+      campusSelect.addEventListener('change', () => populateFaculties(campusSelect.value, false));
+    }
+
+    // Quiet inline password checks
+    const p1 = document.getElementById('regPass1');
+    const p2 = document.getElementById('regPass2');
+    const errP1 = document.getElementById('errRegPass1');
+    const errP2 = document.getElementById('errRegPass2');
+    const wrapP1 = document.getElementById('wrapRegPass1');
+    const wrapP2 = document.getElementById('wrapRegPass2');
+
+    function validatePassQuiet() {
+      if (p1.value && p1.value.length < 8) {
+        errP1.textContent = IS_EN ? 'Must be at least 8 characters.' : 'يجب أن تتكون من 8 خانات على الأقل.';
+        wrapP1.classList.add('has-error');
+      } else {
+        if (errP1.textContent.includes('8')) errP1.textContent = '';
+        wrapP1.classList.remove('has-error');
+      }
+
+      if (p2.value && p1.value !== p2.value) {
+        errP2.textContent = IS_EN ? 'Passwords do not match.' : 'تأكيد كلمة المرور غير متطابق.';
+        wrapP2.classList.add('has-error');
+      } else {
+        if (errP2.textContent.includes('match') || errP2.textContent.includes('متطابق')) errP2.textContent = '';
+        wrapP2.classList.remove('has-error');
+      }
+    }
+
+    p1?.addEventListener('blur', validatePassQuiet);
+    p2?.addEventListener('input', validatePassQuiet);
+
+    // Live completion counter & section state
+    const requiredIds = [
+      'id_first_name', 'id_last_name', 'id_username', 'id_blood_group',
+      'id_phone', 'id_email', 'id_university', 'id_campus',
+      'id_faculty', 'id_registration_number', 'regPass1', 'regPass2'
+    ];
+    const completionLabel = document.getElementById('regCompletionLabel');
+    const step1 = document.getElementById('progStep1');
+    const step2 = document.getElementById('progStep2');
+    const step3 = document.getElementById('progStep3');
+
+    function updateProgress() {
+      let filled = 0;
+      requiredIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && String(el.value || '').trim() !== '') filled++;
+      });
+      if (completionLabel) completionLabel.textContent = filled + ' / ' + requiredIds.length;
+
+      const s1Done = ['id_first_name', 'id_last_name', 'id_username', 'id_blood_group', 'id_phone', 'id_email']
+        .every((id) => String(document.getElementById(id)?.value || '').trim() !== '');
+      const s2Done = ['id_university', 'id_campus', 'id_faculty', 'id_registration_number']
+        .every((id) => String(document.getElementById(id)?.value || '').trim() !== '');
+      const s3Done = p1.value.length >= 8 && p2.value === p1.value;
+
+      step1?.classList.toggle('is-done', s1Done);
+      step2?.classList.toggle('is-done', s2Done);
+      step3?.classList.toggle('is-done', s3Done);
+    }
+
+    document.querySelectorAll('#registerForm input, #registerForm select').forEach((el) => {
+      el.addEventListener('input', updateProgress);
+      el.addEventListener('change', updateProgress);
+      el.addEventListener('focus', () => {
+        const sec = el.closest('.reg-group')?.id;
+        step1?.classList.toggle('is-active', sec === 'sec-personal');
+        step2?.classList.toggle('is-active', sec === 'sec-academic');
+        step3?.classList.toggle('is-active', sec === 'sec-security');
+      });
+    });
+
+    updateProgress();
   });
+})();
 </script>
 {% endblock %}

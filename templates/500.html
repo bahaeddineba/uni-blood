@@ -1,56 +1,65 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ub_i18n %}
 
-{% block title %}خطأ في الخادم (500) | UNI BLOOD{% endblock %}
+{% block title %}{% bi 'خطأ في الخادم (500) | UNI BLOOD' 'Server Error (500) | UNI BLOOD' %}{% endblock %}
 
 {% block extra_head %}
 <style>
-.error-page-shell {
-  min-height: 92vh;
-  display: grid;
-  place-items: center;
-  padding: 40px 20px;
-  background: var(--ub-bg);
+.sys-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: radial-gradient(640px 340px at 50% 0%, rgba(90, 16, 37, 0.25) 0%, transparent 70%), var(--bg-canvas);
+}
+.sys-card {
+  width: min(100%, 460px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 40px 30px;
   text-align: center;
+  box-shadow: var(--shadow-card), var(--highlight-inset);
 }
-.error-card {
-  max-width: 480px;
-  width: 100%;
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 18px;
-  padding: 44px 32px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-}
-.error-number {
+.sys-code {
   font-family: 'Manrope', sans-serif;
-  font-size: 76px;
+  font-size: 68px;
   font-weight: 800;
   line-height: 1;
-  color: var(--ub-crimson-text);
-  margin-bottom: 10px;
+  color: var(--rose-accent);
+  margin-bottom: 12px;
   letter-spacing: -2px;
 }
 </style>
 {% endblock %}
 
 {% block body %}
-<div class="error-page-shell">
-  <div class="error-card">
-    <div class="error-number">500</div>
-    <h2 style="font-size:22px;margin:8px 0 12px;font-weight:800;color:var(--ub-ink)">حدث خطأ تقني مؤقت</h2>
-    <p style="font-size:12.5px;color:var(--ub-ink-2);line-height:1.85;margin-bottom:28px">
-      واجه الخادم خطأً غير متوقع أثناء معالجة طلبك. يرجى إعادة المحاولة أو العودة للرئيسية.
+<main class="sys-shell">
+  <div class="sys-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div style="display:inline-flex;align-items:center;gap:10px">
+        <div class="ub-mark ub-mark-sm"><svg class="ub-icon"><use href="#ub-logo-mark"></use></svg></div>
+        <strong style="font-family:'Manrope',sans-serif;font-size:14px">UNI BLOOD</strong>
+      </div>
+      {% include 'partials/utility_controls.html' %}
+    </div>
+    <div class="sys-code tnum">500</div>
+    <h1 style="font-size:21px;font-weight:800;margin:0 0 10px">{% bi 'حدث خطأ تقني مؤقت' 'Temporary Server Error' %}</h1>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin:0 0 26px">
+      {% bi 'واجه الخادم خطأً غير متوقع أثناء معالجة طلبك. يرجى إعادة المحاولة أو العودة للرئيسية.' 'An unexpected error occurred while processing your request. Please retry or return to the start.' %}
     </p>
-
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <a href="/" style="height:40px;padding:0 18px;border-radius:10px;background:linear-gradient(180deg,#e11d48,#be123c);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none">
-        <i class="fa-solid fa-house"></i> الرئيسية
+      <a href="{% url 'login' %}" class="ub-btn ub-btn-primary">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-home"></use></svg>
+        <span>{% bi 'الرئيسية' 'Home' %}</span>
       </a>
-      <button type="button" onclick="window.location.reload()" style="height:40px;padding:0 18px;border-radius:10px;background:var(--ub-surface-2);border:1px solid var(--ub-border);color:var(--ub-ink);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit">
-        <i class="fa-solid fa-rotate-right"></i> إعادة المحاولة
+      <button type="button" onclick="window.location.reload()" class="ub-btn ub-btn-secondary">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-rotate"></use></svg>
+        <span>{% bi 'إعادة المحاولة' 'Retry' %}</span>
       </button>
     </div>
   </div>
-</div>
+</main>
 {% endblock %}

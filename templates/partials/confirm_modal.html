@@ -1,0 +1,22 @@
+{% load ub_i18n %}
+<div class="ub-modal-overlay" id="ubConfirmModal" role="dialog" aria-modal="true" aria-labelledby="ubConfirmTitle" onclick="if(event.target===this) closeUbConfirm()">
+  <div class="ub-modal is-narrow">
+    <div class="ub-modal-head" style="margin-bottom:14px">
+      <div>
+        <span class="ub-modal-eyebrow">
+          <svg class="ub-icon ub-icon-sm"><use href="#ub-alert"></use></svg>
+          {% bi 'تأكيد الإجراء' 'Confirm Action' %}
+        </span>
+        <h3 class="ub-modal-title" id="ubConfirmTitle">{% bi 'هل أنت متأكد؟' 'Are you sure?' %}</h3>
+      </div>
+      <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closeUbConfirm()" aria-label="{% bi 'إغلاق' 'Close' %}">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg>
+      </button>
+    </div>
+    <p id="ubConfirmBody" style="margin:0 0 22px;font-size:13px;line-height:1.75;color:var(--text-secondary)"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="ub-btn ub-btn-secondary" onclick="closeUbConfirm()">{% bi 'إلغاء' 'Cancel' %}</button>
+      <button type="button" class="ub-btn ub-btn-primary" id="ubConfirmSubmitBtn">{% bi 'تأكيد' 'Confirm' %}</button>
+    </div>
+  </div>
+</div>

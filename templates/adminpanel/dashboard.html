@@ -1,1820 +1,1301 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ub_i18n %}
 
-{% block title %}لوحة الإدارة الطبية | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+{% block title %}{% bi 'مركز العمليات الطبية | UNI BLOOD' 'Medical Operations Console | UNI BLOOD' %}{% endblock %}
+{% block body_class %}has-workspace-dock{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+{% endblock %}
 
 {% block extra_head %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-
-<style>
-/* ═══════════════════════════════════════════════════════════════════════════
-   UNI BLOOD — CLINICAL OPERATIONS COMMAND CENTER
-   Architectural Swiss Grid · Obsidian Dark & Porcelain Light
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-body {
-  background: var(--ub-bg);
-  color: var(--ub-ink);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-.admin-shell {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 20px 26px 88px;
-  position: relative;
-}
-
-.admin-ambient {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 1100px;
-  height: 320px;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse at 50% -15%, rgba(225, 29, 72, 0.09) 0%, transparent 70%);
-}
-
-/* ═══ 1. STICKY EXECUTIVE HEADER ═══ */
-.admin-topbar {
-  position: sticky;
-  top: 14px;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 18px;
-  margin-bottom: 24px;
-  background: var(--ub-surface-glass);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid var(--ub-border);
-  border-radius: 14px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-  flex-wrap: wrap;
-}
-
-.brand-lockup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #e11d48, #9f1239);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -4px rgba(225, 29, 72, 0.45);
-  flex-shrink: 0;
-}
-.brand-title-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.brand-title-row h1 {
-  font-family: 'Manrope', 'Alexandria', sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  margin: 0;
-  letter-spacing: -0.3px;
-  color: var(--ub-ink);
-}
-.brand-title-row h1 span { color: var(--ub-crimson-text); }
-.brand-divider {
-  width: 1px;
-  height: 14px;
-  background: var(--ub-border-strong);
-}
-.brand-section-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.topbar-sep {
-  width: 1px;
-  height: 22px;
-  background: var(--ub-border);
-  margin: 0 2px;
-}
-
-.btn-ctrl {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  color: var(--ub-ink);
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 9px;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.btn-ctrl:hover {
-  border-color: var(--ub-border-strong);
-  transform: translateY(-1px);
-  color: var(--ub-ink);
-}
-
-.btn-ctrl-primary {
-  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
-  color: #fff !important;
-  border-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px -4px rgba(225, 29, 72, 0.45);
-}
-.btn-ctrl-primary:hover {
-  filter: brightness(1.06);
-  border-color: transparent;
-}
-
-.btn-icon-sq {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  justify-content: center;
-}
-
-/* Export Popover Menu */
-.export-dropdown-wrap { position: relative; }
-.export-menu {
-  display: none;
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  min-width: 230px;
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border-strong);
-  border-radius: 12px;
-  padding: 6px;
-  box-shadow: var(--ub-shadow);
-  z-index: 80;
-}
-.export-menu.open { display: grid; gap: 2px; }
-.export-menu a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ub-ink);
-  text-decoration: none;
-  transition: background 0.14s ease;
-}
-.export-menu a:hover { background: var(--ub-surface-2); }
-.export-menu a small { display: block; font-size: 10px; color: var(--ub-ink-3); font-weight: 500; }
-
-/* ═══ 2. KPI TELEMETRY STRIP (4 BALANCED CARDS) ═══ */
-.metrics-row {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.kpi-card {
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 14px;
-  padding: 18px 20px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 118px;
-  transition: border-color 0.18s ease;
-}
-.kpi-card:hover { border-color: var(--ub-border-strong); }
-
-.kpi-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.kpi-title {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-}
-.kpi-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  font-size: 13.5px;
-  flex-shrink: 0;
-}
-.ic-amber { background: var(--ub-amber-soft); color: var(--ub-amber-text); }
-.ic-blue  { background: rgba(59, 130, 246, 0.11); color: #60a5fa; }
-.ic-green { background: var(--ub-emerald-soft); color: var(--ub-emerald-text); }
-.ic-ruby  { background: var(--ub-crimson-soft); color: var(--ub-crimson-text); }
-
-.kpi-val {
-  font-family: 'Manrope', sans-serif;
-  font-variant-numeric: tabular-nums;
-  font-size: 30px;
-  font-weight: 800;
-  color: var(--ub-ink);
-  line-height: 1.1;
-  margin: 10px 0 6px;
-  letter-spacing: -0.6px;
-}
-.kpi-foot {
-  font-size: 11px;
-  color: var(--ub-ink-3);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* ═══ 3. SECTION WRAPPER (STOCK GAUGES 4x2) ═══ */
-.panel-surface {
-  position: relative;
-  z-index: 2;
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 16px;
-  padding: 22px;
-  margin-bottom: 24px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.section-header h2 {
-  font-size: 15.5px;
-  font-weight: 800;
-  margin: 0 0 3px;
-  color: var(--ub-ink);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.section-header p {
-  font-size: 11.5px;
-  color: var(--ub-ink-2);
-  margin: 0;
-}
-
-.legend-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.legend-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-}
-.legend-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-/* Strict 4x2 Balanced Stock Grid */
-.stock-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.stock-card {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  border-radius: 12px;
-  padding: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  transition: border-color 0.18s ease, transform 0.18s ease;
-}
-.stock-card:hover {
-  border-color: var(--ub-border-strong);
-  transform: translateY(-1px);
-}
-.stock-card.is-critical { border-top: 2px solid #ef4444; }
-.stock-card.is-moderate { border-top: 2px solid #f59e0b; }
-.stock-card.is-safe     { border-top: 2px solid #10b981; }
-
-.stock-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.stock-group-wrap {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-.stock-group-badge {
-  font-family: 'Manrope', sans-serif;
-  font-size: 14px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 7px;
-  min-width: 42px;
-  text-align: center;
-  flex-shrink: 0;
-}
-.stock-role-hint {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ub-ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.stock-status-chip {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 99px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.stock-numbers {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.stock-main-num {
-  font-family: 'Manrope', sans-serif;
-  font-variant-numeric: tabular-nums;
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--ub-ink);
-  line-height: 1;
-}
-.stock-unit {
-  font-size: 11px;
-  color: var(--ub-ink-2);
-  margin-right: 3px;
-}
-.stock-sub-nums {
-  text-align: left;
-  font-size: 10.5px;
-  color: var(--ub-ink-3);
-  line-height: 1.45;
-}
-
-.stock-track {
-  height: 4px;
-  width: 100%;
-  background: var(--ub-hairline);
-  border-radius: 99px;
-  overflow: hidden;
-}
-.stock-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width 0.4s ease;
-}
-
-.stock-actions {
-  display: flex;
-  gap: 6px;
-}
-.stock-btn {
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 7px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-surface);
-  color: var(--ub-ink-2);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.stock-btn:hover { border-color: var(--ub-border-strong); color: var(--ub-ink); }
-.stock-btn.urgent-call {
-  background: var(--ub-crimson-soft);
-  border-color: rgba(225, 29, 72, 0.25);
-  color: var(--ub-crimson-text);
-}
-.stock-btn.urgent-call:hover {
-  background: #e11d48;
-  color: #fff;
-  border-color: transparent;
-}
-
-/* ═══ 4. PENDING REQUESTS DECK ═══ */
-.pending-deck {
-  border-color: rgba(245, 158, 11, 0.28);
-}
-.pending-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
-}
-.pending-item {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* ═══ 5. DIRECTORY TOOLBAR & FILTER MATRIX ═══ */
-.search-box {
-  position: relative;
-  width: min(100%, 340px);
-}
-.search-box input {
-  width: 100%;
-  height: 38px;
-  border-radius: 9px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-input-bg);
-  color: var(--ub-ink);
-  padding: 0 36px 0 42px;
-  font-family: inherit;
-  font-size: 12px;
-  outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-.search-box input:focus {
-  border-color: #e11d48;
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
-}
-.search-box .search-ic {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--ub-ink-3);
-  font-size: 12px;
-  pointer-events: none;
-}
-.search-box kbd {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: 'Manrope', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ub-ink-3);
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  padding: 1px 6px;
-  border-radius: 5px;
-  pointer-events: none;
-}
-
-.filter-matrix {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  border-radius: 12px;
-  margin-bottom: 18px;
-  overflow: hidden;
-}
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--ub-hairline);
-  flex-wrap: wrap;
-}
-.filter-row:last-child { border-bottom: none; }
-.filter-row-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ub-ink-3);
-  min-width: 84px;
-}
-
-.pills-group {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.pill-opt {
-  padding: 5px 11px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ub-ink-2);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.14s ease;
-}
-.pill-opt:hover {
-  background: var(--ub-surface);
-  color: var(--ub-ink);
-  border-color: var(--ub-border);
-}
-.pill-opt.active {
-  background: var(--ub-ink);
-  color: var(--ub-bg) !important;
-  font-weight: 700;
-}
-.pill-opt.green-mode.active {
-  background: #10b981;
-  color: #fff !important;
-}
-.pill-opt.red-mode.active {
-  background: #ef4444;
-  color: #fff !important;
-}
-.pill-qty {
-  font-family: 'Manrope', sans-serif;
-  font-size: 10px;
-  opacity: 0.72;
-}
-
-/* ═══ 6. DIRECTORY DATA TABLE ═══ */
-.table-frame {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: 12px;
-  border: 1px solid var(--ub-border);
-}
-.clean-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: right;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.clean-table th {
-  padding: 12px 16px;
-  color: var(--ub-ink-3);
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--ub-surface-2);
-  border-bottom: 1px solid var(--ub-border);
-}
-.clean-table td {
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--ub-hairline);
-  vertical-align: middle;
-}
-.clean-table tr:last-child td { border-bottom: none; }
-.clean-table tbody tr:hover td { background: var(--ub-surface-2); }
-
-.donor-id-cell {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  cursor: pointer;
-}
-.donor-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #e11d48, #9f1239);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 13.5px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-.donor-name-title {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ub-ink);
-}
-.donor-sub-reg {
-  font-family: 'Manrope', monospace;
-  font-size: 10px;
-  color: var(--ub-ink-3);
-  display: block;
-}
-
-.blood-tag {
-  font-family: 'Manrope', sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 7px;
-  background: var(--ub-crimson-soft);
-  color: var(--ub-crimson-text);
-  border: 1px solid rgba(225, 29, 72, 0.22);
-  display: inline-block;
-  min-width: 40px;
-  text-align: center;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 99px;
-  font-size: 10.5px;
-  font-weight: 700;
-}
-.status-pill.green { background: var(--ub-emerald-soft); color: var(--ub-emerald-text); }
-.status-pill.amber { background: var(--ub-amber-soft); color: var(--ub-amber-text); }
-.status-pill.red   { background: var(--ub-crimson-soft); color: var(--ub-crimson-text); }
-
-.act-btn {
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 7px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-surface-2);
-  color: var(--ub-ink);
-  font-family: inherit;
-  font-size: 10.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.14s ease;
-}
-.act-btn:hover { border-color: var(--ub-border-strong); transform: translateY(-1px); }
-.act-btn.act-blood {
-  background: #e11d48;
-  color: #fff;
-  border-color: transparent;
-}
-.act-btn.act-platelets {
-  background: var(--ub-amber-soft);
-  color: var(--ub-amber-text);
-  border-color: rgba(245, 158, 11, 0.26);
-}
-.act-btn.act-wa {
-  background: rgba(37, 211, 102, 0.12);
-  color: #22c55e;
-  border-color: rgba(37, 211, 102, 0.26);
-}
-.act-btn.act-restore {
-  background: var(--ub-emerald-soft);
-  color: var(--ub-emerald-text);
-  border-color: rgba(16, 185, 129, 0.26);
-}
-
-/* ═══ 7. SLIDE-OVER DOSSIER & MODALS ═══ */
-.drawer-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(6px);
-  z-index: 99990;
-}
-.drawer-backdrop.active { display: block; }
-
-.drawer-panel {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: min(100%, 460px);
-  background: var(--ub-surface);
-  border-right: 1px solid var(--ub-border-strong);
-  z-index: 99995;
-  box-shadow: -15px 0 50px rgba(0, 0, 0, 0.5);
-  transform: translateX(-100%);
-  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow-y: auto;
-  padding: 24px;
-  color: var(--ub-ink);
-}
-.drawer-panel.active { transform: translateX(0); }
-
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(8px);
-  z-index: 99995;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.modal-overlay.active { display: flex; }
-
-.modal-box {
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border-strong);
-  border-radius: 18px;
-  max-width: 620px;
-  width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 24px;
-  box-shadow: var(--ub-shadow);
-  color: var(--ub-ink);
-}
-
-.analytics-charts-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.chart-box-card {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  border-radius: 12px;
-  padding: 16px;
-}
-.chart-box-card h4 {
-  margin: 0 0 12px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ub-ink);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-@media (max-width: 1100px) {
-  .metrics-row { grid-template-columns: repeat(2, 1fr); }
-  .stock-grid  { grid-template-columns: repeat(2, 1fr); }
-  .analytics-charts-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
-  .admin-shell { padding: 14px 14px 86px; }
-  .admin-topbar { position: static; flex-direction: column; align-items: stretch; }
-  .topbar-actions { justify-content: flex-start; }
-  .metrics-row, .stock-grid { grid-template-columns: 1fr; }
-}
-</style>
 {% endblock %}
 
 {% block body %}
-<div class="admin-shell">
-  <div class="admin-ambient"></div>
+<div class="ws-shell">
+  <div class="ws-ambient" aria-hidden="true"></div>
 
-  <!-- ═══ 1. STICKY EXECUTIVE HEADER ═══ -->
-  <header class="admin-topbar">
-    <div class="brand-lockup">
-      <div class="brand-mark"><i class="fa-solid fa-droplet"></i></div>
-      <div>
-        <div class="brand-title-row">
-          <h1>UNI <span>BLOOD</span></h1>
-          <span class="brand-divider"></span>
-          <span class="brand-section-name">مركز القيادة الطبية</span>
+  <!-- ═══ 1. EXECUTIVE TOP COMMAND BAR ═══ -->
+  <header class="ws-topbar">
+    <div class="ws-topbar-inner">
+      <div class="ws-brand-wrap">
+        <div class="ub-mark ub-mark-sm" aria-hidden="true">
+          <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
         </div>
-      </div>
-    </div>
-
-    <div class="topbar-actions">
-      <button class="btn-ctrl btn-ctrl-primary" type="button" onclick="openUrgentModal()">
-        <i class="fa-brands fa-whatsapp"></i>
-        <span>نداء عاجل</span>
-      </button>
-
-      <button class="btn-ctrl" type="button" onclick="openAnalyticsModal()" id="analyticsToggleBtn">
-        <i class="fa-solid fa-chart-pie" style="color:#818cf8"></i>
-        <span>التحليلات</span>
-      </button>
-
-      <div class="export-dropdown-wrap" id="exportDropdownWrap">
-        <button class="btn-ctrl" type="button" onclick="toggleExportMenu(event)" id="exportMenuBtn">
-          <i class="fa-solid fa-download" style="color:var(--ub-emerald-text)"></i>
-          <span>تصدير</span>
-          <i class="fa-solid fa-chevron-down" style="font-size:9.5px;opacity:0.65"></i>
-        </button>
-        <div class="export-menu" id="exportMenu">
-          <a href="{% url 'export_donors_csv' %}" download="uni_blood_donors.csv" onclick="closeExportMenu()">
-            <i class="fa-solid fa-file-csv" style="color:var(--ub-emerald-text)"></i>
-            <div>المتبرعون المعتمدون<small>ملف جدول Excel بصيغة CSV</small></div>
-          </a>
-          <a href="{% url 'export_donors_csv' %}?scope=all" download="uni_blood_all_donors.csv" onclick="closeExportMenu()">
-            <i class="fa-solid fa-table" style="color:#38bdf8"></i>
-            <div>كامل السجل المسجل<small>كل الحالات والطلبات (CSV)</small></div>
-          </a>
-          <a href="{% url 'export_full_json' %}" onclick="closeExportMenu()">
-            <i class="fa-solid fa-database" style="color:var(--ub-amber-text)"></i>
-            <div>نسخة احتياطية شاملة<small>كامل قاعدة البيانات (JSON)</small></div>
-          </a>
+        <div class="ws-brand-title">
+          <strong>UNI <span>BLOOD</span></strong>
+          <span class="ws-brand-sep"></span>
+          <span class="ws-brand-sub">{% bi 'مركز العمليات الطبية' 'Operations Console' %}</span>
         </div>
       </div>
 
-      <span class="topbar-sep"></span>
-
-      <button onclick="toggleTheme()" type="button" class="btn-ctrl btn-icon-sq" title="تبديل المظهر" id="themeToggleBtn">
-        <i class="fa-solid fa-moon theme-toggle-icon"></i>
-      </button>
-
-      <button onclick="openAdminSettingsModal()" type="button" class="btn-ctrl btn-icon-sq" title="الإعدادات والنسخ الاحتياطي" id="adminSettingsBtn">
-        <i class="fa-solid fa-gear" style="color:var(--ub-ink-2)"></i>
-      </button>
-
-      <form method="post" action="{% url 'logout' %}" style="margin:0;display:inline-flex" id="adminLogoutForm">
-        {% csrf_token %}
-        <button class="btn-ctrl" type="submit" style="color:var(--ub-crimson-text)" title="تسجيل الخروج">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>خروج</span>
+      <div class="ws-actions">
+        <button class="ub-btn ub-btn-primary ub-btn-sm" type="button" onclick="openUrgentModal()">
+          <svg class="ub-icon ub-icon-sm"><use href="#ub-message"></use></svg>
+          <span>{% bi 'نداء عاجل' 'Urgent Call' %}</span>
         </button>
-      </form>
+
+        <div class="export-dropdown-wrap" id="exportDropdownWrap">
+          <button class="ub-btn ub-btn-secondary ub-btn-sm" type="button" onclick="toggleExportMenu(event)" id="exportMenuBtn">
+            <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-download"></use></svg>
+            <span>{% bi 'تصدير' 'Export' %}</span>
+            <svg class="ub-icon ub-icon-sm" style="width:13px;height:13px;opacity:0.7"><use href="#ub-chevron-down"></use></svg>
+          </button>
+          <div class="export-menu" id="exportMenu">
+            <a href="{% url 'export_donors_csv' %}" download="uni_blood_donors.csv" onclick="closeExportMenu()">
+              <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-download"></use></svg>
+              <div>{% bi 'المتبرعون المعتمدون' 'Approved Donors' %}<small>{% bi 'ملف Excel بصيغة CSV' 'CSV spreadsheet' %}</small></div>
+            </a>
+            <a href="{% url 'export_donors_csv' %}?scope=all" download="uni_blood_all_donors.csv" onclick="closeExportMenu()">
+              <svg class="ub-icon ub-icon-sm" style="color:var(--status-info)"><use href="#ub-users"></use></svg>
+              <div>{% bi 'كامل السجل المسجل' 'All Registrations' %}<small>{% bi 'كل الحالات والطلبات (CSV)' 'All statuses (CSV)' %}</small></div>
+            </a>
+            <a href="{% url 'export_full_json' %}" onclick="closeExportMenu()">
+              <svg class="ub-icon ub-icon-sm" style="color:var(--status-warning-text)"><use href="#ub-database"></use></svg>
+              <div>{% bi 'نسخة احتياطية شاملة' 'Full Database Backup' %}<small>{% bi 'ملف البيانات الكامل (JSON)' 'Complete JSON export' %}</small></div>
+            </a>
+          </div>
+        </div>
+
+        {% include 'partials/utility_controls.html' %}
+
+        <button type="button" class="ub-pill-control is-icon" onclick="openAdminSettingsModal()" title="{% bi 'إعدادات المشرف' 'Admin Settings' %}" aria-label="{% bi 'إعدادات المشرف' 'Admin Settings' %}">
+          <svg class="ub-icon ub-icon-sm"><use href="#ub-settings"></use></svg>
+        </button>
+
+        <span class="ws-sep"></span>
+
+        <form method="post" action="{% url 'logout' %}" style="margin:0;display:inline-flex">
+          {% csrf_token %}
+          <button class="ub-btn ub-btn-secondary ub-btn-sm" type="submit" style="color:var(--rose-accent)">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-logout"></use></svg>
+            <span>{% bi 'خروج' 'Sign Out' %}</span>
+          </button>
+        </form>
+      </div>
     </div>
   </header>
 
-  <!-- ═══ 2. KPI TELEMETRY STRIP ═══ -->
-  <div class="metrics-row">
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-title">طلبات بانتظار الاعتماد</span>
-        <div class="kpi-icon ic-amber"><i class="fa-solid fa-user-clock"></i></div>
-      </div>
-      <div class="kpi-val">{{ pending_count }}</div>
-      <div class="kpi-foot">
-        {% if pending_count %}
-        <span style="color:var(--ub-amber-text);font-weight:700">تحتاج مراجعة الإدارة</span>
-        {% else %}
-        <span>جميع الطلبات معتمدة</span>
-        {% endif %}
-      </div>
-    </div>
+  <main class="ws-container is-full" style="gap:20px">
 
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-title">المتبرعون المعتمدون</span>
-        <div class="kpi-icon ic-blue"><i class="fa-solid fa-users"></i></div>
-      </div>
-      <div class="kpi-val">{{ approved_count }}</div>
-      <div class="kpi-foot">إجمالي قاعدة المتبرعين الموثقة</div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-title">المؤهلون للتبرع الآن</span>
-        <div class="kpi-icon ic-green"><i class="fa-solid fa-heart-pulse"></i></div>
-      </div>
-      <div class="kpi-val">{{ available_count }}</div>
-      <div class="kpi-foot">
-        <span>متاح للدم</span>
-        <span>&bull;</span>
-        <span style="color:var(--ub-amber-text);font-weight:700">للصفائح: <span class="tnum">{{ available_platelets_count }}</span></span>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-title">عمليات التبرع المنجزة</span>
-        <div class="kpi-icon ic-ruby"><i class="fa-solid fa-hand-holding-droplet"></i></div>
-      </div>
-      <div class="kpi-val">{{ total_donations }}</div>
-      <div class="kpi-foot">
-        <span>دم: <b class="tnum" style="color:var(--ub-ink)">{{ blood_donations_total }}</b></span>
-        <span>&bull;</span>
-        <span style="color:var(--ub-amber-text)">صفائح: <b class="tnum">{{ platelets_donations_total }}</b></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ 3. BLOOD BANK STOCK GAUGES (STRICT 4x2 GRID) ═══ -->
-  <section class="panel-surface">
-    <div class="section-header">
-      <div>
-        <h2>
-          <i class="fa-solid fa-gauge-high" style="color:var(--ub-crimson-text)"></i>
-          <span>مؤشر المخزون الطبي التقديري</span>
-        </h2>
-        <p>مستوى الجاهزية اللحظية للمتبرعين المؤهلين عبر جميع الفصائل لتحديد أولويات النداء العاجل</p>
-      </div>
-      <div class="legend-group">
-        <div class="legend-pill">
-          <span class="legend-dot" style="background:#ef4444"></span>
-          <span>حرج (&lt;3): <b class="tnum" style="color:var(--ub-ink)">{{ critical_stock_count }}</b></span>
-        </div>
-        <div class="legend-pill">
-          <span class="legend-dot" style="background:#f59e0b"></span>
-          <span>متوسط (3–8): <b class="tnum" style="color:var(--ub-ink)">{{ moderate_stock_count }}</b></span>
-        </div>
-        <div class="legend-pill">
-          <span class="legend-dot" style="background:#10b981"></span>
-          <span>آمن (+9): <b class="tnum" style="color:var(--ub-ink)">{{ safe_stock_count }}</b></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="stock-grid">
-      {% for bg_item in blood_groups_with_counts %}
-      <div class="stock-card is-{{ bg_item.stock_status }}">
-        <div class="stock-top">
-          <div class="stock-group-wrap">
-            <span class="stock-group-badge" style="background:{{ bg_item.stock_bg }};color:{{ bg_item.stock_color }}">
-              {{ bg_item.group }}
-            </span>
-            {% if bg_item.is_universal_blood %}
-            <span class="stock-role-hint">معطي عام للدم</span>
-            {% elif bg_item.is_universal_platelets %}
-            <span class="stock-role-hint">معطي عام للصفائح</span>
-            {% endif %}
-          </div>
-          <span class="stock-status-chip" style="color:{{ bg_item.stock_color }};background:{{ bg_item.stock_bg }}">
-            <i class="{{ bg_item.stock_badge }}"></i>
-            <span>{{ bg_item.stock_label }}</span>
+    <!-- ═══ 2. PRIORITY HIERARCHY STRIP ═══ -->
+    <section class="admin-priority-grid" aria-label="{% bi 'ملخص الحالة التشغيلية' 'Operational Summary' %}">
+      <div class="priority-card is-hero">
+        <div class="priority-card-label">
+          <span>{% bi 'طلبات بانتظار المراجعة' 'Pending Approvals' %}</span>
+          <span class="ub-badge {% if pending_count %}ub-badge-warning{% else %}ub-badge-success{% endif %}">
+            {% if pending_count %}{% bi 'إجراء مطلوب' 'Needs Review' %}{% else %}{% bi 'مكتمل' 'Clear' %}{% endif %}
           </span>
         </div>
-
-        <div class="stock-numbers">
-          <div>
-            <span class="stock-main-num">{{ bg_item.available_blood }}</span>
-            <span class="stock-unit">متاح للدم</span>
-          </div>
-          <div class="stock-sub-nums">
-            <div>صفائح: <b class="tnum" style="color:var(--ub-amber-text)">{{ bg_item.available_platelets }}</b></div>
-            <div>الإجمالي: <b class="tnum" style="color:var(--ub-ink)">{{ bg_item.count }}</b></div>
-          </div>
-        </div>
-
-        <div class="stock-track">
-          <div class="stock-fill" style="width:{{ bg_item.stock_pct }}%;background:{{ bg_item.stock_color }}"></div>
-        </div>
-
-        <div class="stock-actions">
-          <a href="?blood_group={{ bg_item.group }}{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}" class="stock-btn" style="flex:1">
-            <i class="fa-solid fa-filter"></i> تصفية
-          </a>
-          {% if bg_item.stock_status == 'critical' or bg_item.available_blood > 0 %}
-          <button type="button" class="stock-btn urgent-call" onclick="openUrgentModalWithGroup('{{ bg_item.group }}')">
-            <i class="fa-brands fa-whatsapp"></i> نداء
+        <div class="priority-card-num tnum">{{ pending_count }}</div>
+        <div class="priority-card-foot">
+          <span>{% if pending_count %}{% bi 'طلبات جديدة تنتظر التحقق من القيد الجامعي' 'Student applications awaiting verification' %}{% else %}{% bi 'لا توجد طلبات معلقة حالياً' 'No pending requests at the moment' %}{% endif %}</span>
+          {% if pending_count %}
+          <button type="button" class="ub-btn ub-btn-warning-soft ub-btn-sm" onclick="switchAdminTab('approvals')">
+            {% bi 'مراجعة الطلبات' 'Review Queue' %}
           </button>
           {% endif %}
         </div>
       </div>
-      {% endfor %}
-    </div>
-  </section>
 
-  <!-- ═══ 4. PENDING APPROVALS (SHOWN ONLY IF PENDING > 0) ═══ -->
-  {% if pending %}
-  <section class="panel-surface pending-deck" id="pendingSection">
-    <div class="section-header">
-      <div>
-        <h2>
-          <i class="fa-solid fa-hourglass-half" style="color:var(--ub-amber-text)"></i>
-          <span>طلبات التسجيل الجديدة</span>
-          <span style="background:var(--ub-amber-soft);color:var(--ub-amber-text);font-size:11px;padding:2px 9px;border-radius:99px" class="tnum">{{ pending_count }} قيد المراجعة</span>
-        </h2>
-        <p>مراجعة واعتماد ملفات الطلبة قبل إدراجهم في دليل المتبرعين</p>
+      <div class="priority-card">
+        <div class="priority-card-label">
+          <span>{% bi 'المؤهلون للتبرع الآن' 'Eligible Now' %}</span>
+          <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-activity"></use></svg>
+        </div>
+        <div class="priority-card-num tnum">{{ available_count }}</div>
+        <div class="priority-card-foot">
+          <span>{% bi 'الدم الكامل' 'Whole blood' %}</span>
+          <span style="color:var(--status-warning-text);font-weight:700">{% bi 'صفائح:' 'Platelets:' %} <b class="tnum">{{ available_platelets_count }}</b></span>
+        </div>
       </div>
-    </div>
 
-    <div class="pending-grid">
-      {% for p in pending %}
-      <div class="pending-item" id="pendingCard_{{ p.id }}">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-          <div style="display:flex;align-items:center;gap:10px">
-            <span class="donor-avatar" style="background:#d97706;width:34px;height:34px;font-size:13px">
-              {{ p.user.first_name|first|default:p.user.username|first|upper }}
-            </span>
-            <div>
-              <b style="font-size:12.5px;color:var(--ub-ink);display:block">{{ p.user.get_full_name|default:p.user.username }}</b>
-              <span style="font-size:10.5px;color:var(--ub-ink-2)">{{ p.faculty.name }}</span>
+      <div class="priority-card">
+        <div class="priority-card-label">
+          <span>{% bi 'السجل المعتمد' 'Verified Registry' %}</span>
+          <svg class="ub-icon ub-icon-sm" style="color:var(--status-info)"><use href="#ub-users"></use></svg>
+        </div>
+        <div class="priority-card-num tnum">{{ approved_count }}</div>
+        <div class="priority-card-foot">
+          <span>{% bi 'إجمالي المسجلين:' 'Total registered:' %} <b class="tnum">{{ total }}</b></span>
+        </div>
+      </div>
+
+      <div class="priority-card">
+        <div class="priority-card-label">
+          <span>{% bi 'التبرعات المؤكدة' 'Confirmed Donations' %}</span>
+          <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-droplet"></use></svg>
+        </div>
+        <div class="priority-card-num tnum">{{ total_donations }}</div>
+        <div class="priority-card-foot">
+          <span>{% bi 'دم:' 'Blood:' %} <b class="tnum">{{ blood_donations_total }}</b></span>
+          <span>{% bi 'صفائح:' 'Platelets:' %} <b class="tnum">{{ platelets_donations_total }}</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 3. COMPACT BLOOD GROUP READINESS MATRIX ═══ -->
+    <section class="ws-panel" style="padding:18px 20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px">
+            <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-droplet"></use></svg>
+            <span>{% bi 'جاهزية الفصائل الطبية' 'Blood Group Availability Matrix' %}</span>
+          </h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--text-secondary)">
+          <span class="ub-badge ub-badge-danger tnum">{% bi 'حرج (<3):' 'Critical (<3):' %} {{ critical_stock_count }}</span>
+          <span class="ub-badge ub-badge-warning tnum">{% bi 'متوسط (3–8):' 'Moderate (3–8):' %} {{ moderate_stock_count }}</span>
+          <span class="ub-badge ub-badge-success tnum">{% bi 'آمن (9+):' 'Adequate (9+):' %} {{ safe_stock_count }}</span>
+        </div>
+      </div>
+
+      <div class="stock-matrix">
+        {% for bg_item in blood_groups_with_counts %}
+        <div class="stock-cell is-{{ bg_item.stock_status }}">
+          <div class="stock-cell-head">
+            <span class="stock-group-code">{{ bg_item.group }}</span>
+            <span class="stock-dot" style="background:{{ bg_item.stock_color }}" title="{{ bg_item.stock_label }}"></span>
+          </div>
+          <div>
+            <div class="stock-cell-num">{{ bg_item.available_blood }}</div>
+            <div class="stock-cell-meta">
+              <span>{% bi 'دم' 'Blood' %}</span>
+              <span class="tnum">{% bi 'صفائح' 'Plt' %}: {{ bg_item.available_platelets }}</span>
             </div>
           </div>
-          <span class="blood-tag">{{ p.blood_group }}</span>
-        </div>
-
-        <div style="font-size:11px;color:var(--ub-ink-2);display:grid;gap:3px">
-          <div>رقم القيد: <b class="tnum" style="color:var(--ub-ink)">{{ p.registration_number }}</b></div>
-          <div>الهاتف: <b class="tnum" dir="ltr" style="color:var(--ub-ink)">{{ p.phone }}</b></div>
-        </div>
-
-        <div style="display:flex;gap:8px">
-          <form method="post" action="{% url 'approve_donor' p.id %}" style="flex:1;margin:0">
-            {% csrf_token %}
-            <button class="btn-ctrl" type="submit" style="width:100%;justify-content:center;background:#10b981;color:#fff;border:none;height:34px">
-              <i class="fa-solid fa-check"></i> اعتماد المتبرع
+          <div class="ub-progress-track" style="height:3px">
+            <div class="ub-progress-fill" style="width:{{ bg_item.stock_pct }}%;background:{{ bg_item.stock_color }}"></div>
+          </div>
+          <div class="stock-cell-actions">
+            <a href="?tab=donors&blood_group={{ bg_item.group }}{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}" class="stock-mini-btn" title="{% bi 'تصفية الدليل' 'Filter directory' %}">
+              <svg class="ub-icon" style="width:12px;height:12px"><use href="#ub-filter"></use></svg>
+            </a>
+            <button type="button" class="stock-mini-btn is-call" onclick="openUrgentModalWithGroup('{{ bg_item.group }}')" title="{% bi 'نداء واتساب' 'Urgent outreach' %}">
+              <svg class="ub-icon" style="width:12px;height:12px"><use href="#ub-message"></use></svg>
             </button>
-          </form>
-          <form method="post" action="{% url 'reject_donor' p.id %}" style="margin:0">
-            {% csrf_token %}
-            <button class="btn-ctrl" type="submit" style="color:var(--ub-crimson-text);height:34px">
-              <i class="fa-solid fa-xmark"></i> رفض
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ═══ 4. WORKSPACE TAB BAR ═══ -->
+    <nav class="ws-tabbar" role="tablist" aria-label="{% bi 'أقسام الإدارة' 'Administration sections' %}">
+      <button type="button" class="ws-tab-btn {% if active_tab == 'overview' %}active{% endif %}" data-admin-tab="overview" onclick="switchAdminTab('overview')">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-home"></use></svg>
+        <span>{% bi 'نظرة عامة' 'Overview' %}</span>
+      </button>
+      <button type="button" class="ws-tab-btn {% if active_tab == 'approvals' %}active{% endif %}" data-admin-tab="approvals" onclick="switchAdminTab('approvals')">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-clock"></use></svg>
+        <span>{% bi 'طلبات الاعتماد' 'Approvals' %}</span>
+        {% if pending_count %}
+        <span class="ub-badge ub-badge-warning tnum" style="padding:1px 7px;font-size:10.5px">{{ pending_count }}</span>
+        {% endif %}
+      </button>
+      <button type="button" class="ws-tab-btn {% if active_tab == 'donors' %}active{% endif %}" data-admin-tab="donors" onclick="switchAdminTab('donors')">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-users"></use></svg>
+        <span>{% bi 'دليل المتبرعين' 'Donor Directory' %}</span>
+        <span class="tnum" style="font-size:11px;opacity:0.75">{{ approved_count }}</span>
+      </button>
+      <button type="button" class="ws-tab-btn {% if active_tab == 'donations' %}active{% endif %}" data-admin-tab="donations" onclick="switchAdminTab('donations')">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-history"></use></svg>
+        <span>{% bi 'سجل التبرعات' 'Donation Log' %}</span>
+        <span class="tnum" style="font-size:11px;opacity:0.75">{{ total_donations }}</span>
+      </button>
+      <button type="button" class="ws-tab-btn {% if active_tab == 'academic' %}active{% endif %}" data-admin-tab="academic" onclick="switchAdminTab('academic')">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-bar-chart"></use></svg>
+        <span>{% bi 'التحليلات والهيكل الجامعي' 'Analytics & Structure' %}</span>
+      </button>
+    </nav>
+
+    <!-- ════════════════════ ADMIN PANE 1: OVERVIEW ════════════════════ -->
+    <section id="adminPane-overview" class="admin-pane" {% if active_tab != 'overview' %}style="display:none"{% endif %}>
+      <div class="ws-twin-grid">
+        <!-- Quick Pending Queue Snapshot -->
+        <div class="ws-panel">
+          <div class="ws-panel-head">
+            <div>
+              <h3>
+                <svg class="ub-icon ub-icon-sm" style="color:var(--status-warning-text)"><use href="#ub-clock"></use></svg>
+                <span>{% bi 'أحدث طلبات الاعتماد' 'Latest Pending Requests' %}</span>
+              </h3>
+              <p class="ws-panel-sub">{% bi 'مراجعة سريعة للطلبات المنتظرة' 'Quick preview of awaiting applications' %}</p>
+            </div>
+            {% if pending_count %}
+            <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="switchAdminTab('approvals')">
+              {% bi 'عرض الكل' 'Open Queue' %} ({{ pending_count }})
             </button>
-          </form>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+            {% endif %}
+          </div>
 
-  <!-- ═══ 5. CLINICAL DONOR DIRECTORY ═══ -->
-  <section class="panel-surface" id="donorsTable">
-    <div class="section-header">
-      <div>
-        <h2>
-          <i class="fa-solid fa-address-book" style="color:var(--ub-crimson-text)"></i>
-          <span>دليل المتبرعين والأهلية السريرية</span>
-        </h2>
-        <p>تصفية لحظية حسب المسار السريري وحالة الجاهزية وفصيلة الدم والقطب الجامعي</p>
-      </div>
-
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass search-ic"></i>
-        <input type="text" id="donorSearchInput" oninput="onClientLiveSearch(this.value)" value="{{ search_q }}" placeholder="بحث بالاسم، الزمرة، رقم القيد أو الهاتف...">
-        <kbd>/</kbd>
-      </div>
-    </div>
-
-    <!-- Structured Hairline Filter Matrix -->
-    <div class="filter-matrix">
-      <div class="filter-row">
-        <span class="filter-row-label">المسار السريري</span>
-        <div class="pills-group">
-          <a class="pill-opt {% if selected_track == 'all' or not selected_track %}active{% endif %}" href="?track=all{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            كافة المسارات <span class="pill-qty">{{ approved_count }}</span>
-          </a>
-          <a class="pill-opt {% if selected_track == 'blood' %}active{% endif %}" href="?track=blood{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            <i class="fa-solid fa-droplet" style="color:#fb7185"></i> الدم الكامل <span class="pill-qty">{{ available_count }}</span>
-          </a>
-          <a class="pill-opt {% if selected_track == 'platelets' %}active{% endif %}" href="?track=platelets{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            <i class="fa-solid fa-vial" style="color:var(--ub-amber-text)"></i> الصفائح الدموية <span class="pill-qty">{{ available_platelets_count }}</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="filter-row">
-        <span class="filter-row-label">الجاهزية</span>
-        <div class="pills-group">
-          <a class="pill-opt {% if not selected_status %}active{% endif %}" href="?{% if selected_track %}track={{ selected_track }}&{% endif %}{% if selected_group %}blood_group={{ selected_group }}&{% endif %}{% if selected_campus %}campus={{ selected_campus }}&{% endif %}{% if search_q %}q={{ search_q }}{% endif %}">
-            جميع الحالات <span class="pill-qty">{{ approved_count }}</span>
-          </a>
-          <a class="pill-opt green-mode {% if selected_status == 'green' %}active{% endif %}" href="?status=green{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            <span class="legend-dot" style="background:#10b981"></span> مؤهل للتبرع <span class="pill-qty">{{ available_count }}</span>
-          </a>
-          <a class="pill-opt red-mode {% if selected_status == 'red' %}active{% endif %}" href="?status=red{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            <span class="legend-dot" style="background:#ef4444"></span> فترة راحة <span class="pill-qty">{{ red_count }}</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="filter-row">
-        <span class="filter-row-label">فصائل الدم</span>
-        <div class="pills-group">
-          <a class="pill-opt {% if not selected_group %}active{% endif %}" href="?{% if selected_track %}track={{ selected_track }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}{% if selected_campus %}campus={{ selected_campus }}&{% endif %}{% if search_q %}q={{ search_q }}{% endif %}">
-            الكل <span class="pill-qty">{{ approved_count }}</span>
-          </a>
-          {% for bg_item in blood_groups_with_counts %}
-          <a class="pill-opt tnum {% if selected_group == bg_item.group %}active{% endif %}" href="?blood_group={{ bg_item.group }}{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            <span>{{ bg_item.group }}</span>
-            <span class="pill-qty">{{ bg_item.count }}</span>
-          </a>
-          {% endfor %}
-
-          {% if selected_group %}
-          <button type="button" class="btn-ctrl btn-ctrl-primary" onclick="openUrgentModalWithGroup('{{ selected_group }}')" style="height:28px;font-size:10.5px;padding:0 10px;margin-right:4px">
-            <i class="fa-brands fa-whatsapp"></i> نداء لزمرة {{ selected_group }}
-          </button>
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="filter-row">
-        <span class="filter-row-label">القطب الجامعي</span>
-        <div class="pills-group">
-          <a class="pill-opt {% if not selected_campus %}active{% endif %}" href="?{% if selected_track %}track={{ selected_track }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}{% if selected_group %}blood_group={{ selected_group }}&{% endif %}{% if search_q %}q={{ search_q }}{% endif %}">
-            كافة الأقطاب
-          </a>
-          {% for camp in campuses %}
-          <a class="pill-opt {% if selected_campus == camp.id|stringformat:'s' %}active{% endif %}" href="?campus={{ camp.id }}{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
-            <i class="fa-solid fa-location-dot" style="font-size:10px;opacity:0.7"></i> {{ camp.name }}
-          </a>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-
-    <!-- Directory Table -->
-    <div class="table-frame">
-      <table class="clean-table">
-        <thead>
-          <tr>
-            <th>المتبرع</th>
-            <th>الزمرة</th>
-            <th>الكلية والقطب</th>
-            <th>التواصل السريع</th>
-            <th>الأهلية الطبية</th>
-            <th>الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for d in donors %}
-          <tr class="donor-row-interactive" data-donor-id="{{ d.id }}" data-search="{{ d.user.get_full_name|default:d.user.username }} {{ d.registration_number }} {{ d.phone }} {{ d.blood_group }} {{ d.faculty.name }}">
-            <td onclick="openDonorDossier('{{ d.id }}')">
-              <div class="donor-id-cell">
-                <span class="donor-avatar">{{ d.user.first_name|first|default:d.user.username|first|upper }}</span>
-                <div>
-                  <div style="display:flex;align-items:center;gap:6px">
-                    <b class="donor-name-title">{{ d.user.get_full_name|default:d.user.username }}</b>
-                    {% if d.milestone.code != 'starter' %}
-                    <span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:6px;background:{{ d.milestone.bg_color }};color:{{ d.milestone.color }};border:1px solid {{ d.milestone.border_color }};display:inline-flex;align-items:center;gap:4px">
-                      <i class="{{ d.milestone.badge_icon }}"></i> {{ d.milestone.name }}
-                    </span>
-                    {% endif %}
-                  </div>
-                  <small class="donor-sub-reg">REG: {{ d.registration_number }}</small>
+          {% if pending %}
+          <div style="display:grid;gap:10px">
+            {% for p in pending|slice:":5" %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle);flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <span class="ub-blood-pill">{{ p.blood_group }}</span>
+                <div style="min-width:0">
+                  <strong dir="auto" style="display:block;font-size:13px">{{ p.user.get_full_name|default:p.user.username }}</strong>
+                  <small style="color:var(--text-muted);font-size:11px">{{ p.faculty.name|inst_name:ub_lang }} &bull; <span class="tnum ltr-inline">{{ p.registration_number }}</span></small>
                 </div>
               </div>
-            </td>
-
-            <td onclick="openDonorDossier('{{ d.id }}')">
-              <span class="blood-tag">{{ d.blood_group }}</span>
-            </td>
-
-            <td onclick="openDonorDossier('{{ d.id }}')">
-              <b style="font-size:12px;color:var(--ub-ink);display:block">{{ d.faculty.name }}</b>
-              <small style="color:var(--ub-ink-3)">{{ d.campus.name }}</small>
-            </td>
-
-            <td>
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                <a href="tel:{{ d.phone }}" class="act-btn tnum" dir="ltr">
-                  <i class="fa-solid fa-phone" style="color:var(--ub-emerald-text)"></i>
-                  <span>{{ d.phone }}</span>
-                </a>
-                {% if d.is_available %}
-                <a href="{{ d.wa_urgent_url }}" target="_blank" class="act-btn act-wa" title="نداء تبرع بالدم عبر واتساب">
-                  <i class="fa-brands fa-whatsapp"></i> دم
-                </a>
-                {% endif %}
-                {% if d.is_available_platelets %}
-                <a href="{{ d.wa_platelets_url }}" target="_blank" class="act-btn act-platelets" title="نداء صفائح دموية عبر واتساب">
-                  <i class="fa-brands fa-whatsapp"></i> صفائح
-                </a>
-                {% endif %}
-              </div>
-            </td>
-
-            <td onclick="openDonorDossier('{{ d.id }}')">
-              {% if d.is_available and d.is_available_platelets %}
-              <div>
-                <span class="status-pill green">
-                  <span class="legend-dot" style="background:#10b981"></span>
-                  <span>مؤهل للدم والصفائح</span>
-                </span>
-                {% if d.last_donation_date %}
-                <div class="tnum" style="font-size:10px;color:var(--ub-ink-3);margin-top:3px">آخر تبرع: {{ d.last_donation_date|date:'Y/m/d' }}</div>
-                {% endif %}
-              </div>
-              {% elif d.is_available_platelets and not d.is_available %}
-              <div>
-                <span class="status-pill amber">
-                  <span class="legend-dot" style="background:#f59e0b"></span>
-                  <span>مؤهل للصفائح فقط</span>
-                </span>
-                <div class="tnum" style="font-size:10px;color:var(--ub-ink-3);margin-top:3px">يعود للدم بعد {{ d.days_until_eligible }} يوم</div>
-              </div>
-              {% else %}
-              <div>
-                <span class="status-pill red">
-                  <span class="legend-dot" style="background:#ef4444"></span>
-                  <span>في فترة راحة</span>
-                </span>
-                <div class="tnum" style="font-size:10px;color:var(--ub-crimson-text);margin-top:3px;font-weight:600">متبقي {{ d.days_until_eligible }} يوم</div>
-              </div>
-              {% endif %}
-            </td>
-
-            <td>
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                {% if d.is_available %}
-                <form method="post" action="{% url 'confirm_donation' d.id %}" style="margin:0" class="donation-confirm-form">
+              <div style="display:flex;gap:6px">
+                <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="openPendingReview('{{ p.id }}')">{% bi 'معاينة' 'Inspect' %}</button>
+                <form method="post" action="{% url 'approve_donor' p.id %}" style="margin:0" data-submit-loading="true">
                   {% csrf_token %}
-                  <input type="hidden" name="donation_type" value="BLOOD">
-                  <button type="submit" class="act-btn act-blood" title="تأكيد تبرع بالدم الكامل">
-                    <i class="fa-solid fa-droplet"></i> تسجيل دم
-                  </button>
+                  <button type="submit" class="ub-btn ub-btn-success ub-btn-sm">{% bi 'اعتماد' 'Approve' %}</button>
                 </form>
-                {% endif %}
-
-                {% if d.is_available_platelets %}
-                <form method="post" action="{% url 'confirm_donation' d.id %}" style="margin:0" class="donation-confirm-form">
-                  {% csrf_token %}
-                  <input type="hidden" name="donation_type" value="PLATELETS">
-                  <button type="submit" class="act-btn act-platelets" title="تأكيد تبرع بالصفائح الدموية">
-                    <i class="fa-solid fa-vial"></i> صفائح
-                  </button>
-                </form>
-                {% endif %}
-
-                {% if not d.is_available and not d.is_available_platelets %}
-                <form method="post" action="{% url 'reset_eligibility' d.id %}" style="margin:0" onsubmit="return confirm('إعادة تفعيل أهلية {{ d.user.get_full_name|default:d.user.username }} للتبرع فوراً؟');">
-                  {% csrf_token %}
-                  <button type="submit" class="act-btn act-restore" title="إعادة التفعيل يدوياً">
-                    <i class="fa-solid fa-rotate-left"></i> تفعيل
-                  </button>
-                </form>
-                {% endif %}
-
-                <button type="button" class="act-btn" onclick="openDonorDossier('{{ d.id }}')" title="عرض الملف الكامل">
-                  <i class="fa-regular fa-folder-open"></i>
-                </button>
               </div>
-            </td>
-          </tr>
-          {% empty %}
-          <tr>
-            <td colspan="6" style="padding:48px 20px;text-align:center">
-              <div style="font-size:24px;color:var(--ub-ink-3);margin-bottom:10px"><i class="fa-solid fa-filter-circle-xmark"></i></div>
-              <div style="font-size:14px;font-weight:700;color:var(--ub-ink);margin-bottom:4px">لا توجد نتائج مطابقة للتصفية الحالية</div>
-              <p style="font-size:11.5px;color:var(--ub-ink-2);margin:0 0 16px">جرّب إزالة أحد المرشحات أو البحث باسم آخر</p>
-              <a href="{% url 'admin_dashboard' %}#donorsTable" class="btn-ctrl btn-ctrl-primary">
-                <i class="fa-solid fa-rotate-right"></i> عرض كافة المتبرعين
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="ub-empty" style="padding:28px 14px">
+            <div class="ub-empty-icon"><svg class="ub-icon"><use href="#ub-check-circle"></use></svg></div>
+            <h4>{% bi 'جميع الطلبات تمت مراجعتها' 'All applications reviewed' %}</h4>
+            <p>{% bi 'لا توجد طلبات تسجيل جديدة في قائمة الانتظار.' 'There are currently no pending donor registrations.' %}</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Quick QR Pass Lookup + Cooldown Restored -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="ws-panel">
+            <div class="ws-panel-head" style="margin-bottom:14px">
+              <div>
+                <h3>
+                  <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-qr"></use></svg>
+                  <span>{% bi 'التحقق السريع من بطاقة متبرع' 'Quick Pass Verification' %}</span>
+                </h3>
+                <p class="ws-panel-sub">{% bi 'افتح صفحة التحقق المباشرة برقم القيد الجامعي' 'Open verification record by university registration ID' %}</p>
+              </div>
+            </div>
+            <form onsubmit="return goVerifyPass(event)" style="display:flex;gap:8px">
+              <div class="ub-input-wrap is-compact" style="flex:1">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
+                <input type="text" id="quickVerifyInput" class="ub-input-ltr tnum" placeholder="{% bi 'أدخل رقم القيد (مثال: 39311307)' 'Enter Registration ID (e.g. 39311307)' %}" required>
+              </div>
+              <button type="submit" class="ub-btn ub-btn-primary" style="height:44px">
+                <span>{% bi 'فحص' 'Verify' %}</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="ws-panel">
+            <div class="ws-panel-head" style="margin-bottom:12px">
+              <h3>
+                <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-building"></use></svg>
+                <span>{% bi 'الهيكل الجامعي المربوط' 'Academic Structure' %}</span>
+              </h3>
+              <a href="/django-admin/core/" class="ub-btn ub-btn-secondary ub-btn-sm">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-sliders"></use></svg>
+                <span>{% bi 'إدارة البيانات' 'Manage in Admin' %}</span>
               </a>
-            </td>
-          </tr>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+              <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                <strong class="tnum" style="display:block;font-size:20px;font-weight:800">{{ academic_stats.universities }}</strong>
+                <small style="color:var(--text-secondary);font-size:11px">{% bi 'جامعة' 'Universities' %}</small>
+              </div>
+              <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                <strong class="tnum" style="display:block;font-size:20px;font-weight:800">{{ academic_stats.campuses }}</strong>
+                <small style="color:var(--text-secondary);font-size:11px">{% bi 'أقطاب جامعية' 'Campuses' %}</small>
+              </div>
+              <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                <strong class="tnum" style="display:block;font-size:20px;font-weight:800">{{ academic_stats.faculties }}</strong>
+                <small style="color:var(--text-secondary);font-size:11px">{% bi 'كلية ومعهد' 'Faculties' %}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════ ADMIN PANE 2: APPROVALS QUEUE ════════════════════ -->
+    <section id="adminPane-approvals" class="admin-pane" {% if active_tab != 'approvals' %}style="display:none"{% endif %}>
+      <div class="ws-panel">
+        <div class="ws-panel-head">
+          <div>
+            <h2>
+              <svg class="ub-icon ub-icon-sm" style="color:var(--status-warning-text)"><use href="#ub-clock"></use></svg>
+              <span>{% bi 'طلبات التسجيل بانتظار الاعتماد' 'Pending Donor Registrations' %}</span>
+            </h2>
+            <p class="ws-panel-sub">{% bi 'افحص بيانات المتقدمين واعتمدهم أو ارفضهم بعد التأكد من مطابقة رقم التسجيل الجامعي.' 'Review student applications and approve or reject after confirming academic credentials.' %}</p>
+          </div>
+          {% if pending %}
+          <form method="post" action="{% url 'bulk_approve_donors' %}" id="bulkApproveForm" style="margin:0;display:flex;gap:8px;align-items:center">
+            {% csrf_token %}
+            <button type="submit" class="ub-btn ub-btn-success ub-btn-sm" id="bulkApproveBtn" disabled>
+              <svg class="ub-icon ub-icon-sm"><use href="#ub-check"></use></svg>
+              <span>{% bi 'اعتماد المحدد' 'Approve Selected' %} (<span id="bulkCount" class="tnum">0</span>)</span>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        {% if pending %}
+        <div class="table-frame">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th style="width:42px"><input type="checkbox" id="selectAllPending" onchange="toggleSelectAllPending(this)" aria-label="{% bi 'تحديد الكل' 'Select all' %}" style="width:16px;height:16px;accent-color:var(--crimson-primary)"></th>
+                <th>{% bi 'المتقدم' 'Applicant' %}</th>
+                <th>{% bi 'الفصيلة' 'Blood' %}</th>
+                <th>{% bi 'الكلية والقطب' 'Faculty & Campus' %}</th>
+                <th>{% bi 'الاتصال' 'Contact' %}</th>
+                <th>{% bi 'تاريخ الطلب' 'Submitted' %}</th>
+                <th>{% bi 'الإجراءات' 'Actions' %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in pending %}
+              <tr>
+                <td>
+                  <input type="checkbox" class="pending-cb" form="bulkApproveForm" name="selected_profiles" value="{{ p.id }}" onchange="syncBulkCount()" aria-label="{% bi 'تحديد' 'Select' %}" style="width:16px;height:16px;accent-color:var(--crimson-primary)">
+                </td>
+                <td>
+                  <div style="cursor:pointer" onclick="openPendingReview('{{ p.id }}')">
+                    <strong dir="auto" style="display:block;font-size:13px">{{ p.user.get_full_name|default:p.user.username }}</strong>
+                    <small class="tnum ltr-inline" style="color:var(--text-muted);font-size:11px">REG: {{ p.registration_number }}</small>
+                  </div>
+                </td>
+                <td><span class="ub-blood-pill">{{ p.blood_group }}</span></td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">{{ p.faculty.name|inst_name:ub_lang }}</div>
+                  <small style="color:var(--text-muted);font-size:11px">{{ p.campus.name|inst_name:ub_lang }}</small>
+                </td>
+                <td>
+                  <div class="tnum ltr-inline" style="font-size:12px">{{ p.phone }}</div>
+                  <small class="ltr-inline" style="color:var(--text-muted);font-size:11px">{{ p.user.email|default:'—' }}</small>
+                </td>
+                <td class="tnum ltr-inline" style="color:var(--text-secondary)">{{ p.created_at|date:'Y/m/d H:i' }}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="openPendingReview('{{ p.id }}')">
+                      <svg class="ub-icon ub-icon-sm"><use href="#ub-folder"></use></svg>
+                      <span>{% bi 'تفاصيل' 'Details' %}</span>
+                    </button>
+                    <form method="post" action="{% url 'approve_donor' p.id %}" style="margin:0" data-submit-loading="true">
+                      {% csrf_token %}
+                      <button type="submit" class="ub-btn ub-btn-success ub-btn-sm">
+                        <svg class="ub-icon ub-icon-sm"><use href="#ub-check"></use></svg>
+                        <span>{% bi 'اعتماد' 'Approve' %}</span>
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'reject_donor' p.id %}" style="margin:0"
+                          data-confirm-title="{% bi 'رفض طلب التسجيل' 'Reject Registration' %}"
+                          data-confirm-msg="{% bi 'هل أنت متأكد من رفض طلب' 'Are you sure you want to reject the registration for' %} {{ p.user.get_full_name|default:p.user.username }}؟"
+                          data-confirm-label="{% bi 'رفض الطلب' 'Reject' %}"
+                          data-confirm-tone="danger">
+                      {% csrf_token %}
+                      <button type="submit" class="ub-btn ub-btn-danger-soft ub-btn-sm">
+                        <svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg>
+                        <span>{% bi 'رفض' 'Reject' %}</span>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="ub-empty">
+          <div class="ub-empty-icon"><svg class="ub-icon"><use href="#ub-check-circle"></use></svg></div>
+          <h4>{% bi 'لا توجد طلبات بانتظار المراجعة' 'No pending registrations' %}</h4>
+          <p>{% bi 'جميع المتبرعين المسجلين تمت مراجعتهم. ستظهر الطلبات الجديدة هنا فور تقديمها.' 'All submitted donor registrations have been reviewed.' %}</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- ════════════════════ ADMIN PANE 3: DONOR DIRECTORY ════════════════════ -->
+    <section id="adminPane-donors" class="admin-pane" {% if active_tab != 'donors' %}style="display:none"{% endif %}>
+      <div class="ws-panel" id="donorsTable">
+        <div class="ws-panel-head">
+          <div>
+            <h2>
+              <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-users"></use></svg>
+              <span>{% bi 'دليل المتبرعين والأهلية الطبية' 'Approved Donor Directory' %}</span>
+            </h2>
+            <p class="ws-panel-sub">{% bi 'تصفية مباشرة حسب المسار، الجاهزية، فصيلة الدم، والقطب الجامعي.' 'Filter donors by clinical track, eligibility, blood group, and campus.' %}</p>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(100%,420px);justify-content:flex-end">
+            <div class="ub-search-box" style="flex:1">
+              <svg class="ub-icon ub-icon-sm search-ic"><use href="#ub-search"></use></svg>
+              <input type="text" id="donorSearchInput" oninput="onClientLiveSearch(this.value)" value="{{ search_q }}" placeholder="{% bi 'بحث بالاسم، الزمرة، رقم القيد أو الهاتف...' 'Search name, blood group, ID, or phone...' %}">
+              <kbd>/</kbd>
+            </div>
+            {% if has_active_filters %}
+            <a href="{% url 'admin_dashboard' %}?tab=donors" class="ub-btn ub-btn-secondary ub-btn-sm">
+              <svg class="ub-icon ub-icon-sm"><use href="#ub-rotate"></use></svg>
+              <span>{% bi 'إعادة ضبط' 'Reset' %}</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Filter Matrix (Always visible & scannable) -->
+        <div class="filter-matrix">
+          <div class="filter-row">
+            <span class="filter-row-label">{% bi 'المسار الطبي' 'Clinical Track' %}</span>
+            <div class="pills-group">
+              <a class="pill-opt {% if selected_track == 'all' or not selected_track %}active{% endif %}" href="?tab=donors&track=all{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'الكل' 'All Tracks' %} <span class="tnum" style="opacity:0.75">{{ approved_count }}</span>
+              </a>
+              <a class="pill-opt {% if selected_track == 'blood' %}active{% endif %}" href="?tab=donors&track=blood{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'الدم الكامل' 'Whole Blood' %} <span class="tnum" style="opacity:0.75">{{ available_count }}</span>
+              </a>
+              <a class="pill-opt {% if selected_track == 'platelets' %}active{% endif %}" href="?tab=donors&track=platelets{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'الصفائح الدموية' 'Platelets' %} <span class="tnum" style="opacity:0.75">{{ available_platelets_count }}</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-row-label">{% bi 'الأهلية' 'Readiness' %}</span>
+            <div class="pills-group">
+              <a class="pill-opt {% if not selected_status %}active{% endif %}" href="?tab=donors{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'جميع الحالات' 'All' %}
+              </a>
+              <a class="pill-opt green-mode {% if selected_status == 'green' %}active{% endif %}" href="?tab=donors&status=green{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'مؤهل الآن' 'Eligible' %} <span class="tnum" style="opacity:0.8">{{ available_count }}</span>
+              </a>
+              <a class="pill-opt red-mode {% if selected_status == 'red' %}active{% endif %}" href="?tab=donors&status=red{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'فترة راحة' 'Cooldown' %} <span class="tnum" style="opacity:0.8">{{ red_count }}</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-row-label">{% bi 'فصائل الدم' 'Blood Group' %}</span>
+            <div class="pills-group">
+              <a class="pill-opt {% if not selected_group %}active{% endif %}" href="?tab=donors{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'الكل' 'All' %}
+              </a>
+              {% for bg_item in blood_groups_with_counts %}
+              <a class="pill-opt tnum {% if selected_group == bg_item.group %}active{% endif %}" href="?tab=donors&blood_group={{ bg_item.group }}{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_campus %}&campus={{ selected_campus }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                <span class="ltr-inline">{{ bg_item.group }}</span>
+                <span style="opacity:0.7">{{ bg_item.count }}</span>
+              </a>
+              {% endfor %}
+              {% if selected_group %}
+              <button type="button" class="ub-btn ub-btn-primary ub-btn-sm" onclick="openUrgentModalWithGroup('{{ selected_group }}')" style="height:30px">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-message"></use></svg>
+                <span>{% bi 'نداء لزمرة' 'Call' %} <span class="ltr-inline">{{ selected_group }}</span></span>
+              </button>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-row-label">{% bi 'القطب الجامعي' 'Campus' %}</span>
+            <div class="pills-group">
+              <a class="pill-opt {% if not selected_campus %}active{% endif %}" href="?tab=donors{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {% bi 'كافة الأقطاب' 'All Campuses' %}
+              </a>
+              {% for camp in campuses %}
+              <a class="pill-opt {% if selected_campus == camp.id|stringformat:'s' %}active{% endif %}" href="?tab=donors&campus={{ camp.id }}{% if selected_track %}&track={{ selected_track }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_group %}&blood_group={{ selected_group }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">
+                {{ camp.name|inst_name:ub_lang }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Directory Table -->
+        <div class="table-frame">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>{% bi 'المتبرع' 'Donor' %}</th>
+                <th>{% bi 'الزمرة' 'Blood' %}</th>
+                <th>{% bi 'الكلية والقطب' 'Faculty & Campus' %}</th>
+                <th>{% bi 'التواصل' 'Reach' %}</th>
+                <th>{% bi 'الأهلية الطبية' 'Eligibility' %}</th>
+                <th>{% bi 'الإجراءات' 'Actions' %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in donors %}
+              <tr class="donor-row-interactive" data-donor-id="{{ d.id }}" data-search="{{ d.user.get_full_name|default:d.user.username }} {{ d.registration_number }} {{ d.phone }} {{ d.blood_group }} {{ d.faculty.name }} {{ d.faculty.name|inst_name:'en' }}">
+                <td style="cursor:pointer" onclick="openDonorDossier('{{ d.id }}')">
+                  <div style="display:flex;align-items:center;gap:11px">
+                    <span class="ws-avatar" style="width:36px;height:36px;font-size:13.5px">{{ d.user.first_name|first|default:d.user.username|first|upper }}</span>
+                    <div>
+                      <strong dir="auto" style="display:block;font-size:13px">{{ d.user.get_full_name|default:d.user.username }}</strong>
+                      <small class="tnum ltr-inline" style="color:var(--text-muted);font-size:11px">REG: {{ d.registration_number }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td style="cursor:pointer" onclick="openDonorDossier('{{ d.id }}')">
+                  <span class="ub-blood-pill">{{ d.blood_group }}</span>
+                </td>
+
+                <td style="cursor:pointer" onclick="openDonorDossier('{{ d.id }}')">
+                  <div style="font-size:12.5px;font-weight:600">{{ d.faculty.name|inst_name:ub_lang }}</div>
+                  <small style="color:var(--text-muted);font-size:11px">{{ d.campus.name|inst_name:ub_lang }}</small>
+                </td>
+
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <a href="tel:{{ d.phone }}" class="ub-btn ub-btn-secondary ub-btn-sm tnum ltr-inline" style="height:30px">
+                      <svg class="ub-icon" style="width:13px;height:13px;color:var(--status-success-text)"><use href="#ub-phone"></use></svg>
+                      <span>{{ d.phone }}</span>
+                    </a>
+                    {% if d.is_available %}
+                    <a href="{{ d.wa_urgent_url }}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary ub-btn-sm" style="height:30px;color:var(--status-success-text)">
+                      {% bi 'نداء دم' 'Blood WA' %}
+                    </a>
+                    {% endif %}
+                    {% if d.is_available_platelets %}
+                    <a href="{{ d.wa_platelets_url }}" target="_blank" rel="noopener" class="ub-btn ub-btn-warning-soft ub-btn-sm" style="height:30px">
+                      {% bi 'صفائح' 'Plt WA' %}
+                    </a>
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td style="cursor:pointer" onclick="openDonorDossier('{{ d.id }}')">
+                  {% if d.is_available and d.is_available_platelets %}
+                    <span class="ub-badge ub-badge-success">{% bi 'مؤهل للدم والصفائح' 'Blood & Platelets Ready' %}</span>
+                  {% elif d.is_available_platelets and not d.is_available %}
+                    <span class="ub-badge ub-badge-warning">{% bi 'صفائح فقط' 'Platelets Only' %}</span>
+                    <div class="tnum" style="font-size:11px;color:var(--text-muted);margin-top:3px">{% bi 'الدم بعد' 'Blood in' %} {{ d.days_until_eligible }}{% bi ' يوم' 'd' %}</div>
+                  {% else %}
+                    <span class="ub-badge ub-badge-danger">{% bi 'فترة راحة' 'Cooldown' %}</span>
+                    <div class="tnum" style="font-size:11px;color:var(--status-danger-text);margin-top:3px">{% bi 'متبقي' 'Left:' %} {{ d.days_until_eligible }}{% bi ' يوم' 'd' %}</div>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    {% if d.is_available %}
+                    <form method="post" action="{% url 'confirm_donation' d.id %}" style="margin:0"
+                          data-confirm-title="{% bi 'تأكيد تبرع بالدم الكامل' 'Confirm Whole Blood Donation' %}"
+                          data-confirm-msg="{% bi 'تأكيد تسجيل تبرع بالدم الكامل للمتبرع' 'Confirm recording a whole blood donation for' %} {{ d.user.get_full_name|default:d.user.username }}؟"
+                          data-confirm-label="{% bi 'تسجيل التبرع' 'Confirm Donation' %}"
+                          data-confirm-tone="primary">
+                      {% csrf_token %}
+                      <input type="hidden" name="donation_type" value="BLOOD">
+                      <button type="submit" class="ub-btn ub-btn-primary ub-btn-sm" style="height:30px">
+                        <svg class="ub-icon" style="width:13px;height:13px"><use href="#ub-droplet"></use></svg>
+                        <span>{% bi 'تسجيل دم' 'Log Blood' %}</span>
+                      </button>
+                    </form>
+                    {% endif %}
+
+                    {% if d.is_available_platelets %}
+                    <form method="post" action="{% url 'confirm_donation' d.id %}" style="margin:0"
+                          data-confirm-title="{% bi 'تأكيد تبرع بالصفائح الدموية' 'Confirm Platelet Donation' %}"
+                          data-confirm-msg="{% bi 'تأكيد تسجيل تبرع بالصفائح الدموية للمتبرع' 'Confirm recording a platelet donation for' %} {{ d.user.get_full_name|default:d.user.username }}؟"
+                          data-confirm-label="{% bi 'تسجيل الصفائح' 'Confirm Platelets' %}"
+                          data-confirm-tone="primary">
+                      {% csrf_token %}
+                      <input type="hidden" name="donation_type" value="PLATELETS">
+                      <button type="submit" class="ub-btn ub-btn-warning-soft ub-btn-sm" style="height:30px">
+                        <span>{% bi 'صفائح' 'Platelets' %}</span>
+                      </button>
+                    </form>
+                    {% endif %}
+
+                    {% if not d.is_available and not d.is_available_platelets %}
+                    <form method="post" action="{% url 'reset_eligibility' d.id %}" style="margin:0"
+                          data-confirm-title="{% bi 'إعادة تفعيل الأهلية' 'Restore Eligibility' %}"
+                          data-confirm-msg="{% bi 'إعادة تفعيل أهلية التبرع فوراً للمتبرع' 'Restore immediate donation eligibility for' %} {{ d.user.get_full_name|default:d.user.username }}؟"
+                          data-confirm-label="{% bi 'إعادة التفعيل' 'Restore' %}"
+                          data-confirm-tone="success">
+                      {% csrf_token %}
+                      <button type="submit" class="ub-btn ub-btn-secondary ub-btn-sm" style="height:30px;color:var(--status-success-text)">
+                        <svg class="ub-icon" style="width:13px;height:13px"><use href="#ub-rotate"></use></svg>
+                        <span>{% bi 'تفعيل' 'Restore' %}</span>
+                      </button>
+                    </form>
+                    {% endif %}
+
+                    <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" style="width:30px;height:30px" onclick="openDonorDossier('{{ d.id }}')" title="{% bi 'عرض الملف السريري' 'Open Donor Dossier' %}">
+                      <svg class="ub-icon" style="width:14px;height:14px"><use href="#ub-folder"></use></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6">
+                  <div class="ub-empty">
+                    <div class="ub-empty-icon"><svg class="ub-icon"><use href="#ub-search"></use></svg></div>
+                    <h4>{% bi 'لا توجد نتائج مطابقة للتصفية الحالية' 'No matching donors found' %}</h4>
+                    <p>{% bi 'جرّب تعديل معايير التصفية أو مسح البحث.' 'Try adjusting your filters or clearing the search query.' %}</p>
+                    <a href="{% url 'admin_dashboard' %}?tab=donors" class="ub-btn ub-btn-primary ub-btn-sm">{% bi 'عرض كافة المتبرعين' 'Show All Donors' %}</a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════ ADMIN PANE 4: DONATION LOG ════════════════════ -->
+    <section id="adminPane-donations" class="admin-pane" {% if active_tab != 'donations' %}style="display:none"{% endif %}>
+      <div class="ws-panel">
+        <div class="ws-panel-head">
+          <div>
+            <h2>
+              <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-history"></use></svg>
+              <span>{% bi 'سجل عمليات التبرع المؤكدة' 'Confirmed Donation Operations Log' %}</span>
+            </h2>
+            <p class="ws-panel-sub">{% bi 'أحدث عمليات التبرع بالدم الكامل والصفائح الدموية المسجلة في النظام.' 'Recent whole blood and platelet donations logged by medical staff.' %}</p>
+          </div>
+          <span class="ub-badge ub-badge-neutral tnum">{{ total_donations }} {% bi 'عملية' 'total' %}</span>
+        </div>
+
+        {% if recent_donations %}
+        <div class="table-frame">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>{% bi 'التاريخ' 'Date' %}</th>
+                <th>{% bi 'المتبرع' 'Donor' %}</th>
+                <th>{% bi 'الفصيلة' 'Blood' %}</th>
+                <th>{% bi 'نوع التبرع' 'Type' %}</th>
+                <th>{% bi 'الكلية' 'Faculty' %}</th>
+                <th>{% bi 'المشرف المؤكد' 'Confirmed By' %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for don in recent_donations %}
+              <tr>
+                <td class="tnum ltr-inline" style="font-weight:700">{{ don.donation_date|date:'Y/m/d' }}</td>
+                <td>
+                  <strong dir="auto" style="display:block">{{ don.donor.user.get_full_name|default:don.donor.user.username }}</strong>
+                  <small class="tnum ltr-inline" style="color:var(--text-muted)">REG: {{ don.donor.registration_number }}</small>
+                </td>
+                <td><span class="ub-blood-pill">{{ don.donor.blood_group }}</span></td>
+                <td>
+                  {% if don.donation_type == 'PLATELETS' %}
+                    <span class="ub-badge ub-badge-warning">{{ don.donation_type|donation_type_loc:ub_lang }}</span>
+                  {% else %}
+                    <span class="ub-badge ub-badge-crimson">{{ don.donation_type|donation_type_loc:ub_lang }}</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-secondary)">{{ don.donor.faculty.name|inst_name:ub_lang }}</td>
+                <td dir="auto" style="color:var(--text-secondary)">{{ don.confirmed_by.get_full_name|default:don.confirmed_by.username }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="ub-empty">
+          <div class="ub-empty-icon"><svg class="ub-icon"><use href="#ub-history"></use></svg></div>
+          <h4>{% bi 'لم تُسجل عمليات تبرع بعد' 'No donations recorded yet' %}</h4>
+          <p>{% bi 'ستظهر هنا كل عملية تبرع يتم تأكيدها من دليل المتبرعين.' 'Donations confirmed from the Donor Directory will appear here.' %}</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- ════════════════════ ADMIN PANE 5: ANALYTICS & ACADEMIC STRUCTURE ════════════════════ -->
+    <section id="adminPane-academic" class="admin-pane" {% if active_tab != 'academic' %}style="display:none"{% endif %}>
+      <div class="ws-twin-grid">
+        <div class="ws-panel">
+          <div class="ws-panel-head">
+            <h3><svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-droplet"></use></svg> <span>{% bi 'توزيع المتبرعين حسب الزمرة' 'Donors by Blood Group' %}</span></h3>
+          </div>
+          <div style="height:240px;position:relative"><canvas id="bloodGroupChart"></canvas></div>
+        </div>
+
+        <div class="ws-panel">
+          <div class="ws-panel-head">
+            <h3><svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-bar-chart"></use></svg> <span>{% bi 'وتيرة التبرعات الشهرية' 'Monthly Donations Trend' %}</span></h3>
+          </div>
+          <div style="height:240px;position:relative"><canvas id="monthlyDonationsChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="ws-panel" style="margin-top:16px">
+        <div class="ws-panel-head">
+          <div>
+            <h3><svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-building"></use></svg> <span>{% bi 'إدارة الهيكل الجامعي والكليات' 'University Campuses & Faculties' %}</span></h3>
+            <p class="ws-panel-sub">{% bi 'التكوين الرسمي المستخدم في نماذج التسجيل والتصفية؛ للتعديل أو الإضافة افتح إدارة Django.' 'Official institutional hierarchy powering registration and filters. Edit via Django Admin.' %}</p>
+          </div>
+          <a href="/django-admin/core/" class="ub-btn ub-btn-primary ub-btn-sm">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-sliders"></use></svg>
+            <span>{% bi 'تحرير في Django Admin' 'Edit in Django Admin' %}</span>
+          </a>
+        </div>
+
+        <div style="display:grid;gap:14px">
+          {% for univ in universities %}
+          <div style="border:1px solid var(--border-subtle);border-radius:12px;padding:16px;background:var(--bg-elevated)">
+            <strong style="font-size:14px;display:block;margin-bottom:10px">{{ univ.name|inst_name:ub_lang }}</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+              {% for camp in univ.campuses.all %}
+              <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                <div style="font-size:12.5px;font-weight:700;color:var(--rose-accent);margin-bottom:6px">{{ camp.name|inst_name:ub_lang }}</div>
+                <ul style="margin:0;padding-inline-start:16px;font-size:11.5px;color:var(--text-secondary);line-height:1.75">
+                  {% for fac in camp.faculties.all %}
+                  <li>{{ fac.name|inst_name:ub_lang }}</li>
+                  {% empty %}
+                  <li style="color:var(--text-muted)">{% bi 'لا توجد كليات مضافة' 'No faculties' %}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
 
-<!-- ═══ 7. SLIDING DONOR DOSSIER DRAWER ═══ -->
-<div class="drawer-backdrop" id="dossierOverlay" onclick="closeDonorDossier()"></div>
-<div class="drawer-panel" id="dossierDrawer">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--ub-border);margin-bottom:20px">
+<!-- ═══ SLIDE-OVER DONOR DOSSIER DRAWER ═══ -->
+<div class="ub-drawer-backdrop" id="dossierOverlay" onclick="closeDonorDossier()"></div>
+<aside class="ub-drawer" id="dossierDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerDonorName">
+  <div class="ub-modal-head">
     <div>
-      <span style="font-size:10.5px;font-weight:700;color:var(--ub-crimson-text)">الملف السريري الشامل</span>
-      <h3 style="margin:2px 0 0;font-size:17px;font-weight:800;color:var(--ub-ink)" id="drawerDonorName">بيانات المتبرع</h3>
+      <span class="ub-modal-eyebrow">{% bi 'الملف الطبي للمتبرع' 'Donor Clinical Dossier' %}</span>
+      <h3 class="ub-modal-title" id="drawerDonorName">{% bi 'بيانات المتبرع' 'Donor Details' %}</h3>
     </div>
-    <button class="btn-ctrl btn-icon-sq" onclick="closeDonorDossier()"><i class="fa-solid fa-xmark"></i></button>
+    <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closeDonorDossier()"><svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg></button>
   </div>
   <div id="drawerContentBody"></div>
+</aside>
+
+<!-- ═══ PENDING APPLICANT REVIEW MODAL ═══ -->
+<div class="ub-modal-overlay" id="pendingReviewModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closePendingReview()">
+  <div class="ub-modal">
+    <div class="ub-modal-head">
+      <div>
+        <span class="ub-modal-eyebrow">{% bi 'مراجعة طلب الانتساب' 'Application Review' %}</span>
+        <h3 class="ub-modal-title" id="pendingModalName">—</h3>
+      </div>
+      <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closePendingReview()"><svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg></button>
+    </div>
+    <div id="pendingModalBody"></div>
+  </div>
 </div>
 
-<!-- ═══ 8. WHATSAPP BROADCAST MODAL ═══ -->
-<div class="modal-overlay" id="urgentModal" onclick="closeUrgentModalOnBackdrop(event)">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--ub-border)">
+<!-- ═══ WHATSAPP URGENT OUTREACH MODAL ═══ -->
+<div class="ub-modal-overlay" id="urgentModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeUrgentModal()">
+  <div class="ub-modal is-wide">
+    <div class="ub-modal-head">
       <div>
-        <span style="color:#22c55e;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
-          <i class="fa-brands fa-whatsapp"></i> البث الطبي المباشر
+        <span class="ub-modal-eyebrow" style="color:var(--status-success-text)">
+          <svg class="ub-icon ub-icon-sm"><use href="#ub-message"></use></svg>
+          {% bi 'نداء طبي مباشر' 'Direct Donor Outreach' %}
         </span>
-        <h3 style="font-size:17px;font-weight:800;margin:3px 0 0">إرسال نداء تبرع عاجل عبر واتساب</h3>
+        <h3 class="ub-modal-title">{% bi 'مراسلة المتبرعين المؤهلين عبر واتساب' 'Urgent WhatsApp Donor Outreach' %}</h3>
       </div>
-      <button class="btn-ctrl btn-icon-sq" onclick="closeUrgentModal()"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closeUrgentModal()"><svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg></button>
     </div>
 
-    <div style="display:flex;background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:4px;gap:6px;margin-bottom:14px">
-      <button type="button" id="broadcastTrackBloodBtn" onclick="switchBroadcastType('blood')" style="flex:1;padding:8px 12px;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#e11d48,#be123c);color:#fff">
-        <i class="fa-solid fa-droplet"></i> نداء دم كامل
-      </button>
-      <button type="button" id="broadcastTrackPlateletsBtn" onclick="switchBroadcastType('platelets')" style="flex:1;padding:8px 12px;border:none;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--ub-ink-2)">
-        <i class="fa-solid fa-vial" style="color:var(--ub-amber-text)"></i> نداء صفائح دموية
-      </button>
+    <div style="display:flex;gap:6px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:4px;margin-bottom:14px">
+      <button type="button" id="broadcastTrackBloodBtn" onclick="switchBroadcastType('blood')" class="ub-btn ub-btn-primary ub-btn-sm" style="flex:1">{% bi 'نداء دم كامل' 'Whole Blood Call' %}</button>
+      <button type="button" id="broadcastTrackPlateletsBtn" onclick="switchBroadcastType('platelets')" class="ub-btn ub-btn-ghost ub-btn-sm" style="flex:1">{% bi 'نداء صفائح دموية' 'Platelet Call' %}</button>
     </div>
 
-    <div style="margin-bottom:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-        <label style="font-size:11px;font-weight:700;color:var(--ub-ink-2)">نص النداء الطبي</label>
-        <span style="font-size:10.5px;color:#22c55e;font-weight:600">تخصيص تلقائي بالاسم والزمرة عند الإرسال</span>
+    <div class="ub-field" style="margin-bottom:14px">
+      <div class="ub-label-row">
+        <label class="ub-label" for="broadcastMessage">{% bi 'نص النداء' 'Message Template' %}</label>
+        <span style="font-size:11px;color:var(--status-success-text)">{% bi 'يُخصص بالاسم والزمرة تلقائياً' 'Auto-personalized per donor' %}</span>
       </div>
-      <textarea id="broadcastMessage" class="ui-input" style="height:110px;padding:12px 14px;line-height:1.75;resize:vertical" oninput="updateMatchingDonors()"></textarea>
+      <textarea id="broadcastMessage" class="ub-textarea" oninput="updateMatchingDonors()"></textarea>
     </div>
 
-    <div style="margin-bottom:16px;display:grid;gap:12px">
+    <div style="display:grid;gap:12px;margin-bottom:16px">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-          <label style="font-size:11px;font-weight:700;color:var(--ub-ink-2)">الفصيلة المستهدفة</label>
-          <span style="font-size:11px;font-weight:700;color:var(--ub-emerald-text)">المتاحون: <b id="matchingCountBadge" class="tnum">0</b></span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="ub-label">{% bi 'الفصيلة المستهدفة' 'Target Blood Group' %}</span>
+          <span class="ub-badge ub-badge-success tnum">{% bi 'المتاحون:' 'Matched:' %} <b id="matchingCountBadge">0</b></span>
         </div>
         <div class="pills-group" id="modalBloodPills">
-          <button type="button" class="pill-opt active" onclick="setBroadcastGroup('')">الكل</button>
+          <button type="button" class="pill-opt active" onclick="setBroadcastGroup('')">{% bi 'الكل' 'All' %}</button>
           {% for bg_item in blood_groups_with_counts %}
-          <button type="button" class="pill-opt tnum" onclick="setBroadcastGroup('{{ bg_item.group }}')">{{ bg_item.group }}</button>
+          <button type="button" class="pill-opt tnum ltr-inline" onclick="setBroadcastGroup('{{ bg_item.group }}')">{{ bg_item.group }}</button>
           {% endfor %}
         </div>
       </div>
-
       <div>
-        <label style="font-size:11px;font-weight:700;color:var(--ub-ink-2);display:block;margin-bottom:7px">القطب الجامعي المستهدف</label>
+        <span class="ub-label" style="display:block;margin-bottom:6px">{% bi 'القطب الجامعي' 'Target Campus' %}</span>
         <div class="pills-group" id="modalCampusPills">
-          <button type="button" class="pill-opt {% if not selected_campus %}active{% endif %}" onclick="setBroadcastCampus('')">كافة الأقطاب</button>
+          <button type="button" class="pill-opt active" onclick="setBroadcastCampus('')">{% bi 'كافة الأقطاب' 'All Campuses' %}</button>
           {% for camp in campuses %}
-          <button type="button" class="pill-opt {% if selected_campus == camp.id|stringformat:'s' %}active{% endif %}" data-camp-id="{{ camp.id }}" onclick="setBroadcastCampus('{{ camp.id }}')">{{ camp.name }}</button>
+          <button type="button" class="pill-opt" data-camp-id="{{ camp.id }}" onclick="setBroadcastCampus('{{ camp.id }}')">{{ camp.name|inst_name:ub_lang }}</button>
           {% endfor %}
         </div>
       </div>
     </div>
 
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-        <div>
-          <label style="font-size:12px;font-weight:800">المتبرعون المؤهلون للمراسلة</label>
-          <span style="font-size:10.5px;color:var(--ub-ink-3);display:block" id="broadcastStatusText">تمت مراسلة 0 متبرع</span>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span style="font-size:12px;color:var(--text-secondary)" id="broadcastStatusText">0</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn-ctrl" onclick="sendNextDonor()" style="background:#16a34a;color:#fff;border:none;height:30px;font-size:11px" id="nextDonorBtn">
-            <i class="fa-solid fa-paper-plane"></i> إرسال للتالي
+          <button type="button" class="ub-btn ub-btn-success ub-btn-sm" id="nextDonorBtn" onclick="sendNextDonor()">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-send"></use></svg>
+            <span>{% bi 'إرسال للتالي' 'Send Next' %}</span>
           </button>
-          <button type="button" class="btn-ctrl" onclick="copyAllPhones()" style="height:30px;font-size:11px" id="copyPhonesBtn">
-            <i class="fa-solid fa-copy"></i> نسخ الأرقام
+          <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="copyAllPhones()">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-copy"></use></svg>
+            <span>{% bi 'نسخ الأرقام' 'Copy Numbers' %}</span>
           </button>
-          <button type="button" class="btn-ctrl" onclick="copyBroadcastMessage()" style="height:30px;font-size:11px" id="copyMsgBtn">
-            <i class="fa-solid fa-copy"></i> نسخ النص
+          <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="copyBroadcastMessage()">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-copy"></use></svg>
+            <span>{% bi 'نسخ النص' 'Copy Text' %}</span>
           </button>
         </div>
       </div>
-
-      <div id="matchingDonorsList" style="max-height:220px;overflow-y:auto"></div>
+      <div id="matchingDonorsList" style="max-height:230px;overflow-y:auto;display:grid;gap:8px"></div>
     </div>
   </div>
 </div>
 
-<!-- ═══ 8.B ANALYTICS MODAL ═══ -->
-<div class="modal-overlay" id="analyticsModal" onclick="closeAnalyticsModalOnBackdrop(event)">
-  <div class="modal-box" style="max-width:820px;width:95%">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--ub-border)">
+<!-- ═══ ADMIN SETTINGS & BACKUP MODAL ═══ -->
+<div class="ub-modal-overlay" id="adminSettingsModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAdminSettingsModal()">
+  <div class="ub-modal">
+    <div class="ub-modal-head">
       <div>
-        <span style="color:#818cf8;font-size:11px;font-weight:700">الإحصائيات السريرية</span>
-        <h3 style="font-size:17px;font-weight:800;margin:3px 0 0">لوحة التحليلات والمؤشرات</h3>
+        <span class="ub-modal-eyebrow">{% bi 'إدارة الحساب والنسخ الاحتياطي' 'Security & Backups' %}</span>
+        <h3 class="ub-modal-title">{% bi 'إعدادات المشرف' 'Administrator Settings' %}</h3>
       </div>
-      <button class="btn-ctrl btn-icon-sq" onclick="closeAnalyticsModal()"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closeAdminSettingsModal()"><svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg></button>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px">
-      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:12px;text-align:center">
-        <div style="font-size:10.5px;color:var(--ub-ink-2);margin-bottom:3px">إجمالي المسجلين</div>
-        <div class="tnum" style="font-size:19px;font-weight:800">{{ total }}</div>
-      </div>
-      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:12px;text-align:center">
-        <div style="font-size:10.5px;color:var(--ub-ink-2);margin-bottom:3px">المعتمدون</div>
-        <div class="tnum" style="font-size:19px;font-weight:800;color:var(--ub-emerald-text)">{{ approved_count }}</div>
-      </div>
-      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:12px;text-align:center">
-        <div style="font-size:10.5px;color:var(--ub-ink-2);margin-bottom:3px">متاح للدم</div>
-        <div class="tnum" style="font-size:19px;font-weight:800;color:var(--ub-crimson-text)">{{ available_count }}</div>
-      </div>
-      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:12px;text-align:center">
-        <div style="font-size:10.5px;color:var(--ub-ink-2);margin-bottom:3px">متاح للصفائح</div>
-        <div class="tnum" style="font-size:19px;font-weight:800;color:var(--ub-amber-text)">{{ available_platelets_count }}</div>
-      </div>
-      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:12px;text-align:center">
-        <div style="font-size:10.5px;color:var(--ub-ink-2);margin-bottom:3px">إجمالي التبرعات</div>
-        <div class="tnum" style="font-size:19px;font-weight:800;color:#818cf8">{{ total_donations }}</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;margin-bottom:16px">
+      <div class="ws-avatar">{{ request.user.username.0|upper }}</div>
+      <div style="min-width:0">
+        <strong dir="auto" style="display:block;font-size:14px">{{ request.user.get_full_name|default:request.user.username }}</strong>
+        <small class="tnum ltr-inline" style="color:var(--text-secondary)">@{{ request.user.username }} &bull; {{ request.user.email|default:'—' }}</small>
       </div>
     </div>
 
-    <div class="analytics-charts-grid">
-      <div class="chart-box-card">
-        <h4><i class="fa-solid fa-droplet" style="color:var(--ub-crimson-text)"></i> توزيع المتبرعين حسب الزمرة</h4>
-        <div style="height:220px;position:relative"><canvas id="bloodGroupModalChart"></canvas></div>
-      </div>
-      <div class="chart-box-card">
-        <h4><i class="fa-solid fa-calendar-check" style="color:var(--ub-emerald-text)"></i> وتيرة التبرعات الشهرية</h4>
-        <div style="height:220px;position:relative"><canvas id="monthlyDonationsModalChart"></canvas></div>
-      </div>
-    </div>
+    <form method="post" action="{% url 'profile' %}" data-submit-loading="true" style="display:grid;gap:12px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border-hairline)">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_password">
+      <strong style="font-size:13px">{% bi 'تغيير كلمة مرور المشرف' 'Change Administrator Password' %}</strong>
 
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--ub-border)">
-      <button type="button" class="btn-ctrl" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة</button>
-      <button type="button" class="btn-ctrl" onclick="closeAnalyticsModal()">إغلاق</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ 8.C ADMIN SETTINGS & DATABASE BACKUP MODAL ═══ -->
-<div class="modal-overlay" id="adminSettingsModal" onclick="closeAdminSettingsModalOnBackdrop(event)">
-  <div class="modal-box" style="max-width:520px;width:95%">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--ub-border)">
-      <div>
-        <span style="color:var(--ub-crimson-text);font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
-          <i class="fa-solid fa-shield-halved"></i> مركز الأمان وإدارة البيانات
-        </span>
-        <h3 style="font-size:17px;font-weight:800;margin:3px 0 0">إعدادات المشرف والنسخ الاحتياطي</h3>
-      </div>
-      <button class="btn-ctrl btn-icon-sq" onclick="closeAdminSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-
-    <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:12px;margin-bottom:16px">
-      <div style="width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:800;flex-shrink:0">
-        {{ request.user.username.0|upper }}
-      </div>
-      <div style="flex:1;min-width:0">
-        <div style="display:flex;align-items:center;gap:8px">
-          <b style="font-size:14.5px;color:var(--ub-ink)">{{ request.user.get_full_name|default:request.user.username }}</b>
-          <span style="background:var(--ub-emerald-soft);color:var(--ub-emerald-text);font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px">مشرف النظام</span>
+      <div class="ub-field">
+        <label class="ub-label" for="admOldPass">{% bi 'كلمة المرور الحالية' 'Current Password' %}</label>
+        <div class="ub-input-wrap is-compact">
+          <input id="admOldPass" type="password" name="old_password" required autocomplete="current-password">
+          <button type="button" class="ub-eye-btn" data-toggle-password="admOldPass"><svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg></button>
         </div>
-        <small class="tnum" style="color:var(--ub-ink-2);display:block;margin-top:3px">
-          <bdi dir="ltr">@{{ request.user.username }}</bdi> &bull; <bdi dir="ltr">{{ request.user.email|default:"—" }}</bdi>
-        </small>
       </div>
-    </div>
-
-    <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:12px;padding:16px;margin-bottom:16px">
-      <h4 style="font-size:13px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px">
-        <i class="fa-solid fa-key" style="color:var(--ub-amber-text)"></i>
-        <span>تغيير كلمة المرور</span>
-      </h4>
-      <form method="post" action="{% url 'profile' %}" style="display:grid;gap:10px">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="change_password">
-        <div>
-          <label style="font-size:11px;font-weight:600;color:var(--ub-ink-2);display:block;margin-bottom:5px">كلمة المرور الحالية</label>
-          <input type="password" name="old_password" required class="ui-input" placeholder="أدخل كلمة المرور الحالية">
+      <div class="ub-field">
+        <label class="ub-label" for="admNewPass1">{% bi 'كلمة المرور الجديدة' 'New Password' %}</label>
+        <div class="ub-input-wrap is-compact">
+          <input id="admNewPass1" type="password" name="new_password1" required autocomplete="new-password">
+          <button type="button" class="ub-eye-btn" data-toggle-password="admNewPass1"><svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg></button>
         </div>
-        <div>
-          <label style="font-size:11px;font-weight:600;color:var(--ub-ink-2);display:block;margin-bottom:5px">كلمة المرور الجديدة</label>
-          <input type="password" name="new_password1" required class="ui-input" placeholder="8 أحرف على الأقل">
-        </div>
-        <div>
-          <label style="font-size:11px;font-weight:600;color:var(--ub-ink-2);display:block;margin-bottom:5px">تأكيد كلمة المرور الجديدة</label>
-          <input type="password" name="new_password2" required class="ui-input" placeholder="أعد إدخال كلمة المرور">
-        </div>
-        <button type="submit" class="btn-ctrl btn-ctrl-primary" style="justify-content:center;height:40px;margin-top:4px">
-          <i class="fa-solid fa-lock"></i> حفظ كلمة المرور الجديدة
-        </button>
-      </form>
-    </div>
-
-    <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:12px;padding:16px;margin-bottom:14px">
-      <h4 style="font-size:13px;font-weight:800;margin:0 0 5px;display:flex;align-items:center;gap:8px">
-        <i class="fa-solid fa-database" style="color:var(--ub-emerald-text)"></i>
-        <span>النسخ الاحتياطي وسحب قاعدة البيانات</span>
-      </h4>
-      <p style="font-size:11px;color:var(--ub-ink-2);margin:0 0 12px;line-height:1.6">
-        تنزيل نسخة محلية كاملة من جميع المتبرعين والتبرعات أو جدول Excel محدث في أي وقت.
-      </p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <a href="{% url 'export_full_json' %}" class="btn-ctrl" style="justify-content:center;height:38px;color:var(--ub-emerald-text)">
-          <i class="fa-solid fa-cloud-arrow-down"></i> نسخة كاملة JSON
-        </a>
-        <a href="{% url 'export_donors_csv' %}?scope=all" download="uni_blood_all_donors.csv" class="btn-ctrl" style="justify-content:center;height:38px;color:#38bdf8">
-          <i class="fa-solid fa-table"></i> كل المتبرعين CSV
-        </a>
       </div>
-    </div>
+      <div class="ub-field">
+        <label class="ub-label" for="admNewPass2">{% bi 'تأكيد كلمة المرور الجديدة' 'Confirm New Password' %}</label>
+        <div class="ub-input-wrap is-compact">
+          <input id="admNewPass2" type="password" name="new_password2" required autocomplete="new-password">
+          <button type="button" class="ub-eye-btn" data-toggle-password="admNewPass2"><svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg></button>
+        </div>
+      </div>
+      <button type="submit" class="ub-btn ub-btn-primary" data-loading-btn>{% bi 'حفظ كلمة المرور' 'Save Password' %}</button>
+    </form>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <a href="/django-admin/" class="btn-ctrl" style="justify-content:center;height:38px">
-        <i class="fa-solid fa-sliders"></i> لوحة قاعدة البيانات
+      <a href="{% url 'export_full_json' %}" class="ub-btn ub-btn-secondary ub-btn-sm">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-database"></use></svg>
+        <span>{% bi 'نسخة كاملة JSON' 'Full Backup JSON' %}</span>
       </a>
-      <a href="{% url 'password_reset' %}" class="btn-ctrl" style="justify-content:center;height:38px">
-        <i class="fa-solid fa-envelope-open-text"></i> استعادة كلمة المرور
+      <a href="/django-admin/" class="ub-btn ub-btn-secondary ub-btn-sm">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-sliders"></use></svg>
+        <span>Django Admin</span>
       </a>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block mobile_dock %}
+<nav class="mobile-bottom-bar" aria-label="{% bi 'تنقل الإدارة' 'Admin Quick Navigation' %}">
+  <button type="button" class="mobile-nav-item {% if active_tab == 'overview' %}active{% endif %}" data-admin-tab="overview" onclick="switchAdminTab('overview')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-home"></use></svg>
+    <span>{% bi 'الرئيسية' 'Overview' %}</span>
+  </button>
+  <button type="button" class="mobile-nav-item {% if active_tab == 'approvals' %}active{% endif %}" data-admin-tab="approvals" onclick="switchAdminTab('approvals')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-clock"></use></svg>
+    <span>{% bi 'الطلبات' 'Queue' %}</span>
+  </button>
+  <button type="button" class="mobile-nav-item {% if active_tab == 'donors' %}active{% endif %}" data-admin-tab="donors" onclick="switchAdminTab('donors')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-users"></use></svg>
+    <span>{% bi 'المتبرعون' 'Donors' %}</span>
+  </button>
+  <button type="button" class="mobile-nav-item {% if active_tab == 'academic' %}active{% endif %}" data-admin-tab="academic" onclick="switchAdminTab('academic')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-bar-chart"></use></svg>
+    <span>{% bi 'التحليلات' 'Analytics' %}</span>
+  </button>
+</nav>
 {% endblock %}
 
 {% block scripts %}
 <script>
+const IS_EN = "{{ ub_lang }}" === "en";
 const ALL_AVAILABLE_DONORS = {{ available_donors_json|safe }};
 const ALL_DONORS_DOSSIER = {{ donors_dossier_json|safe }};
+const ALL_PENDING_DOSSIER = {{ pending_dossier_json|safe }};
+const CSRF_TOKEN = "{{ csrf_token }}";
 let currentBroadcastGroup = '{{ selected_group|default:"" }}';
 let currentBroadcastCampus = '{{ selected_campus|default:"" }}';
 let currentBroadcastTrack = 'blood';
+const contactedDonors = new Set();
 
-// Export Popover Menu
+function escHtml(val) {
+  return String(val == null ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function switchAdminTab(tab) {
+  document.querySelectorAll('.admin-pane').forEach((pane) => {
+    pane.style.display = pane.id === 'adminPane-' + tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === tab);
+  });
+  if (tab === 'academic') {
+    setTimeout(() => initCharts(), 40);
+  }
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    window.history.replaceState({}, '', url);
+  } catch (e) {}
+}
+
+function goVerifyPass(e) {
+  e.preventDefault();
+  const val = (document.getElementById('quickVerifyInput')?.value || '').trim();
+  if (!val) return false;
+  window.open('/verify/' + encodeURIComponent(val) + '/', '_blank', 'noopener');
+  return false;
+}
+
+// Bulk Pending Selection
+function toggleSelectAllPending(master) {
+  document.querySelectorAll('.pending-cb').forEach((cb) => { cb.checked = master.checked; });
+  syncBulkCount();
+}
+function syncBulkCount() {
+  const checked = document.querySelectorAll('.pending-cb:checked').length;
+  const el = document.getElementById('bulkCount');
+  const btn = document.getElementById('bulkApproveBtn');
+  if (el) el.textContent = checked;
+  if (btn) btn.disabled = checked === 0;
+}
+
+// Pending Applicant Detail Modal
+function openPendingReview(profileId) {
+  const p = ALL_PENDING_DOSSIER[String(profileId)];
+  if (!p) return;
+  document.getElementById('pendingModalName').textContent = p.name;
+  const body = document.getElementById('pendingModalBody');
+  body.innerHTML = `
+    <div style="display:grid;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:14px">
+        <div>
+          <strong dir="auto" style="display:block;font-size:15px">${escHtml(p.name)}</strong>
+          <small class="tnum ltr-inline" style="color:var(--text-muted)">@${escHtml(p.username)} &bull; REG: ${escHtml(p.reg_number)}</small>
+        </div>
+        <span class="ub-blood-pill">${escHtml(p.blood_group)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px">
+        <div style="background:var(--bg-elevated);padding:12px;border-radius:10px;border:1px solid var(--border-subtle)">
+          <small style="color:var(--text-muted);display:block">${IS_EN ? 'University' : 'الجامعة'}</small>
+          <strong>${escHtml(p.university)}</strong>
+        </div>
+        <div style="background:var(--bg-elevated);padding:12px;border-radius:10px;border:1px solid var(--border-subtle)">
+          <small style="color:var(--text-muted);display:block">${IS_EN ? 'Campus & Faculty' : 'القطب والكلية'}</small>
+          <strong>${escHtml(p.campus)} — ${escHtml(p.faculty)}</strong>
+        </div>
+        <div style="background:var(--bg-elevated);padding:12px;border-radius:10px;border:1px solid var(--border-subtle)">
+          <small style="color:var(--text-muted);display:block">${IS_EN ? 'Phone' : 'الهاتف'}</small>
+          <strong class="tnum ltr-inline">${escHtml(p.phone)}</strong>
+        </div>
+        <div style="background:var(--bg-elevated);padding:12px;border-radius:10px;border:1px solid var(--border-subtle)">
+          <small style="color:var(--text-muted);display:block">${IS_EN ? 'Email' : 'البريد الإلكتروني'}</small>
+          <strong class="ltr-inline">${escHtml(p.email)}</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;padding-top:8px">
+        <form method="post" action="${escHtml(p.approve_url)}" style="flex:1;margin:0">
+          <input type="hidden" name="csrfmiddlewaretoken" value="${escHtml(CSRF_TOKEN)}">
+          <button type="submit" class="ub-btn ub-btn-success ub-btn-block">${IS_EN ? 'Approve Donor' : 'اعتماد المتبرع'}</button>
+        </form>
+        <button type="button" class="ub-btn ub-btn-danger-soft" onclick="confirmRejectFromModal('${escHtml(p.reject_url)}', '${escHtml(p.name)}')">
+          ${IS_EN ? 'Reject' : 'رفض الطلب'}
+        </button>
+      </div>
+    </div>
+  `;
+  document.getElementById('pendingReviewModal').classList.add('active');
+}
+function closePendingReview() { document.getElementById('pendingReviewModal')?.classList.remove('active'); }
+function confirmRejectFromModal(actionUrl, name) {
+  closePendingReview();
+  window.ubConfirm({
+    title: IS_EN ? 'Reject Registration' : 'رفض طلب التسجيل',
+    message: (IS_EN ? 'Reject donor application for ' : 'هل أنت متأكد من رفض طلب ') + name + '?',
+    confirmLabel: IS_EN ? 'Reject' : 'رفض الطلب',
+    tone: 'danger',
+    onConfirm: () => {
+      const f = document.createElement('form');
+      f.method = 'post';
+      f.action = actionUrl;
+      const inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = 'csrfmiddlewaretoken'; inp.value = CSRF_TOKEN;
+      f.appendChild(inp);
+      document.body.appendChild(f);
+      f.submit();
+    }
+  });
+}
+
+// Export Menu
 function toggleExportMenu(e) {
   e.stopPropagation();
-  const menu = document.getElementById('exportMenu');
-  if (menu) menu.classList.toggle('open');
+  document.getElementById('exportMenu')?.classList.toggle('open');
 }
 function closeExportMenu() {
-  const menu = document.getElementById('exportMenu');
-  if (menu) menu.classList.remove('open');
+  document.getElementById('exportMenu')?.classList.remove('open');
 }
 document.addEventListener('click', (e) => {
   const wrap = document.getElementById('exportDropdownWrap');
   if (wrap && !wrap.contains(e.target)) closeExportMenu();
 });
 
-// Keyboard Shortcut '/' for Instant Search
+// Live Search & '/' Shortcut
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
     e.preventDefault();
+    switchAdminTab('donors');
     const searchInput = document.getElementById('donorSearchInput');
     if (searchInput) { searchInput.focus(); searchInput.select(); }
   }
+  if (e.key === 'Escape') {
+    closeUrgentModal();
+    closeAdminSettingsModal();
+    closeDonorDossier();
+    closePendingReview();
+    closeExportMenu();
+  }
 });
 
-// Instant Client Live Search
 function onClientLiveSearch(val) {
   const query = val.trim().toLowerCase();
-  document.querySelectorAll('.clean-table tbody tr.donor-row-interactive').forEach(r => {
+  document.querySelectorAll('.clean-table tbody tr.donor-row-interactive').forEach((r) => {
     const hay = (r.getAttribute('data-search') || '').toLowerCase();
     r.style.display = hay.includes(query) ? '' : 'none';
   });
 }
 
-// Sliding Donor Dossier Drawer
+// Donor Dossier Drawer
 function openDonorDossier(donorId) {
-  const d = ALL_DONORS_DOSSIER[donorId];
+  const d = ALL_DONORS_DOSSIER[String(donorId)];
   if (!d) return;
-
   document.getElementById('drawerDonorName').textContent = d.name;
   const body = document.getElementById('drawerContentBody');
-
   const historyHtml = d.donations.length
-    ? d.donations.map(don => `
-        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ub-hairline);font-size:11.5px">
-          <span class="tnum"><i class="fa-solid fa-droplet" style="color:var(--ub-crimson-text);margin-left:6px"></i> ${don.date}</span>
-          <span style="color:var(--ub-ink-2)">بإشراف: ${don.by}</span>
+    ? d.donations.map((don) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-hairline);font-size:12px">
+          <span><strong class="tnum ltr-inline">${escHtml(don.date)}</strong> &bull; ${escHtml(don.type)}</span>
+          <span style="color:var(--text-muted)">${escHtml(don.by)}</span>
         </div>
       `).join('')
-    : '<div style="color:var(--ub-ink-3);font-size:11.5px;padding:8px 0">لم يتم تسجيل عمليات تبرع سابقة بعد.</div>';
-
-  const m = d.milestone || {
-    name: 'متبرع مسجل',
-    badge_icon: 'fa-solid fa-heart-pulse',
-    tier_title: 'جاهز لأول عملية تبرع',
-    color: '#94a3b8',
-    bg_color: 'rgba(148,163,184,0.1)',
-    border_color: 'rgba(148,163,184,0.2)'
-  };
+    : `<div style="color:var(--text-muted);font-size:12px;padding:6px 0">${IS_EN ? 'No previous donations recorded.' : 'لم تُسجل عمليات تبرع سابقة.'}</div>`;
 
   body.innerHTML = `
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;background:var(--ub-surface-2);padding:14px;border-radius:12px;border:1px solid var(--ub-border)">
-      <div class="donor-avatar" style="width:46px;height:46px;font-size:17px">${d.name.charAt(0)}</div>
-      <div style="flex:1">
-        <div style="display:flex;align-items:center;gap:8px">
-          <b style="font-size:15px">${d.name}</b>
-          <span class="blood-tag">${d.blood_group}</span>
-        </div>
-        <small class="tnum" style="color:var(--ub-ink-3)">رقم القيد: ${d.reg_number}</small>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg-elevated);padding:14px;border-radius:12px;border:1px solid var(--border-subtle);margin-bottom:14px">
+      <div>
+        <strong dir="auto" style="display:block;font-size:15px">${escHtml(d.name)}</strong>
+        <small class="tnum ltr-inline" style="color:var(--text-muted)">REG: ${escHtml(d.reg_number)}</small>
       </div>
-    </div>
-
-    <div style="display:flex;align-items:center;justify-content:space-between;background:${m.bg_color};border:1px solid ${m.border_color};border-radius:12px;padding:11px 14px;margin-bottom:14px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div style="width:34px;height:34px;border-radius:9px;background:var(--ub-surface);color:${m.color};display:grid;place-items:center;font-size:15px">
-          <i class="${m.badge_icon}"></i>
-        </div>
-        <div>
-          <b style="font-size:12.5px;color:${m.color}">${m.name}</b>
-          <small style="color:var(--ub-ink-2);display:block;font-size:10.5px">${m.tier_title}</small>
-        </div>
-      </div>
-      <span class="tnum" style="font-weight:800;font-size:11.5px;color:${m.color}">${d.donations_count} تبرعات</span>
+      <span class="ub-blood-pill">${escHtml(d.blood_group)}</span>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
-      <div style="background:var(--ub-surface-2);padding:10px;border-radius:10px;border:1px solid var(--ub-border)">
-        <small style="color:var(--ub-ink-3);display:block;margin-bottom:3px;font-size:10.5px">أهلية الدم الكامل</small>
-        ${d.is_available
-          ? '<span style="color:var(--ub-emerald-text);font-weight:700;font-size:11.5px"><i class="fa-solid fa-circle-check"></i> مؤهل الآن</span>'
-          : `<span style="color:var(--ub-crimson-text);font-weight:700;font-size:11.5px"><i class="fa-solid fa-clock"></i> يعود بعد ${d.days_until} يوم</span>`}
+      <div style="background:var(--bg-elevated);padding:11px;border-radius:10px;border:1px solid var(--border-subtle)">
+        <small style="color:var(--text-muted);display:block;font-size:11px">${IS_EN ? 'Whole Blood' : 'الدم الكامل'}</small>
+        <strong style="font-size:12.5px;color:${d.is_available ? 'var(--status-success-text)' : 'var(--status-danger-text)'}">
+          ${d.is_available ? (IS_EN ? 'Eligible Now' : 'مؤهل الآن') : (IS_EN ? d.days_until + ' days left' : 'يعود بعد ' + d.days_until + ' يوم')}
+        </strong>
       </div>
-      <div style="background:var(--ub-surface-2);padding:10px;border-radius:10px;border:1px solid var(--ub-border)">
-        <small style="color:var(--ub-ink-3);display:block;margin-bottom:3px;font-size:10.5px">أهلية الصفائح</small>
-        ${d.is_available_platelets
-          ? '<span style="color:var(--ub-amber-text);font-weight:700;font-size:11.5px"><i class="fa-solid fa-circle-check"></i> مؤهل الآن</span>'
-          : `<span style="color:var(--ub-crimson-text);font-weight:700;font-size:11.5px"><i class="fa-solid fa-clock"></i> يعود بعد ${d.days_until_platelets} يوم</span>`}
+      <div style="background:var(--bg-elevated);padding:11px;border-radius:10px;border:1px solid var(--border-subtle)">
+        <small style="color:var(--text-muted);display:block;font-size:11px">${IS_EN ? 'Platelets' : 'الصفائح'}</small>
+        <strong style="font-size:12.5px;color:${d.is_available_platelets ? 'var(--status-warning-text)' : 'var(--status-danger-text)'}">
+          ${d.is_available_platelets ? (IS_EN ? 'Eligible Now' : 'مؤهل الآن') : (IS_EN ? d.days_until_platelets + ' days left' : 'يعود بعد ' + d.days_until_platelets + ' يوم')}
+        </strong>
       </div>
     </div>
 
-    <div style="background:var(--ub-surface-2);padding:10px 14px;border-radius:10px;border:1px solid var(--ub-border);margin-bottom:14px;display:flex;justify-content:space-around;font-size:11.5px">
-      <div>الإجمالي: <b class="tnum">${d.donations_count}</b></div>
-      <div>دم كامل: <b class="tnum" style="color:var(--ub-crimson-text)">${d.blood_donations_count || 0}</b></div>
-      <div>صفائح: <b class="tnum" style="color:var(--ub-amber-text)">${d.platelets_donations_count || 0}</b></div>
+    <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:grid;gap:7px;font-size:12.5px">
+      <div>${IS_EN ? 'Faculty:' : 'الكلية:'} <strong>${escHtml(d.faculty)}</strong></div>
+      <div>${IS_EN ? 'Campus:' : 'القطب:'} <strong>${escHtml(d.campus)}</strong></div>
+      <div>${IS_EN ? 'Phone:' : 'الهاتف:'} <strong class="tnum ltr-inline">${escHtml(d.phone)}</strong></div>
+      <div>${IS_EN ? 'Email:' : 'البريد:'} <strong class="ltr-inline">${escHtml(d.email)}</strong></div>
     </div>
 
-    <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:grid;gap:7px;font-size:12px">
-      <div><i class="fa-solid fa-graduation-cap" style="width:18px;color:var(--ub-ink-3)"></i> الكلية: <b>${d.faculty}</b></div>
-      <div><i class="fa-solid fa-building-columns" style="width:18px;color:var(--ub-ink-3)"></i> القطب: <b>${d.campus}</b></div>
-      <div><i class="fa-solid fa-phone" style="width:18px;color:var(--ub-emerald-text)"></i> الهاتف: <b class="tnum" dir="ltr">${d.phone}</b></div>
-      <div><i class="fa-regular fa-envelope" style="width:18px;color:var(--ub-ink-3)"></i> البريد: <b dir="ltr">${d.email}</b></div>
-    </div>
-
-    <div style="margin-bottom:18px">
-      <h4 style="margin:0 0 8px;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px">
-        <i class="fa-solid fa-clock-rotate-left" style="color:var(--ub-crimson-text)"></i> سجل التبرعات (${d.donations_count})
-      </h4>
-      <div style="background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;padding:10px 14px">
-        ${historyHtml}
-      </div>
+    <div style="margin-bottom:16px">
+      <strong style="display:block;font-size:12.5px;margin-bottom:8px">${IS_EN ? 'Donation History' : 'سجل التبرعات'} (${escHtml(d.donations_count)})</strong>
+      <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:10px 14px">${historyHtml}</div>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a href="${d.wa_urgent_url}" target="_blank" class="btn-ctrl btn-ctrl-primary" style="flex:1;justify-content:center">
-        <i class="fa-brands fa-whatsapp"></i> نداء دم
-      </a>
-      <a href="${d.wa_platelets_url}" target="_blank" class="btn-ctrl" style="flex:1;justify-content:center;color:var(--ub-amber-text)">
-        <i class="fa-brands fa-whatsapp"></i> نداء صفائح
-      </a>
-      <a href="tel:${d.phone}" class="btn-ctrl btn-icon-sq"><i class="fa-solid fa-phone"></i></a>
+      <a href="${escHtml(d.wa_urgent_url)}" target="_blank" rel="noopener" class="ub-btn ub-btn-primary ub-btn-sm" style="flex:1">${IS_EN ? 'WhatsApp Blood' : 'نداء دم'}</a>
+      <a href="${escHtml(d.verify_url)}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary ub-btn-sm" style="flex:1">${IS_EN ? 'Verify Pass' : 'بطاقة التحقق'}</a>
+      <a href="tel:${escHtml(d.phone)}" class="ub-btn ub-btn-secondary ub-btn-icon"><svg class="ub-icon ub-icon-sm"><use href="#ub-phone"></use></svg></a>
     </div>
   `;
-
   document.getElementById('dossierOverlay').classList.add('active');
   document.getElementById('dossierDrawer').classList.add('active');
 }
-
 function closeDonorDossier() {
-  document.getElementById('dossierOverlay').classList.remove('active');
-  document.getElementById('dossierDrawer').classList.remove('active');
+  document.getElementById('dossierOverlay')?.classList.remove('active');
+  document.getElementById('dossierDrawer')?.classList.remove('active');
 }
 
-// WhatsApp Broadcast Engine
+// Urgent WhatsApp Broadcast Modal
 const BROADCAST_MESSAGES = {
-  blood: `نداء عاجل للتبرع بالدم | بنك الدم الجامعي ورقلة\nنظراً لحاجة طبية ماسة ومستعجلة لإنقاذ حالة حرجة بالمستشفى الجامعي، نوجه لكم هذا النداء الإنساني كمتبرع جامعي معتمد ومتاح الآن.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة\nقال تعالى: ﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعاً﴾\nيرجى تأكيد حضوركم بالرد على هذه الرسالة.`,
-  platelets: `نداء عاجل للتبرع بالصفائح الدموية | UNI BLOOD\nنظراً لحاجة طبية حرجة وماسة لصفائح دموية لإنقاذ حالة مريض بالمستشفى الجامعي، نوجه لكم هذا النداء كمتبرع مؤهل للتبرع بالصفائح.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة\nمعلومة: يعوض الجسم الصفائح خلال 48 ساعة وفترة الراحة شهر فقط.\nيرجى تأكيد موعدكم بالرد على هذه الرسالة.`
+  blood: IS_EN
+    ? "Urgent Blood Donation Request | UNI BLOOD Ouargla\nDue to an urgent clinical need at the university hospital, we are reaching out to eligible donors.\nCenter: University Hospital Blood Transfusion Service, Ouargla."
+    : "نداء عاجل للتبرع بالدم | بنك الدم الجامعي ورقلة\nنظراً لحاجة طبية مستعجلة بالمستشفى الجامعي، نوجه لكم هذا النداء كمتبرع جامعي معتمد ومتاح الآن.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة.",
+  platelets: IS_EN
+    ? "Urgent Platelet Donation Request | UNI BLOOD\nDue to an urgent hematology/oncology need, we are reaching out to eligible platelet donors.\nCenter: University Hospital Blood Transfusion Service, Ouargla."
+    : "نداء عاجل للتبرع بالصفائح الدموية | UNI BLOOD\nنظراً لحاجة طبية عاجلة لصفائح دموية بالمستشفى الجامعي، نوجه لكم هذا النداء كمتبرع مؤهل للصفائح.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة."
 };
 
 function openUrgentModal() {
-  document.getElementById('urgentModal').classList.add('active');
-  const textarea = document.getElementById('broadcastMessage');
-  if (textarea && !textarea.value.trim()) {
-    switchBroadcastType('blood');
-  } else {
-    updateMatchingDonors();
-  }
+  document.getElementById('urgentModal')?.classList.add('active');
+  const ta = document.getElementById('broadcastMessage');
+  if (ta && !ta.value.trim()) switchBroadcastType('blood');
+  else updateMatchingDonors();
 }
 function openUrgentModalWithGroup(group) {
   openUrgentModal();
   setBroadcastGroup(group);
 }
-function closeUrgentModal() { document.getElementById('urgentModal').classList.remove('active'); }
-function closeUrgentModalOnBackdrop(e) { if (e.target.id === 'urgentModal') closeUrgentModal(); }
+function closeUrgentModal() { document.getElementById('urgentModal')?.classList.remove('active'); }
 
 function switchBroadcastType(type) {
   currentBroadcastTrack = type;
-  const bloodBtn = document.getElementById('broadcastTrackBloodBtn');
-  const plateletsBtn = document.getElementById('broadcastTrackPlateletsBtn');
-  const textarea = document.getElementById('broadcastMessage');
-
+  const bBtn = document.getElementById('broadcastTrackBloodBtn');
+  const pBtn = document.getElementById('broadcastTrackPlateletsBtn');
+  const ta = document.getElementById('broadcastMessage');
   if (type === 'platelets') {
-    if (plateletsBtn) { plateletsBtn.style.background = 'linear-gradient(180deg,#d97706,#b45309)'; plateletsBtn.style.color = '#fff'; }
-    if (bloodBtn) { bloodBtn.style.background = 'transparent'; bloodBtn.style.color = 'var(--ub-ink-2)'; }
-    if (textarea) textarea.value = BROADCAST_MESSAGES.platelets;
+    pBtn.className = 'ub-btn ub-btn-primary ub-btn-sm';
+    bBtn.className = 'ub-btn ub-btn-ghost ub-btn-sm';
+    if (ta) ta.value = BROADCAST_MESSAGES.platelets;
   } else {
-    if (bloodBtn) { bloodBtn.style.background = 'linear-gradient(180deg,#e11d48,#be123c)'; bloodBtn.style.color = '#fff'; }
-    if (plateletsBtn) { plateletsBtn.style.background = 'transparent'; plateletsBtn.style.color = 'var(--ub-ink-2)'; }
-    if (textarea) textarea.value = BROADCAST_MESSAGES.blood;
+    bBtn.className = 'ub-btn ub-btn-primary ub-btn-sm';
+    pBtn.className = 'ub-btn ub-btn-ghost ub-btn-sm';
+    if (ta) ta.value = BROADCAST_MESSAGES.blood;
   }
   updateMatchingDonors();
 }
 
-function buildPersonalizedMessage(template, donor) {
-  let msg = (template || '').trim();
-  if (!donor) return msg;
-  const fullName = donor.name || 'المتبرع الكريم';
-  const bg = donor.blood_group || (currentBroadcastGroup || '');
-  const fac = donor.faculty ? ` (${donor.faculty})` : '';
-  return `السلام عليكم أخي/أختي ${fullName} (فصيلة ${bg})${fac}،\n\n` + msg;
-}
-
 function setBroadcastGroup(group) {
   currentBroadcastGroup = group;
-  document.querySelectorAll('#modalBloodPills .pill-opt').forEach(btn => {
-    btn.classList.toggle('active', btn.textContent.trim() === (group || 'الكل'));
+  document.querySelectorAll('#modalBloodPills .pill-opt').forEach((btn) => {
+    const t = btn.textContent.trim();
+    btn.classList.toggle('active', group ? t === group : (t === 'الكل' || t === 'All'));
   });
   updateMatchingDonors();
 }
 
 function setBroadcastCampus(campId) {
   currentBroadcastCampus = campId ? String(campId) : '';
-  document.querySelectorAll('#modalCampusPills .pill-opt').forEach(btn => {
-    if (!currentBroadcastCampus) {
-      btn.classList.toggle('active', btn.textContent.trim().includes('كافة الأقطاب'));
-    } else {
-      btn.classList.toggle('active', btn.getAttribute('data-camp-id') === currentBroadcastCampus);
-    }
+  document.querySelectorAll('#modalCampusPills .pill-opt').forEach((btn) => {
+    if (!currentBroadcastCampus) btn.classList.toggle('active', !btn.hasAttribute('data-camp-id'));
+    else btn.classList.toggle('active', btn.getAttribute('data-camp-id') === currentBroadcastCampus);
   });
   updateMatchingDonors();
 }
 
 function getFilteredBroadcastDonors() {
   let list = ALL_AVAILABLE_DONORS;
-  if (currentBroadcastTrack === 'platelets') {
-    list = list.filter(d => d.is_available_platelets);
-  } else {
-    list = list.filter(d => d.is_available);
-  }
-  if (currentBroadcastGroup) {
-    list = list.filter(d => d.blood_group === currentBroadcastGroup);
-  }
-  if (currentBroadcastCampus) {
-    list = list.filter(d => String(d.campus_id) === String(currentBroadcastCampus));
-  }
+  list = currentBroadcastTrack === 'platelets'
+    ? list.filter((d) => d.is_available_platelets)
+    : list.filter((d) => d.is_available);
+  if (currentBroadcastGroup) list = list.filter((d) => d.blood_group === currentBroadcastGroup);
+  if (currentBroadcastCampus) list = list.filter((d) => String(d.campus_id) === String(currentBroadcastCampus));
   return list;
 }
 
-const contactedDonors = new Set();
-
 function cleanPhoneForWA(phone) {
-  let digits = (phone || '').replace(/\D/g, '');
+  const digits = String(phone || '').replace(/\D/g, '');
   if (digits.startsWith('213')) return digits;
   if (digits.startsWith('0')) return '213' + digits.slice(1);
   return '213' + digits;
+}
+
+function buildPersonalizedMessage(template, donor) {
+  const msg = (template || '').trim();
+  if (!donor) return msg;
+  const greeting = IS_EN
+    ? `Hello ${donor.name} (${donor.blood_group}),\n\n`
+    : `السلام عليكم ${donor.name} (فصيلة ${donor.blood_group})،\n\n`;
+  return greeting + msg;
 }
 
 function updateMatchingDonors() {
   const container = document.getElementById('matchingDonorsList');
   const countBadge = document.getElementById('matchingCountBadge');
   const statusText = document.getElementById('broadcastStatusText');
-  const baseMessage = document.getElementById('broadcastMessage') ? document.getElementById('broadcastMessage').value : '';
+  const baseMessage = document.getElementById('broadcastMessage')?.value || '';
   const filtered = getFilteredBroadcastDonors();
 
   if (countBadge) countBadge.textContent = filtered.length;
-  const contactedInGroup = filtered.filter(d => contactedDonors.has(d.id)).length;
-  if (statusText) statusText.textContent = `تمت مراسلة ${contactedInGroup} من أصل ${filtered.length} متبرع`;
-
-  const nextBtn = document.getElementById('nextDonorBtn');
-  const nextUncontacted = filtered.find(d => !contactedDonors.has(d.id));
-  if (nextBtn) {
-    if (nextUncontacted) {
-      const shortName = nextUncontacted.first_name || nextUncontacted.name.split(' ')[0];
-      nextBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> إرسال لـ ${shortName}`;
-      nextBtn.disabled = false;
-      nextBtn.style.opacity = '1';
-    } else {
-      nextBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> اكتملت المراسلة`;
-      nextBtn.disabled = true;
-      nextBtn.style.opacity = '0.6';
-    }
+  const contacted = filtered.filter((d) => contactedDonors.has(d.id)).length;
+  if (statusText) {
+    statusText.textContent = IS_EN
+      ? `Contacted ${contacted} of ${filtered.length} eligible donors`
+      : `تمت مراسلة ${contacted} من أصل ${filtered.length} متبرع`;
   }
 
+  const nextBtn = document.getElementById('nextDonorBtn');
+  const nextUncontacted = filtered.find((d) => !contactedDonors.has(d.id));
+  if (nextBtn) nextBtn.disabled = !nextUncontacted;
+
+  if (!container) return;
   if (filtered.length === 0) {
-    container.innerHTML = '<div style="text-align:center;color:var(--ub-ink-3);padding:24px;font-size:12px">لا يوجد متبرعون متاحون حالياً لهذه الفئة أو القطب المحدد.</div>';
+    container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:12.5px">${IS_EN ? 'No matching eligible donors.' : 'لا يوجد متبرعون مؤهلون لهذه التصفية.'}</div>`;
     return;
   }
 
-  container.innerHTML = filtered.map(d => {
-    const isSent = contactedDonors.has(d.id);
-    const intPhone = cleanPhoneForWA(d.phone);
-    const waUrl = `https://wa.me/${intPhone}?text=${encodeURIComponent(buildPersonalizedMessage(baseMessage, d))}`;
+  container.innerHTML = filtered.map((d) => {
+    const sent = contactedDonors.has(d.id);
+    const waUrl = `https://wa.me/${cleanPhoneForWA(d.phone)}?text=${encodeURIComponent(buildPersonalizedMessage(baseMessage, d))}`;
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 13px;border-radius:10px;margin-bottom:6px;background:var(--ub-surface-2);border:1px solid ${isSent ? 'rgba(16,185,129,0.3)' : 'var(--ub-border)'};font-size:12px">
-        <div style="display:flex;align-items:center;gap:10px">
-          <span class="blood-tag">${d.blood_group}</span>
-          <div>
-            <div style="display:flex;align-items:center;gap:6px">
-              <b style="color:var(--ub-ink);font-size:12.5px">${d.name}</b>
-              ${d.milestone && d.milestone.code !== 'starter' ? `<span style="font-size:10px;padding:1px 6px;border-radius:6px;background:${d.milestone.bg_color};color:${d.milestone.color};font-weight:700"><i class="${d.milestone.badge_icon}"></i> ${d.milestone.name}</span>` : ''}
-            </div>
-            <small style="color:var(--ub-ink-3);display:block;font-size:10.5px">${d.campus ? d.campus + ' &bull; ' : ''}${d.faculty || ''}</small>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid ${sent ? 'var(--status-success-border)' : 'var(--border-subtle)'};gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <span class="ub-blood-pill">${escHtml(d.blood_group)}</span>
+          <div style="min-width:0">
+            <strong dir="auto" style="display:block;font-size:12.5px">${escHtml(d.name)}</strong>
+            <small style="color:var(--text-muted);font-size:11px">${escHtml(d.campus)} &bull; ${escHtml(d.faculty)}</small>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <span class="tnum" dir="ltr" style="font-size:11px;color:var(--ub-ink-2)">${d.phone}</span>
-          <a href="${waUrl}" target="_blank" onclick="recordContact(${d.id})" class="act-btn" style="background:${isSent ? 'var(--ub-emerald-soft)' : '#16a34a'};color:${isSent ? 'var(--ub-emerald-text)' : '#fff'};border:none;padding:0 11px">
-            <i class="fa-brands fa-whatsapp"></i> ${isSent ? 'تم الإرسال' : 'مراسلة'}
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="tnum ltr-inline" style="font-size:11.5px;color:var(--text-secondary)">${escHtml(d.phone)}</span>
+          <a href="${escHtml(waUrl)}" target="_blank" rel="noopener" onclick="recordContact(${d.id})" class="ub-btn ${sent ? 'ub-btn-secondary' : 'ub-btn-success'} ub-btn-sm" style="height:30px">
+            ${sent ? (IS_EN ? 'Sent' : 'تم') : (IS_EN ? 'Send' : 'مراسلة')}
           </a>
         </div>
       </div>
@@ -1824,124 +1305,77 @@ function updateMatchingDonors() {
 
 function recordContact(id) {
   contactedDonors.add(id);
-  setTimeout(updateMatchingDonors, 300);
+  setTimeout(updateMatchingDonors, 250);
 }
-
 function sendNextDonor() {
-  const baseMessage = document.getElementById('broadcastMessage').value;
-  const filtered = getFilteredBroadcastDonors();
-  const next = filtered.find(d => !contactedDonors.has(d.id));
+  const baseMessage = document.getElementById('broadcastMessage')?.value || '';
+  const next = getFilteredBroadcastDonors().find((d) => !contactedDonors.has(d.id));
   if (!next) return;
   const waUrl = `https://wa.me/${cleanPhoneForWA(next.phone)}?text=${encodeURIComponent(buildPersonalizedMessage(baseMessage, next))}`;
   recordContact(next.id);
-  window.open(waUrl, '_blank');
+  window.open(waUrl, '_blank', 'noopener');
 }
-
 function copyAllPhones() {
-  const phones = getFilteredBroadcastDonors().map(d => d.phone).join('\n');
+  const phones = getFilteredBroadcastDonors().map((d) => d.phone).join('\n');
   if (!phones) return;
-  navigator.clipboard.writeText(phones).then(() => {
-    const btn = document.getElementById('copyPhonesBtn');
-    const orig = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i> تم النسخ';
-    setTimeout(() => btn.innerHTML = orig, 1800);
-  });
+  navigator.clipboard.writeText(phones).then(() => window.ubToast(IS_EN ? 'Phone numbers copied.' : 'تم نسخ أرقام الهاتف.'));
 }
-
 function copyBroadcastMessage() {
-  const baseMessage = document.getElementById('broadcastMessage').value;
+  const base = document.getElementById('broadcastMessage')?.value || '';
   const filtered = getFilteredBroadcastDonors();
-  const finalMsg = filtered.length > 0 ? buildPersonalizedMessage(baseMessage, filtered[0]) : baseMessage;
-  navigator.clipboard.writeText(finalMsg).then(() => {
-    const btn = document.getElementById('copyMsgBtn');
-    const orig = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-check"></i> تم النسخ';
-    setTimeout(() => btn.innerHTML = orig, 1800);
-  });
+  const msg = filtered.length ? buildPersonalizedMessage(base, filtered[0]) : base;
+  navigator.clipboard.writeText(msg).then(() => window.ubToast(IS_EN ? 'Message copied.' : 'تم نسخ نص النداء.'));
 }
-
-// Modals
-function openAnalyticsModal() {
-  const modal = document.getElementById('analyticsModal');
-  if (modal) { modal.classList.add('active'); setTimeout(() => initCharts(), 50); }
-}
-function closeAnalyticsModal() { document.getElementById('analyticsModal')?.classList.remove('active'); }
-function closeAnalyticsModalOnBackdrop(e) { if (e.target.id === 'analyticsModal') closeAnalyticsModal(); }
 
 function openAdminSettingsModal() { document.getElementById('adminSettingsModal')?.classList.add('active'); }
 function closeAdminSettingsModal() { document.getElementById('adminSettingsModal')?.classList.remove('active'); }
-function closeAdminSettingsModalOnBackdrop(e) { if (e.target.id === 'adminSettingsModal') closeAdminSettingsModal(); }
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeUrgentModal();
-    closeAnalyticsModal();
-    closeAdminSettingsModal();
-    closeDonorDossier();
-    closeExportMenu();
-  }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('open_settings') === '1') openAdminSettingsModal();
-  else if (params.get('open_analytics') === '1') openAnalyticsModal();
-});
 
 // Charts
-let bloodGroupModalChartInstance = null;
-let monthlyDonationsModalChartInstance = null;
-
 function initCharts() {
+  if (!window.Chart) return;
   const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
-  const textColor = isDark ? '#e4e4e7' : '#334155';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(15, 23, 42, 0.08)';
+  const textColor = isDark ? '#A7A1AA' : '#5B5257';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(23, 18, 21, 0.07)';
+  const surfaceBorder = isDark ? '#111116' : '#FFFFFF';
 
-  let bloodData = [];
-  try { bloodData = {{ chart_blood_groups_json|safe }}; } catch(e) { bloodData = []; }
-  const bloodLabels = bloodData.map(d => d.blood_group);
-  const bloodCounts = bloodData.map(d => d.total);
+  const bloodData = {{ chart_blood_groups_json|safe }};
+  const monthlyData = {{ chart_monthly_donations_json|safe }};
 
-  let monthlyData = [];
-  try { monthlyData = {{ chart_monthly_donations_json|safe }}; } catch(e) { monthlyData = []; }
-  const monthlyLabels = monthlyData.map(d => d.month);
-  const monthlyCounts = monthlyData.map(d => d.count);
-
-  const modalBloodCanvas = document.getElementById('bloodGroupModalChart');
-  if (modalBloodCanvas && window.Chart) {
-    Chart.getChart(modalBloodCanvas)?.destroy();
-    bloodGroupModalChartInstance = new Chart(modalBloodCanvas.getContext('2d'), {
+  const bloodCanvas = document.getElementById('bloodGroupChart');
+  if (bloodCanvas) {
+    Chart.getChart(bloodCanvas)?.destroy();
+    new Chart(bloodCanvas.getContext('2d'), {
       type: 'doughnut',
       data: {
-        labels: bloodLabels.length ? bloodLabels : ['لا توجد بيانات'],
+        labels: bloodData.length ? bloodData.map((d) => d.blood_group) : [IS_EN ? 'No data' : 'لا توجد بيانات'],
         datasets: [{
-          data: bloodCounts.length ? bloodCounts : [1],
-          backgroundColor: ['#e11d48', '#f43f5e', '#fb7185', '#fda4af', '#be123c', '#9f1239', '#881337', '#f59e0b'],
+          data: bloodData.length ? bloodData.map((d) => d.total) : [1],
+          backgroundColor: ['#E31845', '#F47E95', '#9F1239', '#5A1025', '#FB7185', '#FDA4AF', '#3B0C1A', '#F59E0B'],
           borderWidth: 2,
-          borderColor: isDark ? '#111114' : '#ffffff',
+          borderColor: surfaceBorder
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { color: textColor, font: { family: 'Alexandria', size: 10.5 } } } }
+        plugins: { legend: { position: 'right', labels: { color: textColor, font: { family: 'Manrope', size: 11 } } } }
       }
     });
   }
 
-  const modalMonthlyCanvas = document.getElementById('monthlyDonationsModalChart');
-  if (modalMonthlyCanvas && window.Chart) {
-    Chart.getChart(modalMonthlyCanvas)?.destroy();
-    monthlyDonationsModalChartInstance = new Chart(modalMonthlyCanvas.getContext('2d'), {
+  const monthlyCanvas = document.getElementById('monthlyDonationsChart');
+  if (monthlyCanvas) {
+    Chart.getChart(monthlyCanvas)?.destroy();
+    new Chart(monthlyCanvas.getContext('2d'), {
       type: 'bar',
       data: {
-        labels: monthlyLabels.length ? monthlyLabels : ['الشهر الحالي'],
+        labels: monthlyData.length ? monthlyData.map((d) => d.month) : [IS_EN ? 'Current Month' : 'الشهر الحالي'],
         datasets: [{
-          label: 'عمليات التبرع',
-          data: monthlyCounts.length ? monthlyCounts : [0],
-          backgroundColor: '#10b981',
+          label: IS_EN ? 'Donations' : 'عمليات التبرع',
+          data: monthlyData.length ? monthlyData.map((d) => d.count) : [0],
+          backgroundColor: '#E31845',
           borderRadius: 6,
-          barThickness: 22,
+          barThickness: 24
         }]
       },
       options: {
@@ -1949,12 +1383,19 @@ function initCharts() {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Alexandria', size: 10.5 } } },
-          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, stepSize: 1, font: { family: 'Manrope', size: 10.5 } } }
+          x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, stepSize: 1 } }
         }
       }
     });
   }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('open_settings') === '1') openAdminSettingsModal();
+  if (params.get('open_analytics') === '1') switchAdminTab('academic');
+  else if ("{{ active_tab }}" === "academic") initCharts();
+});
 </script>
 {% endblock %}

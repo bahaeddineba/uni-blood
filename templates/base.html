@@ -1,210 +1,59 @@
-{% load static %}
+{% load static ub_i18n %}
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ ub_lang }}" dir="{{ ub_dir }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-  <meta name="theme-color" content="#b91c32">
+  <meta name="theme-color" content="#08090C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="UNI BLOOD">
   <meta name="application-name" content="UNI BLOOD">
-  <meta name="description" content="المنظومة الرقمية الذكية للتبرع بالدم بجامعة قاصدي مرباح - ورقلة">
+  <meta name="description" content="{% bi 'المنظومة الرقمية للتبرع بالدم بجامعة قاصدي مرباح - ورقلة' 'Digital blood donation network at Kasdi Merbah University - Ouargla' %}">
 
-  <!-- PWA Web App Manifest & App Icons -->
   <link rel="manifest" href="{% url 'manifest' %}">
   <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
   <link rel="icon" type="image/png" sizes="64x64" href="{% static 'img/favicon-64.png' %}">
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
 
-  <title>{% block title %}UNI BLOOD — نبض الجامعة{% endblock %}</title>
+  <title>{% block title %}UNI BLOOD{% endblock %}</title>
 
-  <!-- Pre-render theme to prevent flash -->
   <script>
-    (function() {
+    (function () {
       try {
-        const saved = localStorage.getItem('uniblood_theme') || localStorage.getItem('uniblood-theme');
-        if (saved === 'light') {
-          document.documentElement.setAttribute('data-theme', 'light');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      } catch(e) {}
+        var saved = localStorage.getItem('uniblood_theme') || localStorage.getItem('uniblood-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      window.UB_I18N = {
+        lang: "{{ ub_lang }}",
+        dir: "{{ ub_dir }}",
+        offline: "{% bi 'أنت الآن في وضع عدم الاتصال — يمكنك متابعة تصفح البيانات المحفوظة' 'You are offline — cached pages remain available' %}",
+        online: "{% bi 'تمت استعادة الاتصال بالإنترنت' 'Internet connection restored' %}"
+      };
     })();
   </script>
 
-  <!-- Google Fonts: Alexandria & Manrope -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-  <!-- Core App CSS -->
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-
-  <style>
-    /* ════ UNI BLOOD — SWISS CLINICAL DESIGN SYSTEM ════ */
-    :root, [data-theme="dark"] {
-      --ub-bg: #09090b;
-      --ub-surface: #111114;
-      --ub-surface-2: #18181b;
-      --ub-surface-glass: rgba(17, 17, 20, 0.84);
-      --ub-border: rgba(255, 255, 255, 0.08);
-      --ub-border-strong: rgba(255, 255, 255, 0.14);
-      --ub-hairline: rgba(255, 255, 255, 0.05);
-      --ub-ink: #fafafa;
-      --ub-ink-2: #a1a1aa;
-      --ub-ink-3: #71717a;
-      --ub-input-bg: #0c0c0f;
-      --ub-crimson: #e11d48;
-      --ub-crimson-soft: rgba(225, 29, 72, 0.10);
-      --ub-crimson-text: #fb7185;
-      --ub-emerald: #10b981;
-      --ub-emerald-soft: rgba(16, 185, 129, 0.10);
-      --ub-emerald-text: #34d399;
-      --ub-amber: #f59e0b;
-      --ub-amber-soft: rgba(245, 158, 11, 0.10);
-      --ub-amber-text: #fbbf24;
-      --ub-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -12px rgba(0, 0, 0, 0.55);
-      --ub-specular: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-    }
-
-    [data-theme="light"] {
-      --ub-bg: #f6f7f9;
-      --ub-surface: #ffffff;
-      --ub-surface-2: #f8fafc;
-      --ub-surface-glass: rgba(255, 255, 255, 0.88);
-      --ub-border: rgba(15, 23, 42, 0.08);
-      --ub-border-strong: rgba(15, 23, 42, 0.15);
-      --ub-hairline: rgba(15, 23, 42, 0.05);
-      --ub-ink: #0f172a;
-      --ub-ink-2: #475569;
-      --ub-ink-3: #64748b;
-      --ub-input-bg: #f8fafc;
-      --ub-crimson: #be123c;
-      --ub-crimson-soft: #fff1f2;
-      --ub-crimson-text: #be123c;
-      --ub-emerald: #059669;
-      --ub-emerald-soft: #ecfdf5;
-      --ub-emerald-text: #047857;
-      --ub-amber: #d97706;
-      --ub-amber-soft: #fffbeb;
-      --ub-amber-text: #b45309;
-      --ub-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -8px rgba(15, 23, 42, 0.08);
-      --ub-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-    }
-    body {
-      background: var(--ub-bg);
-      color: var(--ub-ink);
-      font-family: 'Alexandria', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .tnum {
-      font-family: 'Manrope', 'Alexandria', sans-serif;
-      font-variant-numeric: tabular-nums;
-    }
-    ::selection {
-      background: #e11d48;
-      color: #ffffff;
-    }
-    /* Unified Dark/Light Input Class */
-    .search-input-clean, .ui-input {
-      width: 100%;
-      height: 42px;
-      border-radius: 10px;
-      border: 1px solid var(--ub-border);
-      background: var(--ub-input-bg);
-      color: var(--ub-ink);
-      padding: 0 14px;
-      font-family: inherit;
-      font-size: 12.5px;
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    }
-    .search-input-clean::placeholder, .ui-input::placeholder {
-      color: var(--ub-ink-3);
-    }
-    .search-input-clean:focus, .ui-input:focus {
-      border-color: #e11d48;
-      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
-    }
-
-    /* Minimal Precision Scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(113, 113, 122, 0.28);
-      border-radius: 99px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(225, 29, 72, 0.55);
-    }
-
-    /* Floating Glassmorphic Toasts (Bottom-left so topbar is NEVER covered) */
-    .toast-stack {
-      position: fixed;
-      top: auto;
-      bottom: 24px;
-      left: 24px;
-      z-index: 999999;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      background: var(--ub-surface);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--ub-border-strong);
-      border-right: 3px solid var(--ub-emerald);
-      border-radius: 12px;
-      padding: 13px 18px;
-      box-shadow: var(--ub-shadow);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ub-ink);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      transition: all 0.35s ease;
-      min-width: 260px;
-      max-width: 420px;
-    }
-    .toast i { color: var(--ub-emerald-text); }
-    .toast.error, .toast.danger { border-right-color: #e11d48; }
-    .toast.error i, .toast.danger i { color: #fb7185; }
-    .toast-hide {
-      opacity: 0;
-      pointer-events: none !important;
-      visibility: hidden;
-      transform: translateY(14px);
-    }
-    @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
-
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block page_css %}{% endblock %}
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+  {% include 'partials/svg_sprite.html' %}
+
   {% if messages %}
-  <div class="toast-stack">
+  <div class="toast-stack" role="status" aria-live="polite">
     {% for message in messages %}
     <div class="toast {{ message.tags }}">
-      <i class="fa-solid fa-circle-check"></i>
+      <svg class="ub-icon ub-icon-sm"><use href="{% if 'error' in message.tags or 'danger' in message.tags %}#ub-alert{% else %}#ub-check-circle{% endif %}"></use></svg>
       <span>{{ message }}</span>
     </div>
     {% endfor %}
@@ -213,108 +62,34 @@
 
   {% block body %}{% endblock %}
 
-  <!-- ═══ PWA FLOATING INSTALL BANNER ═══ -->
+  {% include 'partials/confirm_modal.html' %}
+
+  <!-- PWA Floating Install Banner -->
   <div id="pwaInstallBanner" class="pwa-install-banner" style="display:none">
     <div class="pwa-install-content">
-      <div class="pwa-app-icon">
-        <i class="fa-solid fa-droplet"></i>
+      <div class="ub-mark ub-mark-sm" aria-hidden="true">
+        <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
       </div>
       <div class="pwa-install-text">
-        <b>تثبيت تطبيق UNI BLOOD</b>
-        <small>تطبيق سريع، خفيف، ويعمل بدون إنترنت</small>
+        <b>{% bi 'تثبيت تطبيق UNI BLOOD' 'Install UNI BLOOD App' %}</b>
+        <small>{% bi 'وصول سريع لحالة التبرع والبطاقة الرقمية' 'Quick access to eligibility and donor pass' %}</small>
       </div>
     </div>
     <div class="pwa-install-actions">
-      <button id="pwaInstallBtn" class="btn-pwa-install">تثبيت التطبيق</button>
-      <button id="pwaDismissBtn" class="btn-pwa-dismiss" title="إغلاق">✕</button>
+      <button id="pwaInstallBtn" type="button" class="ub-btn ub-btn-primary ub-btn-sm">{% bi 'تثبيت' 'Install' %}</button>
+      <button id="pwaDismissBtn" type="button" class="ub-btn ub-btn-ghost ub-btn-icon" aria-label="{% bi 'إغلاق' 'Dismiss' %}">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg>
+      </button>
     </div>
   </div>
 
-  <!-- ═══ REAL-TIME NETWORK STATUS BANNER ═══ -->
-  <div id="networkStatusBanner" class="network-status-banner offline-hidden">
-    <i class="fa-solid fa-wifi-slash"></i>
-    <span>أنت الآن في وضع عدم الاتصال — يمكنك الاستمرار بتصفح البيانات المحفوظة</span>
+  <!-- Network Status Indicator -->
+  <div id="networkStatusBanner" class="network-status-banner offline-hidden" role="status">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-wifi-off"></use></svg>
+    <span>{% bi 'أنت الآن في وضع عدم الاتصال' 'You are currently offline' %}</span>
   </div>
 
-  <!-- ═══ IOS SAFARI INSTALL HELPER MODAL ═══ -->
-  <div id="iosInstallModal" class="ios-install-modal" style="display:none" onclick="if(event.target.id==='iosInstallModal')this.style.display='none'">
-    <div class="ios-install-card">
-      <div class="ios-header">
-        <div style="display:flex;align-items:center;gap:8px">
-          <i class="fa-brands fa-apple" style="font-size:22px;color:#e11d48"></i>
-          <h3>تثبيت UNI BLOOD على الآيفون</h3>
-        </div>
-        <button onclick="document.getElementById('iosInstallModal').style.display='none'" class="ios-close">✕</button>
-      </div>
-      <p style="font-size:12px;color:var(--muted);line-height:1.7;margin:4px 0 10px">لتثبيت التطبيق على الشاشة الرئيسية والتمتع بكامل التجربة التطبيقية:</p>
-      <ol class="ios-steps">
-        <li>اضغط على زر المشاركة <i class="fa-solid fa-arrow-up-from-bracket" style="color:#3b82f6;margin:0 4px"></i> في شريط سفاري السفلي.</li>
-        <li>مرر للأسفل في القائمة واختر <b>«إضافة إلى الشاشة الرئيسية»</b> (Add to Home Screen <i class="fa-solid fa-square-plus" style="color:#10b981;margin:0 4px"></i>).</li>
-        <li>اضغط <b>«إضافة»</b> (Add) أعلى اليمين. سيظهر التطبيق فوراً على شاشتك!</li>
-      </ol>
-    </div>
-  </div>
-
-  <!-- ═══ MOBILE BOTTOM NAVIGATION DOCK (APP-LIKE EXPERIENCE) ═══ -->
-  <nav class="mobile-bottom-bar" aria-label="شريط التنقل السريع">
-    {% if request.user.is_authenticated %}
-      {% if request.user.is_staff %}
-        <!-- Admin Dock -->
-        <a href="{% url 'admin_dashboard' %}" class="mobile-nav-item">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>المؤشرات</span>
-        </a>
-        <a href="{% url 'admin_dashboard' %}#donorsTable" class="mobile-nav-item">
-          <i class="fa-solid fa-users"></i>
-          <span>المتبرعون</span>
-        </a>
-        <a href="{% url 'admin_dashboard' %}#pendingSection" class="mobile-nav-item">
-          <i class="fa-solid fa-user-clock"></i>
-          <span>الطلبات</span>
-        </a>
-        <a href="/django-admin/" class="mobile-nav-item">
-          <i class="fa-solid fa-sliders"></i>
-          <span>الإدارة</span>
-        </a>
-        <a href="{% url 'profile' %}" class="mobile-nav-item">
-          <i class="fa-solid fa-circle-user"></i>
-          <span>حسابي</span>
-        </a>
-      {% else %}
-        <!-- Donor Dock -->
-        <a href="{% url 'dashboard' %}" class="mobile-nav-item">
-          <i class="fa-solid fa-heart-pulse"></i>
-          <span>الأهلية</span>
-        </a>
-        <a href="{% url 'dashboard' %}#donorInteractivePass" class="mobile-nav-item">
-          <i class="fa-solid fa-id-card"></i>
-          <span>بطاقتي</span>
-        </a>
-        <a href="{% url 'dashboard' %}#bloodCompatGuide" class="mobile-nav-item">
-          <i class="fa-solid fa-droplet"></i>
-          <span>التوافق</span>
-        </a>
-        <a href="{% url 'profile' %}" class="mobile-nav-item">
-          <i class="fa-solid fa-circle-user"></i>
-          <span>ملفي</span>
-        </a>
-      {% endif %}
-    {% else %}
-      <!-- Guest Dock -->
-      <a href="{% url 'login' %}" class="mobile-nav-item">
-        <i class="fa-solid fa-right-to-bracket"></i>
-        <span>دخول</span>
-      </a>
-      <a href="{% url 'register' %}" class="mobile-nav-item">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>تسجيل</span>
-      </a>
-      <a href="https://univ-ouargla.dz" target="_blank" rel="noopener" class="mobile-nav-item">
-        <i class="fa-solid fa-building-columns"></i>
-        <span>الجامعة</span>
-      </a>
-    {% endif %}
-  </nav>
+  {% block mobile_dock %}{% endblock %}
 
   <script src="{% static 'js/app.js' %}"></script>
   {% block scripts %}{% endblock %}

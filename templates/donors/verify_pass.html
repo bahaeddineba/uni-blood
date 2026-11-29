@@ -1,511 +1,225 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>التحقق الطبي من بطاقة المتبرع | UNI BLOOD</title>
-  <meta name="theme-color" content="#09090b">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" href="{% static 'img/favicon-32.png' %}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% extends 'base.html' %}
+{% load static ub_i18n %}
 
-  <style>
-    :root {
-      --v-bg: #09090b;
-      --v-surface: #111114;
-      --v-surface-2: #18181b;
-      --v-border: rgba(255, 255, 255, 0.08);
-      --v-ink: #fafafa;
-      --v-muted: #a1a1aa;
-      --v-dim: #71717a;
-      --v-crimson: #e11d48;
-      --v-green: #10b981;
-      --v-amber: #f59e0b;
-      --v-red: #ef4444;
-    }
+{% block title %}{% bi 'التحقق من بطاقة المتبرع | UNI BLOOD' 'Donor Pass Verification | UNI BLOOD' %}{% endblock %}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+{% block extra_head %}
+<meta name="robots" content="noindex, nofollow">
+<style>
+.verify-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  background:
+    radial-gradient(640px 360px at 50% -10%, rgba(90, 16, 37, 0.34) 0%, transparent 72%),
+    var(--bg-canvas);
+}
+.verify-wrap {
+  width: min(100%, 500px);
+}
+.verify-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.verify-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-overlay), var(--highlight-inset);
+}
+.verify-banner {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.verify-banner.is-success { background: var(--status-success-bg); }
+.verify-banner.is-warning { background: var(--status-warning-bg); }
+.verify-banner.is-danger { background: var(--status-danger-bg); }
+.verify-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.verify-body { padding: 22px; }
+.verify-tracks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+@media (max-width: 480px) {
+  .verify-tracks { grid-template-columns: 1fr; }
+}
+.verify-privacy {
+  border-top: 1px solid var(--border-hairline);
+  padding: 14px 22px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.6;
+}
+</style>
+{% endblock %}
 
-    body {
-      background:
-        radial-gradient(640px 380px at 50% -8%, rgba(225, 29, 72, 0.12) 0%, transparent 70%),
-        var(--v-bg);
-      color: var(--v-ink);
-      font-family: 'Alexandria', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .tnum {
-      font-family: 'Manrope', 'Alexandria', sans-serif;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .verify-wrap {
-      width: 100%;
-      max-width: 500px;
-    }
-
-    .verify-brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding: 0 4px;
-    }
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #e11d48, #9f1239);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-    }
-    .brand-lockup b {
-      font-family: 'Manrope', sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      display: block;
-      line-height: 1.1;
-    }
-    .brand-lockup small {
-      font-size: 10.5px;
-      color: var(--v-muted);
-    }
-    .scanner-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--v-muted);
-      background: var(--v-surface);
-      border: 1px solid var(--v-border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .scanner-tag i { color: #34d399; font-size: 10px; }
-
-    .verify-card {
-      background: var(--v-surface);
-      border: 1px solid var(--v-border);
-      border-radius: 20px;
-      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      overflow: hidden;
-    }
-
-    .status-banner {
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      border-bottom: 1px solid var(--v-border);
-    }
-    .status-banner.approved-ready {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.02));
-    }
-    .status-banner.approved-cooldown {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.02));
-    }
-    .status-banner.pending {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.02));
-    }
-    .status-banner.not-found {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.03));
-    }
-
-    .status-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-    .status-banner.approved-ready .status-icon { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); }
-    .status-banner.approved-cooldown .status-icon { background: rgba(239, 68, 68, 0.15); color: #fb7185; border: 1px solid rgba(239, 68, 68, 0.28); }
-    .status-banner.pending .status-icon { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.28); }
-    .status-banner.not-found .status-icon { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-
-    .status-meta h2 { font-size: 14.5px; font-weight: 800; line-height: 1.35; }
-    .status-meta p { font-size: 11px; color: var(--v-muted); margin-top: 2px; }
-
-    .card-body { padding: 22px; }
-
-    .donor-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--v-border);
-      margin-bottom: 18px;
-    }
-    .donor-full-name {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--v-ink);
-      margin-bottom: 6px;
-      word-break: break-word;
-    }
-    .donor-reg-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Manrope', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--v-muted);
-      background: var(--v-surface-2);
-      border: 1px solid var(--v-border);
-      padding: 4px 10px;
-      border-radius: 7px;
-    }
-    .blood-badge-large {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      background: linear-gradient(145deg, #e11d48 0%, #9f1239 100%);
-      color: #ffffff;
-      font-family: 'Manrope', sans-serif;
-      font-weight: 800;
-      font-size: 24px;
-      display: grid;
-      place-items: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -6px rgba(225, 29, 72, 0.5);
-      flex-shrink: 0;
-    }
-
-    .detail-grid {
-      display: grid;
-      gap: 9px;
-      background: var(--v-surface-2);
-      border: 1px solid var(--v-border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      font-size: 12px;
-    }
-    .detail-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--v-muted);
-    }
-    .detail-item i { width: 16px; color: #fb7185; text-align: center; font-size: 12.5px; }
-    .detail-item strong { color: var(--v-ink); font-weight: 700; }
-
-    .tracks-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 480px) { .tracks-grid { grid-template-columns: 1fr; } }
-
-    .track-box {
-      background: var(--v-surface-2);
-      border: 1px solid var(--v-border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .track-box.ready { border-color: rgba(16, 185, 129, 0.28); }
-    .track-box.cooldown { border-color: rgba(239, 68, 68, 0.25); }
-    .track-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-    .track-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--v-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .track-status-pill {
-      font-size: 10.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .track-box.ready .track-status-pill { color: #34d399; }
-    .track-box.cooldown .track-status-pill { color: #fb7185; }
-    .track-meta { font-size: 10.5px; color: var(--v-muted); }
-
-    .milestone-strip {
-      background: var(--v-surface-2);
-      border: 1px solid var(--v-border);
-      border-radius: 12px;
-      padding: 12px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .milestone-badge { display: flex; align-items: center; gap: 11px; }
-    .milestone-icon-box {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-    .milestone-name { font-size: 12.5px; font-weight: 800; }
-    .milestone-sub { font-size: 10px; color: var(--v-muted); }
-    .donations-pill {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--v-border);
-      color: var(--v-ink);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .privacy-notice {
-      background: rgba(255, 255, 255, 0.015);
-      border-top: 1px solid var(--v-border);
-      padding: 13px 22px;
-      font-size: 10.5px;
-      color: var(--v-muted);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      line-height: 1.55;
-    }
-    .privacy-notice i { color: #34d399; font-size: 13.5px; flex-shrink: 0; }
-
-    .verify-foot {
-      text-align: center;
-      margin-top: 18px;
-      font-size: 11px;
-      color: var(--v-dim);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
-    }
-    .verify-foot-time {
-      background: var(--v-surface);
-      border: 1px solid var(--v-border);
-      padding: 4px 10px;
-      border-radius: 7px;
-      font-size: 10.5px;
-      color: var(--v-muted);
-    }
-    .back-link {
-      color: #fb7185;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 11.5px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .back-link:hover { text-decoration: underline; }
-  </style>
-</head>
-<body>
-
+{% block body %}
+<main class="verify-shell">
   <div class="verify-wrap">
-    <div class="verify-brand">
-      <div class="brand-lockup">
-        <div class="brand-mark"><i class="fa-solid fa-droplet"></i></div>
+    <div class="verify-top">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="ub-mark ub-mark-sm"><svg class="ub-icon"><use href="#ub-logo-mark"></use></svg></div>
         <div>
-          <b>UNI BLOOD</b>
-          <small>جامعة قاصدي مرباح ورقلة</small>
+          <strong style="font-family:'Manrope',sans-serif;font-size:14.5px;display:block;line-height:1.1">UNI BLOOD</strong>
+          <small style="font-size:11px;color:var(--text-secondary)">{% bi 'التحقق الطبي من البطاقة' 'Medical Pass Verification' %}</small>
         </div>
       </div>
-      <div class="scanner-tag">
-        <i class="fa-solid fa-shield-halved"></i>
-        <span>بروتوكول الاستقبال الطبي</span>
-      </div>
+      {% include 'partials/utility_controls.html' %}
     </div>
 
     <div class="verify-card">
       {% if donor and donor.is_approved %}
         {% if donor.is_available %}
-        <div class="status-banner approved-ready">
-          <div class="status-icon"><i class="fa-solid fa-circle-check"></i></div>
-          <div class="status-meta">
-            <h2 style="color:#34d399">متبرع معتمد ومؤهل للتبرع فوراً</h2>
-            <p>الأهلية البيولوجية مستوفاة بالكامل لاستقبال التبرع بالدم أو الصفائح</p>
+        <div class="verify-banner is-success">
+          <div class="verify-icon-box" style="color:var(--status-success-text)"><svg class="ub-icon"><use href="#ub-check-circle"></use></svg></div>
+          <div>
+            <strong style="display:block;font-size:14.5px;color:var(--status-success-text)">{% bi 'متبرع معتمد ومؤهل للتبرع' 'Verified & Eligible Donor' %}</strong>
+            <small style="color:var(--text-secondary);font-size:11.5px">{% bi 'استوفى المدة المحددة في النظام، ويخضع للفحص السريري قبل السحب.' 'Waiting interval satisfied; final clinical check performed on-site.' %}</small>
+          </div>
+        </div>
+        {% elif donor.is_available_platelets %}
+        <div class="verify-banner is-warning">
+          <div class="verify-icon-box" style="color:var(--status-warning-text)"><svg class="ub-icon"><use href="#ub-clock"></use></svg></div>
+          <div>
+            <strong style="display:block;font-size:14.5px;color:var(--status-warning-text)">{% bi 'متبرع معتمد — مؤهل للصفائح فقط' 'Verified — Platelets Eligible Only' %}</strong>
+            <small style="color:var(--text-secondary);font-size:11.5px">{% bi 'في فترة راحة للدم الكامل، ومؤهل للتبرع بالصفائح الدموية.' 'Whole blood recovery active; eligible for platelet donation.' %}</small>
           </div>
         </div>
         {% else %}
-        <div class="status-banner approved-cooldown">
-          <div class="status-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
-          <div class="status-meta">
-            <h2 style="color:#fb7185">متبرع معتمد — في فترة تعافي بيولوجية</h2>
-            <p>يخضع لفترة الراحة الطبية الموصى بها قبل التبرع القادم</p>
+        <div class="verify-banner is-danger">
+          <div class="verify-icon-box" style="color:var(--status-danger-text)"><svg class="ub-icon"><use href="#ub-clock"></use></svg></div>
+          <div>
+            <strong style="display:block;font-size:14.5px;color:var(--status-danger-text)">{% bi 'متبرع معتمد — في فترة راحة بيولوجية' 'Verified — In Recovery Interval' %}</strong>
+            <small style="color:var(--text-secondary);font-size:11.5px">{% bi 'يرجى احترام الموعد المحدد للأهلية القادمة لحماية صحة المتبرع.' 'Recovery cooldown active to safeguard donor health.' %}</small>
           </div>
         </div>
         {% endif %}
 
-        <div class="card-body">
-          <div class="donor-hero">
-            <div style="flex:1;min-width:0">
-              <h2 class="donor-full-name">{{ donor.user.get_full_name|default:donor.user.username }}</h2>
-              <div class="donor-reg-pill">
-                <i class="fa-solid fa-id-badge" style="color:#fb7185"></i>
-                <span>REG ID: {{ donor.registration_number }}</span>
-              </div>
+        <div class="verify-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--border-hairline)">
+            <div style="min-width:0">
+              <h1 dir="auto" style="margin:0 0 6px;font-size:18px;font-weight:800">{{ donor.user.get_full_name|default:donor.user.username }}</h1>
+              <span class="ub-badge ub-badge-neutral tnum ltr-inline">REG ID: {{ donor.registration_number }}</span>
             </div>
-            <div class="blood-badge-large" title="زمرة الدم الرسمية">
-              {{ donor.blood_group }}
-            </div>
+            <div class="ub-blood-pill" style="font-size:22px;padding:12px 16px;border-radius:14px">{{ donor.blood_group }}</div>
           </div>
 
-          <div class="detail-grid">
-            <div class="detail-item">
-              <i class="fa-solid fa-graduation-cap"></i>
-              <span>الكلية: <strong>{{ donor.faculty.name|default:"غير محدد" }}</strong></span>
-            </div>
-            <div class="detail-item">
-              <i class="fa-solid fa-building-columns"></i>
-              <span>القطب الجامعي: <strong>{{ donor.campus.name|default:"غير محدد" }}</strong></span>
-            </div>
-            <div class="detail-item">
-              <i class="fa-solid fa-landmark"></i>
-              <span>المؤسسة: <strong>{{ donor.university.name|default:"جامعة قاصدي مرباح ورقلة" }}</strong></span>
-            </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:13px 15px;margin-bottom:16px;display:grid;gap:8px;font-size:12.5px">
+            <div style="display:flex;align-items:center;gap:8px;color:var(--text-secondary)"><svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-graduation"></use></svg> <span>{% bi 'الكلية:' 'Faculty:' %} <strong style="color:var(--text-primary)">{{ donor.faculty.name|inst_name:ub_lang }}</strong></span></div>
+            <div style="display:flex;align-items:center;gap:8px;color:var(--text-secondary)"><svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-map-pin"></use></svg> <span>{% bi 'القطب:' 'Campus:' %} <strong style="color:var(--text-primary)">{{ donor.campus.name|inst_name:ub_lang }}</strong></span></div>
+            <div style="display:flex;align-items:center;gap:8px;color:var(--text-secondary)"><svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-building"></use></svg> <span>{% bi 'الجامعة:' 'University:' %} <strong style="color:var(--text-primary)">{{ donor.university.name|inst_name:ub_lang }}</strong></span></div>
           </div>
 
-          <div class="tracks-grid">
-            <div class="track-box {% if donor.is_available %}ready{% else %}cooldown{% endif %}">
-              <div class="track-head">
-                <span class="track-title"><i class="fa-solid fa-droplet" style="color:#fb7185"></i> التبرع بالدم</span>
-                <span class="track-status-pill">
-                  {% if donor.is_available %}
-                    <i class="fa-solid fa-circle-check"></i> مؤهل الآن
-                  {% else %}
-                    <i class="fa-solid fa-hourglass-half"></i> فترة راحة
-                  {% endif %}
+          <div class="verify-tracks">
+            <div style="background:var(--bg-elevated);border:1px solid {% if donor.is_available %}var(--status-success-border){% else %}var(--status-danger-border){% endif %};border-radius:12px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px">
+                <span>{% bi 'الدم الكامل' 'Whole Blood' %}</span>
+                <span style="color:{% if donor.is_available %}var(--status-success-text){% else %}var(--status-danger-text){% endif %}">
+                  {% if donor.is_available %}{% bi 'مؤهل' 'Eligible' %}{% else %}{% bi 'راحة' 'Cooldown' %}{% endif %}
                 </span>
               </div>
-              <div class="track-meta">
-                {% if donor.is_available %}
-                  جاهز للتبرع بـ 450 مل كاملة
-                {% else %}
-                  متبقي {{ donor.days_until_eligible }} يوم
-                {% endif %}
-              </div>
+              <small class="tnum" style="color:var(--text-muted);font-size:11px">
+                {% if donor.is_available %}{% bi 'جاهز للتبرع' 'Interval complete' %}{% else %}{% bi 'متبقي' 'Left:' %} {{ donor.days_until_eligible }} {% bi 'يوم' 'd' %}{% endif %}
+              </small>
             </div>
 
-            <div class="track-box {% if donor.is_available_platelets %}ready{% else %}cooldown{% endif %}">
-              <div class="track-head">
-                <span class="track-title"><i class="fa-solid fa-vial" style="color:#fbbf24"></i> الصفائح الدموية</span>
-                <span class="track-status-pill" {% if donor.is_available_platelets %}style="color:#fbbf24"{% endif %}>
-                  {% if donor.is_available_platelets %}
-                    <i class="fa-solid fa-circle-check"></i> مؤهل الآن
-                  {% else %}
-                    <i class="fa-solid fa-hourglass-half"></i> فترة راحة
-                  {% endif %}
+            <div style="background:var(--bg-elevated);border:1px solid {% if donor.is_available_platelets %}var(--status-warning-border){% else %}var(--status-danger-border){% endif %};border-radius:12px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px">
+                <span>{% bi 'الصفائح' 'Platelets' %}</span>
+                <span style="color:{% if donor.is_available_platelets %}var(--status-warning-text){% else %}var(--status-danger-text){% endif %}">
+                  {% if donor.is_available_platelets %}{% bi 'مؤهل' 'Eligible' %}{% else %}{% bi 'راحة' 'Cooldown' %}{% endif %}
                 </span>
               </div>
-              <div class="track-meta">
-                {% if donor.is_available_platelets %}
-                  جاهز لفصادة الصفائح
-                {% else %}
-                  متبقي {{ donor.days_until_platelets_eligible }} يوم
-                {% endif %}
-              </div>
+              <small class="tnum" style="color:var(--text-muted);font-size:11px">
+                {% if donor.is_available_platelets %}{% bi 'جاهز للفصادة' 'Interval complete' %}{% else %}{% bi 'متبقي' 'Left:' %} {{ donor.days_until_platelets_eligible }} {% bi 'يوم' 'd' %}{% endif %}
+              </small>
             </div>
           </div>
 
-          <div class="milestone-strip">
-            <div class="milestone-badge">
-              <div class="milestone-icon-box" style="background:{{ donor.milestone.bg_color }};color:{{ donor.milestone.color }};border:1px solid {{ donor.milestone.border_color }}">
-                <i class="{{ donor.milestone.badge_icon }}"></i>
-              </div>
-              <div>
-                <div class="milestone-name" style="color:{{ donor.milestone.color }}">{{ donor.milestone.name }}</div>
-                <div class="milestone-sub">{{ donor.milestone.tier_title }}</div>
-              </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:12px 14px">
+            <div>
+              <strong style="display:block;font-size:12.5px;color:{{ donor_milestone.color }}">{{ donor_milestone.name }}</strong>
+              <small style="color:var(--text-muted);font-size:11px">{{ donor_milestone.desc }}</small>
             </div>
-            <div class="donations-pill tnum">
-              {{ donor.donations.count }} تبرعات
-            </div>
+            <span class="ub-badge ub-badge-neutral tnum">{{ donor.donations.count }} {% bi 'تبرع' 'donations' %}</span>
           </div>
         </div>
 
-        <div class="privacy-notice">
-          <i class="fa-solid fa-shield-halved"></i>
+        <div class="verify-privacy">
+          <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-shield"></use></svg>
+          <span>{% bi 'تم إخفاء رقم الهاتف والبريد الإلكتروني تلقائياً التزاماً بخصوصية الطلبة.' 'Phone number and email are intentionally hidden to protect donor privacy.' %}</span>
+        </div>
+
+      {% elif donor and donor.verification_status == 'PENDING' %}
+        <div class="verify-banner is-warning">
+          <div class="verify-icon-box" style="color:var(--status-warning-text)"><svg class="ub-icon"><use href="#ub-clock"></use></svg></div>
           <div>
-            <b>بيانات طبية محمية:</b> تم حجب رقم الهاتف والبريد الإلكتروني تلقائياً التزاماً ببروتوكول خصوصية الطلبة.
+            <strong style="display:block;font-size:14.5px;color:var(--status-warning-text)">{% bi 'الملف قيد المراجعة الإدارية' 'Application Pending Review' %}</strong>
+            <small style="color:var(--text-secondary);font-size:11.5px">{% bi 'بانتظار اعتماد المشرف الطبي قبل التفعيل.' 'Awaiting medical staff approval before activation.' %}</small>
           </div>
+        </div>
+        <div class="verify-body" style="text-align:center;padding:30px 22px">
+          <h2 dir="auto" style="margin:0 0 6px;font-size:17px">{{ donor.user.get_full_name|default:donor.user.username }}</h2>
+          <div class="tnum ltr-inline" style="font-size:12px;color:var(--text-secondary)">REG ID: {{ donor.registration_number }} &bull; {{ donor.blood_group }}</div>
         </div>
 
-      {% elif donor and not donor.is_approved %}
-        <div class="status-banner pending">
-          <div class="status-icon"><i class="fa-solid fa-hourglass-half"></i></div>
-          <div class="status-meta">
-            <h2 style="color:#fbbf24">ملف المتبرع قيد المراجعة الطبية</h2>
-            <p>مسجل في النظام وبانتظار الاعتماد النهائي من إدارة بنك الدم</p>
+      {% elif donor %}
+        <div class="verify-banner is-danger">
+          <div class="verify-icon-box" style="color:var(--status-danger-text)"><svg class="ub-icon"><use href="#ub-alert"></use></svg></div>
+          <div>
+            <strong style="display:block;font-size:14.5px;color:var(--status-danger-text)">{% bi 'بطاقة غير صالحة للاستخدام' 'Credential Inactive' %} ({{ donor_status_label }})</strong>
+            <small style="color:var(--text-secondary);font-size:11.5px">{% bi 'هذا الحساب غير معتمد حالياً للتبرع في المنظومة.' 'This donor profile is currently not approved in the registry.' %}</small>
           </div>
         </div>
-        <div class="card-body" style="text-align:center;padding:34px 20px">
-          <h2 style="font-size:17px;font-weight:800;margin-bottom:6px">{{ donor.user.get_full_name|default:donor.user.username }}</h2>
-          <p class="tnum" style="color:var(--v-muted);font-size:12px">رقم القيد: {{ donor.registration_number }} &bull; الفصيلة: {{ donor.blood_group }}</p>
-          <p style="margin-top:14px;font-size:11.5px;color:var(--v-muted)">يرجى مراجعة المشرف الطبي لاعتماد الملف وتفعيل الأهلية.</p>
+        <div class="verify-body" style="text-align:center;padding:30px 22px">
+          <div class="tnum ltr-inline" style="font-size:12.5px;color:var(--text-secondary)">REG ID: {{ donor.registration_number }}</div>
         </div>
 
       {% else %}
-        <div class="status-banner not-found">
-          <div class="status-icon"><i class="fa-solid fa-circle-xmark"></i></div>
-          <div class="status-meta">
-            <h2 style="color:#f87171">تعذر التحقق من الهوية الطبية</h2>
-            <p>لا يوجد متبرع مسجل برقم القيد المدخل في قاعدة بيانات الجامعة</p>
+        <div class="verify-banner is-danger">
+          <div class="verify-icon-box" style="color:var(--status-danger-text)"><svg class="ub-icon"><use href="#ub-x"></use></svg></div>
+          <div>
+            <strong style="display:block;font-size:14.5px;color:var(--status-danger-text)">{% bi 'البطاقة غير موجودة' 'Verification Record Not Found' %}</strong>
+            <small style="color:var(--text-secondary);font-size:11.5px">{% bi 'لا يوجد متبرع مسجل برقم القيد المفحوص.' 'No donor matches the scanned registration identifier.' %}</small>
           </div>
         </div>
-        <div class="card-body" style="text-align:center;padding:36px 20px">
-          <div style="font-size:12px;color:var(--v-muted);margin-bottom:10px">
-            رقم القيد المفحوص: <code class="tnum" style="color:#fb7185;background:rgba(239,68,68,0.1);padding:3px 8px;border-radius:6px">{{ reg_number }}</code>
-          </div>
-          <p style="font-size:11.5px;color:var(--v-muted);max-width:340px;margin:0 auto">
-            تأكد من مسح الرمز الأصلي المطبوع على البطاقة الرقمية أو تواصل مع إدارة بنك الدم الجامعي.
-          </p>
+        <div class="verify-body" style="text-align:center;padding:30px 22px">
+          <code class="tnum ltr-inline" style="background:var(--crimson-soft);color:var(--rose-accent);padding:4px 10px;border-radius:8px;font-size:12.5px">{{ reg_number }}</code>
         </div>
       {% endif %}
     </div>
 
-    <div class="verify-foot">
-      <span>المركز الاستشفائي الجامعي — جامعة قاصدي مرباح ورقلة</span>
-      <div class="verify-foot-time tnum">
-        <i class="fa-regular fa-clock" style="margin-left:4px"></i>
-        تاريخ الفحص: {{ now|date:"Y/m/d H:i:s" }}
-      </div>
-      <a href="/" class="back-link">
-        <i class="fa-solid fa-arrow-right"></i> العودة إلى منصة بنك الدم
+    <div style="text-align:center;margin-top:18px;font-size:11.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:8px;align-items:center">
+      <span class="tnum ltr-inline">{{ now|date:"Y/m/d H:i:s" }}</span>
+      <a href="{% url 'login' %}" class="auth-link-accent" style="display:inline-flex;align-items:center;gap:6px">
+        <svg class="ub-icon ub-icon-sm dir-flip"><use href="#ub-arrow-right"></use></svg>
+        <span>{% bi 'الانتقال إلى منصة UNI BLOOD' 'Go to UNI BLOOD Portal' %}</span>
       </a>
     </div>
   </div>
-
-</body>
-</html>
+</main>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% load ub_i18n %}
+<aside class="brand-panel" dir="{{ ub_dir }}">
+  <div class="brand-panel-grid" aria-hidden="true"></div>
+
+  <div class="brand-panel-header">
+    <div class="brand-lockup">
+      <div class="ub-mark" aria-hidden="true">
+        <svg class="ub-icon ub-icon-lg"><use href="#ub-logo-mark"></use></svg>
+      </div>
+      <div class="brand-wordmark">
+        <strong>UNI BLOOD</strong>
+        <span>{% bi 'جامعة قاصدي مرباح • ورقلة' 'Kasdi Merbah University • Ouargla' %}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="brand-hero">
+    {% if mode == 'register' %}
+      <div class="brand-eyebrow">
+        <span class="brand-eyebrow-dot" aria-hidden="true"></span>
+        <span>{% bi 'التسجيل الموثق في الشبكة الجامعية' 'Verified University Registry' %}</span>
+      </div>
+      <h1>
+        {% bi 'انضم لسجل' 'Join the campus' %}<br>
+        {% bi 'العطاء' 'lifesaving' %} <span class="accent">{% bi 'الجامعي.' 'network.' %}</span>
+      </h1>
+      <p class="brand-hero-desc">
+        {% bi 'بياناتك محفوظة بسرية تامة داخل المنظومة الجامعية، ولا تُستخدم وسيلة الاتصال إلا عند الاحتياج الطبي لزمرتك.' 'Your profile is kept confidential within the university network and used strictly for verified blood or platelet outreach.' %}
+      </p>
+      <div class="brand-steps">
+        <div class="brand-step">
+          <span class="brand-step-num">1</span>
+          <div>
+            <b>{% bi 'البيانات الأكاديمية والطبية' 'Academic & blood profile' %}</b>
+            <small>{% bi 'إدخال الانتماء الجامعي ورقم القيد وزمرة الدم.' 'Enter your campus, faculty, registration ID, and blood group.' %}</small>
+          </div>
+        </div>
+        <div class="brand-step">
+          <span class="brand-step-num">2</span>
+          <div>
+            <b>{% bi 'مراجعة واعتماد الملف' 'Administrative review' %}</b>
+            <small>{% bi 'يتحقق فريق الإدارة من بيانات الطلبة قبل التفعيل.' 'University medical staff review and approve your profile.' %}</small>
+          </div>
+        </div>
+        <div class="brand-step">
+          <span class="brand-step-num">3</span>
+          <div>
+            <b>{% bi 'إتاحة البطاقة الرقمية' 'Digital donor pass' %}</b>
+            <small>{% bi 'بطاقة تحقق برمز QR وتتبع آلي لأهلية التبرع.' 'Unlock your QR verification pass and automated eligibility tracking.' %}</small>
+          </div>
+        </div>
+      </div>
+
+    {% elif mode == 'reset' %}
+      <div class="brand-eyebrow">
+        <span class="brand-eyebrow-dot" aria-hidden="true"></span>
+        <span>{% bi 'أمان الحساب الجامعي' 'Account Recovery' %}</span>
+      </div>
+      <h1>
+        {% bi 'استعادة آمنة' 'Secure access' %}<br>
+        {% bi 'لوصول' 'back to your' %} <span class="accent">{% bi 'حسابك.' 'account.' %}</span>
+      </h1>
+      <p class="brand-hero-desc">
+        {% bi 'يولّد النظام رمز استعادة مشفر صالحاً لمدة محدودة ويُستخدم لمرة واحدة فقط لضمان حماية بيانات المتبرعين.' 'Recovery links use single-use cryptographic tokens with limited expiration to keep your donor records protected.' %}
+      </p>
+
+    {% else %}
+      <div class="brand-eyebrow">
+        <span class="brand-eyebrow-dot" aria-hidden="true"></span>
+        <span>{% bi 'الشبكة الطبية الجامعية للتبرع بالدم' 'University Medical Blood Network' %}</span>
+      </div>
+      <h1>
+        {% bi 'كل قطرة دم' 'Every drop' %}<br>
+        {% bi 'تمنح' 'grants a' %} <span class="accent">{% bi 'حياةً جديدة.' 'new life.' %}</span>
+      </h1>
+      <p class="brand-hero-desc">
+        {% bi 'منصة جامعية متكاملة تربط المتطوعين بمصالح حقن الدم الاستشفائية في ورقلة، مع متابعة دقيقة للأهلية وبطاقة تحقق رقمية.' 'A dedicated university platform connecting student donors with blood transfusion services in Ouargla through verified QR credentials and eligibility tracking.' %}
+      </p>
+      <div class="brand-pillars">
+        <div class="brand-pillar">
+          <span class="brand-pillar-ic"><svg class="ub-icon ub-icon-sm"><use href="#ub-qr"></use></svg></span>
+          <b>{% bi 'بطاقة QR موثقة' 'Verified QR Pass' %}</b>
+          <small>{% bi 'تحقق سريع بالمركز' 'Instant center check' %}</small>
+        </div>
+        <div class="brand-pillar">
+          <span class="brand-pillar-ic"><svg class="ub-icon ub-icon-sm"><use href="#ub-activity"></use></svg></span>
+          <b>{% bi 'تتبع الأهلية' 'Recovery Tracking' %}</b>
+          <small>{% bi 'فترات راحة آمنة' 'Automated intervals' %}</small>
+        </div>
+        <div class="brand-pillar">
+          <span class="brand-pillar-ic"><svg class="ub-icon ub-icon-sm"><use href="#ub-shield"></use></svg></span>
+          <b>{% bi 'خصوصية محمية' 'Protected Data' %}</b>
+          <small>{% bi 'بيانات اتصال مصانة' 'Zero public exposure' %}</small>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="brand-bottom">
+    <div class="brand-ecg-wrap" aria-hidden="true">
+      <svg class="brand-ecg-svg" viewBox="0 0 880 64" preserveAspectRatio="none">
+        <path class="ecg-trace-base" d="M0,34 L210,34 L228,34 L238,24 L248,40 L262,10 L276,54 L290,26 L302,34 L540,34 L558,34 L568,24 L578,40 L592,10 L606,54 L620,26 L632,34 L880,34"/>
+        <path class="ecg-trace-pulse" d="M0,34 L210,34 L228,34 L238,24 L248,40 L262,10 L276,54 L290,26 L302,34 L540,34 L558,34 L568,24 L578,40 L592,10 L606,54 L620,26 L632,34 L880,34"/>
+      </svg>
+    </div>
+    <div class="brand-footer">
+      <span>{% bi '«ومن أحياها فكأنما أحيا الناس جميعاً»' 'Serving university hospitals with dignity and care' %}</span>
+      <span class="tnum" style="opacity:0.75">UKMO &bull; Ouargla</span>
+    </div>
+  </div>
+</aside>

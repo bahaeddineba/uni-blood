@@ -6,6 +6,7 @@ from core import views
 
 urlpatterns = [
     path('django-admin/', admin.site.urls),
+    path('language/', views.switch_language, name='switch_language'),
     path('', lambda request: redirect('login'), name='home'),
     path('register/', views.register, name='register'),
     path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),

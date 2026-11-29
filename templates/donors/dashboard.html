@@ -1,1348 +1,938 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ub_i18n %}
 
-{% block title %}بوابة المتبرع | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+{% block title %}{% bi 'بوابة المتبرع | UNI BLOOD' 'Donor Workspace | UNI BLOOD' %}{% endblock %}
+{% block body_class %}has-workspace-dock{% endblock %}
 
-{% block extra_head %}
-<style>
-body {
-  background: var(--ub-bg);
-  color: var(--ub-ink);
-  min-height: 100vh;
-}
-
-.portal-shell {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 28px 24px 96px;
-  position: relative;
-}
-
-.portal-ambient {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 1120px;
-  height: 400px;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse at 50% -10%, rgba(225, 29, 72, 0.11) 0%, transparent 70%);
-}
-
-/* ═══════════════ 1. HEADER BAR ═══════════════ */
-.portal-header {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 20px;
-  margin-bottom: 24px;
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 16px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-  flex-wrap: wrap;
-}
-
-.header-profile { display: flex; align-items: center; gap: 14px; }
-.header-avatar {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e11d48, #9f1239);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font: 800 18px/1 'Manrope', sans-serif;
-  flex-shrink: 0;
-}
-.header-avatar .online-dot {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid var(--ub-surface);
-}
-.online-dot.green { background: #10b981; }
-.online-dot.red { background: #ef4444; }
-.online-dot.amber { background: #f59e0b; }
-
-.header-name {
-  font-size: 16px;
-  font-weight: 800;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.header-badge {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 99px;
-  background: var(--ub-emerald-soft);
-  color: var(--ub-emerald-text);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.header-sub {
-  margin: 3px 0 0;
-  font-size: 11.5px;
-  color: var(--ub-ink-2);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-.btn-g {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  color: var(--ub-ink);
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  text-decoration: none;
-  font-family: inherit;
-  transition: all 0.16s ease;
-}
-.btn-g:hover { border-color: var(--ub-border-strong); transform: translateY(-1px); }
-.btn-g.btn-g-icon { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; }
-.btn-g.btn-g-award {
-  background: var(--ub-amber-soft);
-  border-color: rgba(245, 158, 11, 0.28);
-  color: var(--ub-amber-text);
-}
-
-/* ═══════════════ 2. STATUS HERO ═══════════════ */
-.status-hero {
-  position: relative;
-  z-index: 2;
-  border-radius: 20px;
-  padding: 34px 28px;
-  margin-bottom: 22px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: #fff;
-}
-.status-hero.st-green {
-  background: radial-gradient(120% 140% at 50% 0%, #065f46 0%, #043d2e 55%, #061c16 100%);
-  border-color: rgba(52, 211, 153, 0.28);
-}
-.status-hero.st-platelets {
-  background: radial-gradient(120% 140% at 50% 0%, #78350f 0%, #451a03 55%, #1c0c02 100%);
-  border-color: rgba(251, 191, 36, 0.28);
-}
-.status-hero.st-red {
-  background: radial-gradient(120% 140% at 50% 0%, #881337 0%, #4c0519 55%, #19040b 100%);
-  border-color: rgba(244, 63, 94, 0.28);
-}
-.status-hero.st-amber {
-  background: radial-gradient(120% 140% at 50% 0%, #3f3f46 0%, #18181b 70%, #09090b 100%);
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.hero-ecg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 76px;
-  opacity: 0.12;
-  pointer-events: none;
-}
-
-.hero-center { position: relative; z-index: 2; text-align: center; max-width: 660px; margin: 0 auto; }
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  margin-bottom: 14px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(8px);
-}
-.pulse-dot { width: 7px; height: 7px; border-radius: 50%; }
-.st-green .pulse-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
-.st-platelets .pulse-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
-.st-red .pulse-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
-.st-amber .pulse-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-
-.hero-title { font-size: clamp(21px, 2.8vw, 28px); font-weight: 800; margin: 0 0 10px; letter-spacing: -0.4px; }
-.hero-desc { font-size: 13px; line-height: 1.9; opacity: 0.88; margin: 0 auto; max-width: 580px; }
-
-.hero-track-chips {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 18px;
-  flex-wrap: wrap;
-}
-.hero-track-chip {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.cd-gauge { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.cd-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 480px; }
-.cd-chip {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  padding: 12px 8px;
-  text-align: center;
-}
-.cd-chip strong { font: 800 20px/1.1 'Manrope', sans-serif; display: block; color: #fff; }
-.cd-chip small { font-size: 10px; opacity: 0.8; display: block; margin-top: 4px; }
-.cd-bar-track { width: 100%; max-width: 480px; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 99px; overflow: hidden; }
-.cd-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10b981, #34d399); }
-
-/* ═══════════════ 3. METRIC TILES (4 BALANCED CARDS) ═══════════════ */
-.metrics-grid {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 22px;
-}
-.m-tile {
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-  transition: border-color 0.18s ease, transform 0.18s ease;
-}
-.m-tile:hover { border-color: var(--ub-border-strong); transform: translateY(-2px); }
-.m-tile-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.m-tile-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-}
-.m-tile-icon.ic-ruby { background: var(--ub-crimson-soft); color: var(--ub-crimson-text); }
-.m-tile-icon.ic-amber { background: var(--ub-amber-soft); color: var(--ub-amber-text); }
-.m-tile-icon.ic-green { background: var(--ub-emerald-soft); color: var(--ub-emerald-text); }
-.m-tile-tag {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 7px;
-  color: var(--ub-ink-2);
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-}
-.m-tile-val {
-  font: 800 28px/1.1 'Manrope', sans-serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.5px;
-  margin-bottom: 6px;
-  color: var(--ub-ink);
-}
-.m-tile-val span { font-size: 13px; font-weight: 600; color: var(--ub-ink-2); font-family: 'Alexandria', sans-serif; }
-.m-tile-label { font-size: 12px; font-weight: 700; margin-bottom: 2px; color: var(--ub-ink); }
-.m-tile-sub { font-size: 10.5px; color: var(--ub-ink-3); }
-
-/* ═══════════════ 4. TWIN-COLUMN PANELS ═══════════════ */
-.twin-grid {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-.panel-card {
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 16px;
-  padding: 22px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.panel-title-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--ub-border);
-}
-.panel-title-bar h2 { font-size: 14px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
-
-.compat-zone { display: flex; flex-direction: column; gap: 10px; }
-.compat-block {
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  border-radius: 12px;
-  padding: 13px;
-}
-.compat-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 9px;
-}
-.compat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.bp {
-  font: 800 11.5px/1 'Manrope', sans-serif;
-  padding: 5px 10px;
-  border-radius: 7px;
-  display: inline-block;
-}
-.bp.bp-give { background: var(--ub-emerald-soft); color: var(--ub-emerald-text); border: 1px solid rgba(16, 185, 129, 0.26); }
-.bp.bp-receive { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.28); }
-.bp.bp-amber { background: var(--ub-amber-soft); color: var(--ub-amber-text); border: 1px solid rgba(245, 158, 11, 0.28); }
-
-.checklist { display: flex; flex-direction: column; gap: 8px; }
-.ck-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 13px;
-  border-radius: 10px;
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.16s ease;
-}
-.ck-row.ck-on { border-color: rgba(16, 185, 129, 0.3); }
-.ck-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #10b981; cursor: pointer; flex-shrink: 0; }
-.panel-note { margin-top: 14px; font-size: 10.5px; color: var(--ub-ink-3); display: flex; align-items: center; gap: 6px; }
-
-/* ═══════════════ 5. CREDENTIAL & 3D PASS ═══════════════ */
-.cred-section {
-  position: relative;
-  z-index: 2;
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 18px;
-  padding: 26px;
-  margin-bottom: 22px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-}
-.cred-section-title {
-  font-size: 16px;
-  font-weight: 800;
-  margin: 0 0 22px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--ub-border);
-}
-.cred-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; }
-
-.pass-viewport { perspective: 1200px; width: 100%; max-width: 420px; margin: 0 auto; }
-.holo-pass {
-  position: relative;
-  aspect-ratio: 1.586;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(225, 29, 72, 0.32) 0%, transparent 55%),
-    linear-gradient(140deg, #18181b 0%, #111114 48%, #2d0a15 100%);
-  color: #fff;
-  padding: 22px 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transform-style: preserve-3d;
-  transition: transform 0.16s ease-out, box-shadow 0.25s ease;
-}
-.holo-pass::before {
-  content: '';
-  position: absolute;
-  inset: -40%;
-  background: linear-gradient(118deg, transparent 42%, rgba(255, 255, 255, 0.09) 49%, transparent 56%);
-  pointer-events: none;
-}
-
-.pass-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
-.pass-brand-block { display: flex; align-items: center; gap: 9px; }
-.pass-brand-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: #e11d48;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-}
-.pass-brand-block b { font: 800 12.5px/1.1 'Manrope', sans-serif; display: block; }
-.pass-brand-block small { font: 600 9px/1 'Alexandria', sans-serif; opacity: 0.78; display: block; margin-top: 2px; }
-
-.pass-blood-badge {
-  font: 800 20px/1 'Manrope', sans-serif;
-  background: linear-gradient(145deg, #e11d48, #9f1239);
-  padding: 6px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-}
-
-.pass-body { position: relative; z-index: 2; margin: 10px 0; }
-.pass-chip {
-  width: 34px;
-  height: 24px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #d4af37, #f6e27a, #9a7209);
-  margin-bottom: 10px;
-}
-.pass-name { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
-.pass-reg { font: 600 10.5px/1 'Manrope', monospace; letter-spacing: 1px; opacity: 0.75; margin-top: 4px; }
-
-.pass-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 10px;
-  position: relative;
-  z-index: 2;
-}
-.pass-meta-col small { font-size: 9.5px; color: rgba(255, 255, 255, 0.76); display: block; }
-.pass-qr {
-  width: 46px;
-  height: 46px;
-  background: #fff;
-  border-radius: 7px;
-  padding: 3px;
-  display: grid;
-  place-items: center;
-}
-.pass-qr svg { width: 100%; height: 100%; }
-
-.cred-info h3 { font-size: 17px; font-weight: 800; margin: 0 0 8px; }
-.cred-info p { font-size: 12.5px; color: var(--ub-ink-2); line-height: 1.85; margin-bottom: 16px; }
-.cred-checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-.cred-check { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ub-ink); }
-.cred-check i { color: var(--ub-emerald-text); font-size: 13px; }
-
-.btn-solid {
-  border: none;
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: inherit;
-  transition: all 0.16s ease;
-}
-.btn-solid.btn-ruby {
-  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px -4px rgba(225, 29, 72, 0.45);
-}
-.btn-solid.btn-amber {
-  background: var(--ub-amber-soft);
-  color: var(--ub-amber-text);
-  border: 1px solid rgba(245, 158, 11, 0.28);
-}
-
-/* ═══════════════ 6. HISTORY & NOTIFICATIONS ═══════════════ */
-.history-section, .notif-section {
-  position: relative;
-  z-index: 2;
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border);
-  border-radius: 16px;
-  padding: 22px;
-  margin-bottom: 22px;
-  box-shadow: var(--ub-shadow), var(--ub-specular);
-}
-.history-head, .notif-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--ub-border);
-}
-.history-head h2, .notif-head h2 { font-size: 15px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
-.history-count {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 8px;
-  background: var(--ub-surface-2);
-  border: 1px solid var(--ub-border);
-  color: var(--ub-ink-2);
-}
-
-.history-table { width: 100%; border-collapse: collapse; text-align: right; }
-.history-table th {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--ub-border);
-}
-.history-table td { font-size: 12px; padding: 12px; border-bottom: 1px solid var(--ub-hairline); }
-.history-table tr:last-child td { border-bottom: none; }
-
-.badge-confirmed {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: var(--ub-emerald-soft);
-  color: var(--ub-emerald-text);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-}
-
-.notif-item { display: flex; align-items: flex-start; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--ub-hairline); }
-.notif-item:last-child { border-bottom: none; }
-.notif-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--ub-crimson-soft);
-  color: var(--ub-crimson-text);
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-.notif-body b { font-size: 12.5px; font-weight: 700; display: block; margin-bottom: 2px; }
-.notif-body p { font-size: 11.5px; color: var(--ub-ink-2); margin: 0 0 3px; line-height: 1.65; }
-.notif-body small { font-size: 10px; color: var(--ub-ink-3); }
-
-.portal-footer {
-  text-align: center;
-  padding: 20px 0;
-  font-size: 11px;
-  color: var(--ub-ink-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-
-.cert-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.76);
-  backdrop-filter: blur(8px);
-  z-index: 99999;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.cert-modal.active { display: flex; }
-
-.cert-sheet {
-  background: #fff;
-  max-width: 660px;
-  width: 100%;
-  border-radius: 16px;
-  border: 8px solid #8f1428;
-  padding: 40px 44px;
-  position: relative;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-  color: #18181b;
-}
-.cert-seal {
-  position: absolute;
-  left: 44px;
-  bottom: 40px;
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  border: 2px dashed #8f1428;
-  display: grid;
-  place-items: center;
-  color: #8f1428;
-  font-size: 24px;
-  transform: rotate(-15deg);
-}
-
-@media print {
-  body * { visibility: hidden !important; }
-  .cert-sheet, .cert-sheet * { visibility: visible !important; }
-  .cert-sheet { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; border-width: 5px !important; }
-  .no-print { display: none !important; }
-}
-
-@media (max-width: 960px) {
-  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-  .cred-grid, .twin-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 600px) {
-  .portal-shell { padding: 18px 14px 86px; }
-  .portal-header { flex-direction: column; align-items: stretch; }
-  .metrics-grid { grid-template-columns: 1fr; }
-  .cd-chips { grid-template-columns: 1fr; }
-}
-</style>
+{% block page_css %}
+<link rel="stylesheet" href="{% static 'css/workspace.css' %}">
 {% endblock %}
 
 {% block body %}
-<div class="portal-shell">
-  <div class="portal-ambient"></div>
+<div class="ws-shell">
+  <div class="ws-ambient" aria-hidden="true"></div>
 
-  <!-- ═══ 1. HEADER ═══ -->
-  <header class="portal-header">
-    <div class="header-profile">
-      <div class="header-avatar">
-        {{ request.user.first_name|first|default:request.user.username|first|upper }}
-        <span class="online-dot {{ profile.status_color }}"></span>
+  <!-- ═══ TOP BAR ═══ -->
+  <header class="ws-topbar">
+    <div class="ws-topbar-inner">
+      <div class="ws-brand-wrap">
+        <div class="ub-mark ub-mark-sm" aria-hidden="true">
+          <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
+        </div>
+        <div class="ws-brand-title">
+          <strong>UNI <span>BLOOD</span></strong>
+          <span class="ws-brand-sep"></span>
+          <span class="ws-brand-sub">{% bi 'بوابة المتبرع' 'Donor Workspace' %}</span>
+        </div>
       </div>
-      <div>
-        <h1 class="header-name">
-          {{ request.user.get_full_name|default:request.user.username }}
-          <span class="header-badge"><i class="fa-solid fa-circle-check"></i> متبرع جامعي موثق</span>
-        </h1>
-        <p class="header-sub">
-          <i class="fa-solid fa-graduation-cap"></i>
-          {{ profile.faculty.name }}
-        </p>
-      </div>
-    </div>
 
-    <div class="header-actions">
-      <button type="button" class="btn-g" onclick="openSettingsModal()">
-        <i class="fa-solid fa-gear" style="color:var(--ub-ink-2)"></i>
-        <span>إعدادات الحساب</span>
-      </button>
-
-      {% if donations_count %}
-      <button type="button" onclick="openCertificate()" class="btn-g btn-g-award">
-        <i class="fa-solid fa-award"></i>
-        <span>شهادة التقدير</span>
-      </button>
-      {% endif %}
-
-      <button type="button" onclick="toggleTheme()" class="btn-g btn-g-icon" title="تبديل المظهر">
-        <i class="fa-solid fa-sun theme-toggle-icon"></i>
-      </button>
-
-      <form method="post" action="{% url 'logout' %}" style="margin:0;display:inline-flex">
-        {% csrf_token %}
-        <button class="btn-g" type="submit" style="color:var(--ub-crimson-text)">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>خروج</span>
+      <div class="ws-actions">
+        <button type="button" class="ub-pill-control" onclick="openNoticesDrawer()" id="openNoticesBtn" aria-label="{% bi 'الإشعارات' 'Notifications' %}">
+          <svg class="ub-icon ub-icon-sm"><use href="#ub-bell"></use></svg>
+          <span>{% bi 'التنبيهات' 'Notices' %}</span>
+          {% if unread_notices_count %}
+          <span class="ub-badge ub-badge-crimson tnum" id="unreadBadgeCount" style="padding:1px 7px;font-size:10.5px">{{ unread_notices_count }}</span>
+          {% endif %}
         </button>
-      </form>
+
+        {% include 'partials/utility_controls.html' %}
+
+        <span class="ws-sep"></span>
+
+        <form method="post" action="{% url 'logout' %}" style="margin:0;display:inline-flex">
+          {% csrf_token %}
+          <button type="submit" class="ub-btn ub-btn-secondary ub-btn-sm" style="color:var(--rose-accent)">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-logout"></use></svg>
+            <span>{% bi 'خروج' 'Sign Out' %}</span>
+          </button>
+        </form>
+      </div>
     </div>
   </header>
 
-  <!-- ═══ 2. STATUS HERO ═══ -->
-  {% if profile.verification_status == 'APPROVED' %}
-    {% if profile.is_available and profile.is_available_platelets %}
-    <section class="status-hero st-green">
-      <svg class="hero-ecg" viewBox="0 0 1000 100" preserveAspectRatio="none">
-        <path d="M0,50 L250,50 L270,20 L290,80 L310,10 L330,90 L350,50 L650,50 L670,20 L690,80 L710,10 L730,90 L750,50 L1000,50" fill="none" stroke="#34d399" stroke-width="2.5"/>
-      </svg>
-      <div class="hero-center">
-        <div class="status-pill"><span class="pulse-dot"></span> جاهز للتبرع بالدم والصفائح الدموية الآن</div>
-        <h2 class="hero-title">أنت في أتم الجاهزية لإنقاذ حياة جديدة اليوم</h2>
-        <p class="hero-desc">
-          جميع الشروط الطبية والبيولوجية مستوفاة للتبرع بالدم الكامل أو الصفائح الدموية. شكراً لعطائك الإنساني المستمر في خدمة المرضى.
-        </p>
-        <div class="hero-track-chips">
-          <span class="hero-track-chip" style="color:#6ee7b7;border-color:rgba(52,211,153,0.3)">
-            <i class="fa-solid fa-droplet"></i> الدم الكامل: مؤهل للتبرع
+  <!-- ═══ WORKSPACE BODY (SIDE RAIL + MAIN CONTENT) ═══ -->
+  <div class="ws-container">
+    <!-- Desktop Navigation Rail -->
+    <aside class="ws-rail" aria-label="{% bi 'تنقل المتبرع' 'Donor navigation' %}">
+      <div class="ws-rail-user">
+        <div class="ws-avatar">
+          {{ request.user.first_name|first|default:request.user.username|first|upper }}
+          <span class="ws-avatar-dot {{ profile.status_color }}"></span>
+        </div>
+        <div style="min-width:0">
+          <strong dir="auto" style="display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </strong>
+          <small class="tnum ltr-inline" style="font-size:11px;color:var(--text-muted)">
+            ID: {{ profile.registration_number }}
+          </small>
+        </div>
+      </div>
+
+      <nav class="ws-nav-list">
+        <button type="button" class="ws-nav-btn {% if active_tab == 'overview' %}active{% endif %}" data-donor-tab="overview" onclick="switchDonorTab('overview')">
+          <span class="ws-nav-btn-left">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-home"></use></svg>
+            <span>{% bi 'الرئيسية' 'Overview' %}</span>
           </span>
-          <span class="hero-track-chip" style="color:#fcd34d;border-color:rgba(251,191,36,0.3)">
-            <i class="fa-solid fa-vial"></i> الصفائح الدموية: مؤهل للتبرع
+        </button>
+
+        <button type="button" class="ws-nav-btn {% if active_tab == 'card' %}active{% endif %}" data-donor-tab="card" onclick="switchDonorTab('card')">
+          <span class="ws-nav-btn-left">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
+            <span>{% bi 'بطاقتي' 'My Card' %}</span>
           </span>
-        </div>
+          <span class="ub-blood-pill" style="padding:2px 7px;min-width:0;font-size:11px">{{ profile.blood_group }}</span>
+        </button>
+
+        <button type="button" class="ws-nav-btn {% if active_tab == 'history' %}active{% endif %}" data-donor-tab="history" onclick="switchDonorTab('history')">
+          <span class="ws-nav-btn-left">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-history"></use></svg>
+            <span>{% bi 'سجل التبرعات' 'History' %}</span>
+          </span>
+          <span class="tnum" style="font-size:11px;color:var(--text-muted)">{{ donations_count }}</span>
+        </button>
+
+        <button type="button" class="ws-nav-btn {% if active_tab == 'profile' %}active{% endif %}" data-donor-tab="profile" onclick="switchDonorTab('profile')">
+          <span class="ws-nav-btn-left">
+            <svg class="ub-icon ub-icon-sm"><use href="#ub-user"></use></svg>
+            <span>{% bi 'ملفي' 'My Profile' %}</span>
+          </span>
+        </button>
+      </nav>
+
+      <div style="padding-top:12px;border-top:1px solid var(--border-hairline);font-size:11px;color:var(--text-muted);line-height:1.6">
+        <div style="font-weight:700;color:var(--text-secondary);margin-bottom:2px">{{ profile.university.name|inst_name:ub_lang }}</div>
+        <div>{{ profile.faculty.name|inst_name:ub_lang }}</div>
       </div>
-    </section>
+    </aside>
 
-    {% elif profile.is_available_platelets and not profile.is_available %}
-    <section class="status-hero st-platelets">
-      <div class="hero-center">
-        <div class="status-pill" style="color:#fcd34d;border-color:rgba(251,191,36,0.35)">
-          <span class="pulse-dot"></span> متاح للتبرع بالصفائح الدموية الآن
-        </div>
-        <h2 class="hero-title">صفائح دمك جاهزة لإنقاذ مرضى الأورام والجراحة</h2>
-        <p class="hero-desc">
-          أنت في فترة راحة من التبرع بالدم الكامل (متبقي <span class="tnum">{{ days_remaining }}</span> يوم)، ولكنك <b>مؤهل وجاهز تماماً للتبرع بالصفائح الدموية</b> نظراً لسرعة تعويضها في الجسم خلال 48 ساعة.
-        </p>
-        <div class="cd-gauge">
-          <div class="cd-chips">
-            <div class="cd-chip" style="border-color:rgba(251,191,36,0.35)">
-              <strong style="color:#fcd34d;font-size:16px">متاح الآن</strong>
-              <small>الصفائح الدموية</small>
+    <!-- Main Content Stage -->
+    <main class="ws-main">
+
+      <!-- ════════════════════ TAB 1: OVERVIEW ════════════════════ -->
+      <section id="donorPane-overview" class="donor-pane" {% if active_tab != 'overview' %}style="display:none"{% endif %}>
+        <!-- Greeting Strip -->
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px">
+              {% bi 'مرحباً بك،' 'Welcome back,' %} <strong dir="auto" style="color:var(--text-primary)">{{ request.user.get_full_name|default:request.user.username }}</strong>
             </div>
-            <div class="cd-chip">
-              <strong class="tnum">{{ days_remaining }} يوم</strong>
-              <small>راحة الدم الكامل ({{ progress_pct }}%)</small>
-            </div>
-            <div class="cd-chip">
-              <strong class="tnum">{{ profile.next_eligibility_date|date:'Y/m/d' }}</strong>
-              <small>موعد عودة الدم الكامل</small>
-            </div>
-          </div>
-          <div class="cd-bar-track"><div class="cd-bar-fill" style="width:{{ progress_pct }}%"></div></div>
-        </div>
-      </div>
-    </section>
-
-    {% else %}
-    <section class="status-hero st-red">
-      <svg class="hero-ecg" viewBox="0 0 1000 100" preserveAspectRatio="none">
-        <path d="M0,50 L300,50 L315,35 L330,65 L345,50 L650,50 L665,35 L680,65 L695,50 L1000,50" fill="none" stroke="#fb7185" stroke-width="2"/>
-      </svg>
-      <div class="hero-center">
-        <div class="status-pill"><span class="pulse-dot"></span> فترة تعافٍ بيولوجية لحماية صحتك</div>
-        <h2 class="hero-title">جسمك يمر الآن بمرحلة تجديد الخلايا الحيوية</h2>
-        <p class="hero-desc">
-          نشكرك على تبرعك الأخير. يقوم جسمك حالياً بتجديد كريات الدم والصفائح؛ وستعود بطاقتك لحالة الجاهزية تلقائياً فور انتهاء المدة الطبية.
-        </p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:20px auto 0">
-          <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px;text-align:right">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11px;font-weight:700;color:#fda4af"><i class="fa-solid fa-droplet"></i> كريات الدم (3 أشهر)</span>
-              <small class="tnum" style="font-weight:800;font-size:11px">{{ progress_pct }}%</small>
-            </div>
-            <div class="cd-bar-track" style="max-width:100%"><div class="cd-bar-fill" style="width:{{ progress_pct }}%;background:#fb7185"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.8;margin-top:6px">
-              <span>متبقي: <span class="tnum">{{ days_remaining }}</span> يوم</span>
-              <span class="tnum">{{ profile.next_eligibility_date|date:'Y/m/d'|default:'—' }}</span>
-            </div>
-          </div>
-          <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px;text-align:right">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:11px;font-weight:700;color:#fcd34d"><i class="fa-solid fa-vial"></i> الصفائح الدموية (30 يوماً)</span>
-              <small class="tnum" style="font-weight:800;font-size:11px">{{ platelets_progress_pct }}%</small>
-            </div>
-            <div class="cd-bar-track" style="max-width:100%"><div class="cd-bar-fill" style="width:{{ platelets_progress_pct }}%;background:#fbbf24"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.8;margin-top:6px">
-              <span>متبقي: <span class="tnum">{{ platelets_days_remaining }}</span> يوم</span>
-              <span class="tnum">{{ profile.next_platelets_eligibility_date|date:'Y/m/d'|default:'—' }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    {% endif %}
-
-  {% else %}
-  <section class="status-hero st-amber">
-    <div class="hero-center">
-      <div class="status-pill"><span class="pulse-dot"></span> ملفك قيد التدقيق الطبي لدى الإدارة الجامعية</div>
-      <h2 class="hero-title">طلبك مسجل بنجاح وهو قيد المراجعة والاعتماد</h2>
-      <p class="hero-desc">
-        يقوم المشرف الطبي بمراجعة بياناتك والتأكد من مطابقة الزمرة ورقم القيد الجامعي. فور الاعتماد سيتم تفعيل بطاقتك الرقمية مباشرة.
-      </p>
-    </div>
-  </section>
-  {% endif %}
-
-  <!-- ═══ 3. TELEMETRY METRICS (4 BALANCED CARDS) ═══ -->
-  <div class="metrics-grid">
-    <div class="m-tile">
-      <div class="m-tile-head">
-        <div class="m-tile-icon ic-ruby"><i class="fa-solid fa-droplet"></i></div>
-        <span class="m-tile-tag">الفصيلة الرسمية</span>
-      </div>
-      <div class="m-tile-val">{{ profile.blood_group }}</div>
-      <div class="m-tile-label">{{ profile.whole_blood_role_badge|truncatechars:30 }}</div>
-      <div class="m-tile-sub">{{ profile.platelets_role_badge|truncatechars:30 }}</div>
-    </div>
-
-    <div class="m-tile">
-      <div class="m-tile-head">
-        <div class="m-tile-icon ic-ruby"><i class="fa-solid fa-hand-holding-droplet"></i></div>
-        <span class="m-tile-tag">الدم الكامل</span>
-      </div>
-      <div class="m-tile-val">{{ blood_donations_count }} <span>تبرع</span></div>
-      <div class="m-tile-label tnum">الحجم الكلي: {{ volume_ml }} مل</div>
-      <div class="m-tile-sub">فترة الراحة الطبية: 3 أشهر</div>
-    </div>
-
-    <div class="m-tile">
-      <div class="m-tile-head">
-        <div class="m-tile-icon ic-amber"><i class="fa-solid fa-vial"></i></div>
-        <span class="m-tile-tag">الصفائح الدموية</span>
-      </div>
-      <div class="m-tile-val" style="color:var(--ub-amber-text)">{{ platelets_donations_count }} <span>تبرع</span></div>
-      <div class="m-tile-label">لأقسام الأورام واللوكيميا</div>
-      <div class="m-tile-sub">فترة الراحة الطبية: 30 يوماً</div>
-    </div>
-
-    <div class="m-tile">
-      <div class="m-tile-head">
-        <div class="m-tile-icon ic-green"><i class="fa-solid fa-heart-pulse"></i></div>
-        <span class="m-tile-tag">الأثر الإنساني</span>
-      </div>
-      <div class="m-tile-val">{{ lives_saved }} <span>حياة</span></div>
-      <div class="m-tile-label">أرواح ساهمت في إنقاذها</div>
-      <div class="m-tile-sub">دم كامل وصفائح علاجية</div>
-    </div>
-  </div>
-
-  <!-- ═══ 4. BIOLOGICAL COMPATIBILITY & SELF-SCREENING ═══ -->
-  <div class="twin-grid">
-    <div class="panel-card">
-      <div>
-        <div class="panel-title-bar" style="flex-direction:column;align-items:stretch;gap:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h2><i class="fa-solid fa-shuffle" style="color:var(--ub-crimson-text)"></i> دليل التوافق البيولوجي ({{ profile.blood_group }})</h2>
-            <span style="font-size:10px;font-weight:700;color:var(--ub-ink-2);background:var(--ub-surface-2);border:1px solid var(--ub-border);padding:3px 8px;border-radius:6px">معايير دولية</span>
+            <h1 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.3px">
+              {% bi 'حالة الأهلية والملف الطبي' 'Eligibility & Donor Overview' %}
+            </h1>
           </div>
 
-          <div style="display:flex;gap:4px;background:var(--ub-surface-2);padding:4px;border-radius:10px;border:1px solid var(--ub-border)">
-            <button type="button" id="tabCompatBloodBtn" onclick="switchCompatTrack('blood')" style="flex:1;padding:8px 10px;font-size:11.5px;font-weight:700;border-radius:7px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#e11d48,#be123c);color:#fff;font-family:inherit;transition:all .18s ease">
-              <i class="fa-solid fa-droplet"></i> كريات الدم
-            </button>
-            <button type="button" id="tabCompatPlateletsBtn" onclick="switchCompatTrack('platelets')" style="flex:1;padding:8px 10px;font-size:11.5px;font-weight:700;border-radius:7px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--ub-ink-2);font-family:inherit;transition:all .18s ease">
-              <i class="fa-solid fa-vial" style="color:var(--ub-amber-text)"></i> الصفائح الدموية
-            </button>
-          </div>
-        </div>
-
-        <div id="compatBloodView">
-          <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ub-crimson-text);background:var(--ub-crimson-soft);border:1px solid rgba(225,29,72,0.22);padding:4px 10px;border-radius:7px;margin-bottom:12px">
-            <i class="fa-solid fa-shield-heart"></i> {{ compatibility.role|default:profile.whole_blood_role_badge }}
-          </div>
-          <div class="compat-zone">
-            <div class="compat-block">
-              <div class="compat-label"><i class="fa-solid fa-arrow-up-from-bracket" style="color:var(--ub-emerald-text)"></i> تمنح كريات الدم الحمراء بأمان إلى:</div>
-              <div class="compat-pills">{% for g in compatibility.give %}<span class="bp bp-give">{{ g }}</span>{% empty %}<span>—</span>{% endfor %}</div>
-            </div>
-            <div class="compat-block">
-              <div class="compat-label"><i class="fa-solid fa-arrow-down-to-bracket" style="color:#60a5fa"></i> تستقبل كريات دم حمراء بأمان من:</div>
-              <div class="compat-pills">{% for g in compatibility.receive %}<span class="bp bp-receive">{{ g }}</span>{% empty %}<span>—</span>{% endfor %}</div>
-            </div>
-          </div>
-          <div class="panel-note"><i class="fa-solid fa-circle-info" style="color:var(--ub-crimson-text)"></i> وفق نظام مستضدات ABO و Rh المعتمد في بنوك الدم.</div>
-        </div>
-
-        <div id="compatPlateletsView" style="display:none">
-          <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ub-amber-text);background:var(--ub-amber-soft);border:1px solid rgba(245,158,11,0.24);padding:4px 10px;border-radius:7px;margin-bottom:12px">
-            <i class="fa-solid fa-star"></i> {{ platelets_compatibility.role|default:profile.platelets_role_badge }}
-          </div>
-          <div class="compat-zone">
-            <div class="compat-block">
-              <div class="compat-label" style="color:var(--ub-amber-text)"><i class="fa-solid fa-arrow-up-from-bracket"></i> تمنح الصفائح والبلازما بأمان إلى:</div>
-              <div class="compat-pills">{% for g in platelets_compatibility.give %}<span class="bp bp-amber">{{ g }}</span>{% empty %}<span>—</span>{% endfor %}</div>
-            </div>
-            <div class="compat-block">
-              <div class="compat-label"><i class="fa-solid fa-arrow-down-to-bracket" style="color:#60a5fa"></i> تستقبل صفائح دموية بأمان من:</div>
-              <div class="compat-pills">{% for g in platelets_compatibility.receive %}<span class="bp bp-receive">{{ g }}</span>{% empty %}<span>—</span>{% endfor %}</div>
-            </div>
-          </div>
-          <div style="background:var(--ub-amber-soft);border:1px solid rgba(245,158,11,0.22);border-radius:10px;padding:11px 13px;margin-top:12px;font-size:11px;line-height:1.7;color:var(--ub-ink)">
-            <b>قاعدة التوافق المعكوس:</b> زمرة AB هي المعطي العام للصفائح والبلازما لخلوّها من الأجسام المضادة.
-            <div style="color:var(--ub-ink-2);margin-top:3px">{{ platelets_compatibility.notes }}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel-card">
-      <div>
-        <div class="panel-title-bar">
-          <h2><i class="fa-solid fa-clipboard-check" style="color:var(--ub-emerald-text)"></i> الفحص الذاتي قبل التوجه للمركز</h2>
-          <span id="readinessStatusPill" style="font-size:10.5px;font-weight:700;color:var(--ub-emerald-text);background:var(--ub-emerald-soft);padding:3px 9px;border-radius:7px">4/4 جاهز</span>
-        </div>
-        <div class="checklist">
-          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>العمر بين 18 و 65 سنة والوزن فوق 50 كيلوغرام</span></label>
-          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>نلت قسطاً كافياً من النوم (6 ساعات على الأقل)</span></label>
-          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>تناولت وجبة خفيفة وشربت كمية كافية من السوائل</span></label>
-          <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>لا أتناول مضادات حيوية أو مسيلات دم حالياً</span></label>
-        </div>
-      </div>
-      <div class="panel-note">
-        <i class="fa-solid fa-shield-heart" style="color:var(--ub-emerald-text)"></i>
-        يتم قياس الضغط ونسبة الهيموغلوبين طبياً قبل كل عملية تبرع.
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ 4.5. SMART MILESTONES & HONOR LADDER ═══ -->
-  <section style="position:relative;z-index:2;margin-bottom:22px">
-    <div style="background:var(--ub-surface);border:1px solid var(--ub-border);border-radius:16px;padding:22px;box-shadow:var(--ub-shadow),var(--ub-specular)">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
-        <div>
-          <h2 style="font-size:15.5px;font-weight:800;color:var(--ub-ink);display:flex;align-items:center;gap:8px;margin:0 0 4px;flex-wrap:wrap">
-            <i class="fa-solid fa-trophy" style="color:var(--ub-amber-text)"></i>
-            <span>سلم التكريم والأوسمة الجامعية</span>
-            <span style="font-size:10.5px;font-weight:700;color:{{ profile.milestone.color }};background:{{ profile.milestone.bg_color }};padding:2px 9px;border-radius:7px;border:1px solid {{ profile.milestone.border_color }};display:inline-flex;align-items:center;gap:5px">
-              <i class="{{ profile.milestone.badge_icon }}"></i> {{ profile.milestone.name }}
-            </span>
-          </h2>
-          <p style="font-size:11.5px;color:var(--ub-ink-2);margin:0">{{ profile.milestone.tier_title }}</p>
-        </div>
-
-        <div style="text-align:left">
-          <div style="font-size:11px;color:var(--ub-ink-2)">
-            {% if profile.milestone.next_needed > 0 %}
-              متبقي <b class="tnum">{{ profile.milestone.next_needed }}</b> تبرع للترقية التالية
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            {% if profile.verification_status == 'APPROVED' %}
+              <span class="ub-badge ub-badge-success">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-check-circle"></use></svg>
+                <span>{% bi 'حساب معتمد' 'Verified Donor' %}</span>
+              </span>
+            {% elif profile.verification_status == 'PENDING' %}
+              <span class="ub-badge ub-badge-warning">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-clock"></use></svg>
+                <span>{{ verification_label }}</span>
+              </span>
             {% else %}
-              <span style="color:#38bdf8;font-weight:700">أعلى وسام شرفي مكتسب</span>
+              <span class="ub-badge ub-badge-danger">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-alert"></use></svg>
+                <span>{{ verification_label }}</span>
+              </span>
             {% endif %}
           </div>
-          <div class="tnum" style="font-weight:800;font-size:13px;color:var(--ub-ink)">{{ donations_count }} تبرعات معتمدة</div>
         </div>
-      </div>
 
-      <div style="margin-bottom:18px">
-        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ub-ink-2);margin-bottom:6px">
-          <span>التقدم نحو الوسام التالي</span>
-          <span class="tnum" style="font-weight:700">{{ profile.milestone.progress_pct }}%</span>
-        </div>
-        <div style="height:6px;width:100%;background:var(--ub-surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--ub-border)">
-          <div style="height:100%;width:{{ profile.milestone.progress_pct }}%;background:{{ profile.milestone.color }};border-radius:99px;transition:width 0.5s ease"></div>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
-        {% for b in badges %}
-        <div style="background:var(--ub-surface-2);border:1px solid {% if b.unlocked %}rgba(245,158,11,0.3){% else %}var(--ub-border){% endif %};border-radius:12px;padding:15px;display:flex;align-items:center;gap:12px;opacity:{% if b.unlocked %}1{% else %}0.5{% endif %};position:relative">
-          <div style="width:40px;height:40px;border-radius:10px;background:{% if b.unlocked %}rgba(245,158,11,0.12){% else %}var(--ub-surface){% endif %};color:{{ b.color }};border:1px solid var(--ub-border);display:grid;place-items:center;font-size:17px;flex-shrink:0">
-            <i class="{{ b.icon }}"></i>
-          </div>
-          <div>
-            <div style="font-size:12.5px;font-weight:800;color:var(--ub-ink);display:flex;align-items:center;gap:6px">
-              <span>{{ b.title }}</span>
-              {% if b.unlocked %}<i class="fa-solid fa-circle-check" style="color:var(--ub-emerald-text);font-size:11px"></i>{% endif %}
-            </div>
-            <small style="font-size:10.5px;color:var(--ub-ink-2);display:block;margin-top:2px">{{ b.desc }}</small>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 4.7. APHERESIS CLINICAL BRIEF ═══ -->
-  <section style="position:relative;z-index:2;margin-bottom:22px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <h2 style="font-size:15px;font-weight:800;color:var(--ub-ink);display:flex;align-items:center;gap:8px;margin:0">
-        <i class="fa-solid fa-microscope" style="color:var(--ub-amber-text)"></i>
-        <span>الدليل الطبي للتبرع بالصفائح الدموية</span>
-      </h2>
-      <span style="font-size:10.5px;font-weight:700;color:var(--ub-amber-text);background:var(--ub-amber-soft);padding:3px 9px;border-radius:7px">معايير بنوك الدم</span>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-      <div style="background:var(--ub-surface);border:1px solid var(--ub-border);border-radius:14px;padding:18px;box-shadow:var(--ub-specular)">
-        <div style="width:36px;height:36px;border-radius:9px;background:var(--ub-amber-soft);color:var(--ub-amber-text);display:grid;place-items:center;font-size:15px;margin-bottom:12px">
-          <i class="fa-solid fa-microscope"></i>
-        </div>
-        <h3 style="font-size:13px;font-weight:800;color:var(--ub-ink);margin:0 0 6px">ما هي فصادة الصفائح؟</h3>
-        <p style="font-size:11.5px;color:var(--ub-ink-2);line-height:1.75;margin:0">
-          تقنية تفصل الصفائح النقية وتُعيد باقي مكونات الدم إلى جسمك مباشرة، وتتجدد في نخاع العظم خلال 48 إلى 72 ساعة مما يتيح التبرع كل 30 يوماً بأمان.
-        </p>
-      </div>
-
-      <div style="background:var(--ub-surface);border:1px solid var(--ub-border);border-radius:14px;padding:18px;box-shadow:var(--ub-specular)">
-        <div style="width:36px;height:36px;border-radius:9px;background:var(--ub-crimson-soft);color:var(--ub-crimson-text);display:grid;place-items:center;font-size:15px;margin-bottom:12px">
-          <i class="fa-solid fa-hourglass-half"></i>
-        </div>
-        <h3 style="font-size:13px;font-weight:800;color:var(--ub-ink);margin:0 0 6px">صلاحية 5 أيام فقط</h3>
-        <p style="font-size:11.5px;color:var(--ub-ink-2);line-height:1.75;margin:0">
-          على عكس كريات الدم الحمراء التي تدوم 42 يوماً، لا تعيش الصفائح خارج الجسم أكثر من 5 أيام، لذا يعتمد المستشفى على الاستجابة السريعة للمتبرعين.
-        </p>
-      </div>
-
-      <div style="background:var(--ub-surface);border:1px solid var(--ub-border);border-radius:14px;padding:18px;box-shadow:var(--ub-specular)">
-        <div style="width:36px;height:36px;border-radius:9px;background:var(--ub-emerald-soft);color:var(--ub-emerald-text);display:grid;place-items:center;font-size:15px;margin-bottom:12px">
-          <i class="fa-solid fa-ribbon"></i>
-        </div>
-        <h3 style="font-size:13px;font-weight:800;color:var(--ub-ink);margin:0 0 6px">شريان حياة لمرضى الأورام</h3>
-        <p style="font-size:11.5px;color:var(--ub-ink-2);line-height:1.75;margin:0">
-          تبرع واحد بالصفائح يوفر جرعة علاجية كاملة تعادل ما يُستخلص من 6 متبرعين بالدم الكامل، وهو حاسم لوقف النزيف لدى مرضى اللوكيميا.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 5. DIGITAL CREDENTIAL PASS ═══ -->
-  <section class="cred-section">
-    <h2 class="cred-section-title">
-      <i class="fa-solid fa-id-card" style="color:var(--ub-crimson-text)"></i>
-      <span>بطاقة المتبرع الرقمية المعتمدة</span>
-    </h2>
-    <div class="cred-grid">
-      <div class="pass-viewport">
-        <div class="holo-pass" id="donorInteractivePass">
-          <div class="pass-top">
-            <div class="pass-brand-block">
-              <span class="pass-brand-dot"><i class="fa-solid fa-droplet"></i></span>
-              <div><b>UNI BLOOD ID</b><small>بنك الدم الجامعي</small></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              {% if profile.milestone.code != 'starter' %}
-              <span style="font-size:10px;font-weight:700;background:{{ profile.milestone.bg_color }};border:1px solid {{ profile.milestone.border_color }};color:{{ profile.milestone.color }};padding:4px 9px;border-radius:7px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px" title="{{ profile.milestone.tier_title }}">
-                <i class="{{ profile.milestone.badge_icon }}"></i> {{ profile.milestone.name }}
+        <!-- Focal Hero Status Card -->
+        {% if profile.verification_status == 'APPROVED' %}
+          {% if profile.is_available and profile.is_available_platelets %}
+          <div class="donor-hero-card is-eligible">
+            <div>
+              <span class="ub-badge ub-badge-success">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-activity"></use></svg>
+                <span>{% bi 'مؤهل للتبرع بالدم والصفائح الآن' 'Eligible for Blood & Platelets' %}</span>
               </span>
-              {% endif %}
-              <div class="pass-blood-badge">{{ profile.blood_group }}</div>
+              <h2 class="donor-hero-title">{% bi 'أنت جاهز للمساهمة في إنقاذ حياة اليوم' 'Ready to donate and save a life today' %}</h2>
+              <p class="donor-hero-desc">
+                {% bi 'جميع فترات الانتظار المحددة مكتملة للدم الكامل والصفائح الدموية. يخضع القبول النهائي للفحص الطبي المباشر في مركز التبرع.' 'All configured waiting intervals have elapsed for both whole blood and platelets. Final medical clearance is performed on-site by healthcare staff.' %}
+              </p>
+              <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+                <span class="ub-badge ub-badge-success">{% bi 'الدم الكامل: مؤهل' 'Whole Blood: Eligible' %}</span>
+                <span class="ub-badge ub-badge-warning">{% bi 'الصفائح الدموية: مؤهل' 'Platelets: Eligible' %}</span>
+              </div>
+            </div>
+            <div class="donor-blood-monument">
+              <small>{% bi 'فصيلة الدم' 'Blood Group' %}</small>
+              <strong>{{ profile.blood_group }}</strong>
+              <span class="donor-blood-role">{{ whole_blood_role }}</span>
             </div>
           </div>
-          <div class="pass-body">
-            <div class="pass-chip"></div>
-            <div class="pass-name">{{ request.user.get_full_name|default:request.user.username }}</div>
-            <div class="pass-reg">REG ID: {{ profile.registration_number }}</div>
-          </div>
-          <div class="pass-bottom">
-            <div class="pass-meta-col">
-              <small>{{ profile.faculty.name }}</small>
-              <small style="color:{% if profile.is_available %}#4ade80{% else %}#fca5a5{% endif %};font-weight:700;margin-top:3px;display:inline-flex;align-items:center;gap:5px">
-                <span style="width:6px;height:6px;border-radius:50%;background:{% if profile.is_available %}#4ade80{% else %}#f87171{% endif %};display:inline-block"></span>
-                {% if profile.is_available %}مؤهل للتبرع فوراً{% else %}في فترة تعافٍ بيولوجية{% endif %}
-              </small>
-            </div>
-            <div class="pass-qr" title="رمز التحقق الرقمي المعتمد">
-              {% if qr_code_svg %}{{ qr_code_svg|safe }}{% elif profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% else %}<i class="fa-solid fa-qrcode" style="color:#000;font-size:24px"></i>{% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div class="cred-info">
-        <h3>بطاقة هويتك الطبية الرسمية</h3>
-        <p>
-          بطاقة معتمدة لدى بنك الدم ومصالح حقن الدم الاستشفائية بولاية ورقلة، وتضم رمز QR مشفر للتحقق الفوري عند الاستقبال دون كشف بياناتك الخاصة.
-        </p>
-        <div class="cred-checks">
-          <div class="cred-check"><i class="fa-solid fa-circle-check"></i> معتمدة من عمادة شؤون الطلاب وبنك الدم الجامعي</div>
-          <div class="cred-check"><i class="fa-solid fa-circle-check"></i> تحديث آلي لحالة الأهلية عبر السجل البيولوجي</div>
-          <div class="cred-check"><i class="fa-solid fa-circle-check"></i> أولوية في الاستقبال الطبي وشهادات التكريم السنوية</div>
-        </div>
-        {% if donations_count %}
-        <button class="btn-solid btn-amber" type="button" onclick="openCertificate()">
-          <i class="fa-solid fa-award"></i> عرض شهادة الشكر والتقدير
-        </button>
+          {% elif profile.is_available_platelets and not profile.is_available %}
+          <div class="donor-hero-card is-platelets">
+            <div>
+              <span class="ub-badge ub-badge-warning">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-activity"></use></svg>
+                <span>{% bi 'مؤهل للصفائح — الدم الكامل في فترة راحة' 'Platelets Eligible — Blood Cooldown' %}</span>
+              </span>
+              <h2 class="donor-hero-title">{% bi 'صفائح دمك متاحة الآن، والدم الكامل قيد التعافي' 'Platelets ready now; whole blood recovering' %}</h2>
+              <p class="donor-hero-desc">
+                {% bi 'متبقي' 'Remaining for whole blood:' %} <strong class="tnum">{{ days_remaining }}</strong> {% bi 'يوماً لعودة أهلية الدم الكامل بتاريخ' 'days until' %}
+                <span class="tnum ltr-inline">{{ profile.next_eligibility_date|date:'Y/m/d'|default:'—' }}</span>{% bi '، بينما يمكنك التبرع بالصفائح الدموية حالياً.' ', while platelet donation is currently eligible.' %}
+              </p>
+              <div style="margin-top:16px;max-width:460px">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:6px;color:var(--text-secondary)">
+                  <span>{% bi 'تعافي الدم الكامل' 'Whole blood recovery' %}</span>
+                  <span class="tnum" style="font-weight:700">{{ progress_pct }}%</span>
+                </div>
+                <div class="ub-progress-track"><div class="ub-progress-fill is-warning" style="width:{{ progress_pct }}%"></div></div>
+              </div>
+            </div>
+            <div class="donor-blood-monument">
+              <small>{% bi 'فصيلة الدم' 'Blood Group' %}</small>
+              <strong>{{ profile.blood_group }}</strong>
+              <span class="donor-blood-role">{{ platelets_role }}</span>
+            </div>
+          </div>
+
+          {% else %}
+          <div class="donor-hero-card is-cooldown">
+            <div>
+              <span class="ub-badge ub-badge-crimson">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-clock"></use></svg>
+                <span>{% bi 'فترة راحة بيولوجية' 'Recovery Interval Active' %}</span>
+              </span>
+              <h2 class="donor-hero-title">{% bi 'شكراً لعطائك — جسمك في فترة تجديد الخلايا' 'Thank you — recovery interval in progress' %}</h2>
+              <p class="donor-hero-desc">
+                {% bi 'تعود أهليتك للتبرع تلقائياً عند انقضاء المدة المحددة لحماية صحتك.' 'Your eligibility automatically restores once the configured recovery dates arrive.' %}
+              </p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px;max-width:520px">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px">
+                    <span>{% bi 'الدم الكامل' 'Whole Blood' %}</span>
+                    <span class="tnum" style="font-weight:700">{{ progress_pct }}%</span>
+                  </div>
+                  <div class="ub-progress-track"><div class="ub-progress-fill" style="width:{{ progress_pct }}%"></div></div>
+                  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-top:6px">
+                    <span class="tnum">{{ days_remaining }} {% bi 'يوم' 'd' %}</span>
+                    <span class="tnum ltr-inline">{{ profile.next_eligibility_date|date:'Y/m/d'|default:'—' }}</span>
+                  </div>
+                </div>
+
+                <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px">
+                    <span>{% bi 'الصفائح الدموية' 'Platelets' %}</span>
+                    <span class="tnum" style="font-weight:700">{{ platelets_progress_pct }}%</span>
+                  </div>
+                  <div class="ub-progress-track"><div class="ub-progress-fill is-warning" style="width:{{ platelets_progress_pct }}%"></div></div>
+                  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-top:6px">
+                    <span class="tnum">{{ platelets_days_remaining }} {% bi 'يوم' 'd' %}</span>
+                    <span class="tnum ltr-inline">{{ profile.next_platelets_eligibility_date|date:'Y/m/d'|default:'—' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="donor-blood-monument">
+              <small>{% bi 'فصيلة الدم' 'Blood Group' %}</small>
+              <strong>{{ profile.blood_group }}</strong>
+              <span class="donor-blood-role">{{ whole_blood_role }}</span>
+            </div>
+          </div>
+          {% endif %}
+        {% else %}
+          <div class="donor-hero-card is-pending">
+            <div>
+              <span class="ub-badge ub-badge-warning">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-clock"></use></svg>
+                <span>{{ verification_label }}</span>
+              </span>
+              <h2 class="donor-hero-title">
+                {% if profile.verification_status == 'PENDING' %}
+                  {% bi 'ملفك قيد مراجعة الإدارة الجامعية' 'Your application is under administrative review' %}
+                {% else %}
+                  {% bi 'حالة الحساب غير نشطة حالياً' 'Account is currently inactive' %}
+                {% endif %}
+              </h2>
+              <p class="donor-hero-desc">
+                {% if profile.verification_status == 'PENDING' %}
+                  {% bi 'تتحقق إدارة بنك الدم الجامعي من رقم القيد والبيانات الأكاديمية قبل اعتماد بطاقتك وتفعيل الأهلية.' 'University staff verify your registration ID and campus affiliation before activating your donor card.' %}
+                {% else %}
+                  {% bi 'يرجى التواصل مع إدارة بنك الدم الجامعي لمراجعة وضع الحساب.' 'Please contact the university blood bank administration regarding your account status.' %}
+                {% endif %}
+              </p>
+            </div>
+            <div class="donor-blood-monument">
+              <small>{% bi 'فصيلة الدم' 'Blood Group' %}</small>
+              <strong>{{ profile.blood_group }}</strong>
+              <span class="donor-blood-role tnum">ID: {{ profile.registration_number }}</span>
+            </div>
+          </div>
         {% endif %}
-      </div>
-    </div>
-  </section>
 
-  <!-- ═══ 6. DONATION HISTORY ═══ -->
-  {% if profile.donations.exists %}
-  <section class="history-section">
-    <div class="history-head">
-      <h2><i class="fa-solid fa-clock-rotate-left" style="color:var(--ub-crimson-text)"></i> سجل عمليات التبرع المؤكدة</h2>
-      <span class="history-count tnum">{{ donations_count }} تبرعات مسجلة</span>
-    </div>
-    <div style="overflow-x:auto">
-      <table class="history-table">
-        <thead>
-          <tr>
-            <th>تاريخ التبرع</th>
-            <th>نوع العملية</th>
-            <th>المشرف الطبي المعتمد</th>
-            <th>الحالة</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for d in profile.donations.all %}
-          <tr>
-            <td class="tnum" style="font-weight:700">{{ d.donation_date|date:'Y/m/d' }}</td>
-            <td>
-              {% if d.donation_type == 'PLATELETS' %}
-              <span style="color:var(--ub-amber-text);font-weight:700;display:inline-flex;align-items:center;gap:6px">
-                <i class="fa-solid fa-vial"></i> تبرع بالصفائح الدموية
-              </span>
-              {% else %}
-              <span style="color:var(--ub-crimson-text);font-weight:700;display:inline-flex;align-items:center;gap:6px">
-                <i class="fa-solid fa-droplet"></i> تبرع بالدم الكامل
-              </span>
+        <!-- Compact Asymmetric Summary Strip (No 4 identical boxes) -->
+        <div class="donor-summary-strip" style="margin-top:18px">
+          <div class="summary-item">
+            <div>
+              <div class="summary-item-label">{% bi 'التبرعات المؤكدة' 'Confirmed Donations' %}</div>
+              <div class="summary-item-val">{{ donations_count }}</div>
+              <div class="summary-item-sub">
+                {% bi 'دم كامل:' 'Blood:' %} <strong class="tnum">{{ blood_donations_count }}</strong> (<span class="tnum">{{ volume_ml }}</span> ml) &bull;
+                {% bi 'صفائح:' 'Platelets:' %} <strong class="tnum">{{ platelets_donations_count }}</strong>
+              </div>
+            </div>
+            <span class="ub-badge ub-badge-neutral" style="color:{{ milestone.color }}">{{ milestone.name }}</span>
+          </div>
+
+          <div class="summary-item">
+            <div>
+              <div class="summary-item-label">{% bi 'أثر التبرعات التقديري' 'Estimated Impact' %}</div>
+              <div class="summary-item-val">{{ lives_saved }} <span style="font-size:13px;font-weight:600;color:var(--text-secondary)">{% bi 'حياة' 'lives' %}</span></div>
+              <div class="summary-item-sub">{% bi 'بناءً على التبرعات المسجلة' 'Based on confirmed records' %}</div>
+            </div>
+            <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="switchDonorTab('history')">{% bi 'السجل' 'History' %}</button>
+          </div>
+
+          <div class="summary-item">
+            <div>
+              <div class="summary-item-label">{% bi 'الهوية الرقمية' 'Digital Credential' %}</div>
+              <div class="summary-item-val tnum ltr-inline" style="font-size:17px">{{ profile.registration_number }}</div>
+              <div class="summary-item-sub">{% bi 'رمز QR للتحقق السريع' 'QR medical verification' %}</div>
+            </div>
+            <button type="button" class="ub-btn ub-btn-primary ub-btn-sm" onclick="switchDonorTab('card')">{% bi 'عرض البطاقة' 'Open Card' %}</button>
+          </div>
+        </div>
+
+        <!-- Compatibility & Self-Check Split -->
+        <div class="ws-twin-grid" style="margin-top:18px">
+          <div class="ws-panel">
+            <div class="ws-panel-head" style="flex-direction:column;align-items:stretch;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <h3>
+                  <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-droplet"></use></svg>
+                  <span>{% bi 'دليل التوافق الطبي' 'Compatibility Guide' %}</span>
+                  <span class="ub-blood-pill" style="font-size:11.5px;padding:2px 8px">{{ profile.blood_group }}</span>
+                </h3>
+              </div>
+              <div style="display:flex;gap:4px;background:var(--bg-elevated);padding:4px;border-radius:10px;border:1px solid var(--border-subtle)">
+                <button type="button" id="tabCompatBloodBtn" onclick="switchCompatTrack('blood')" class="ub-btn ub-btn-primary ub-btn-sm" style="flex:1">
+                  {% bi 'كريات الدم' 'Whole Blood' %}
+                </button>
+                <button type="button" id="tabCompatPlateletsBtn" onclick="switchCompatTrack('platelets')" class="ub-btn ub-btn-ghost ub-btn-sm" style="flex:1">
+                  {% bi 'الصفائح الدموية' 'Platelets' %}
+                </button>
+              </div>
+            </div>
+
+            <div id="compatBloodView">
+              <div style="margin-bottom:12px">
+                <span class="ub-badge ub-badge-crimson">{{ compatibility.role|default:whole_blood_role }}</span>
+              </div>
+              <div style="display:grid;gap:10px">
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                  <div style="font-size:11.5px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">{% bi 'تمنح بأمان إلى:' 'Can donate red cells to:' %}</div>
+                  <div class="compat-pills">{% for g in compatibility.give %}<span class="compat-pill is-give">{{ g }}</span>{% empty %}—{% endfor %}</div>
+                </div>
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                  <div style="font-size:11.5px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">{% bi 'تستقبل بأمان من:' 'Can receive red cells from:' %}</div>
+                  <div class="compat-pills">{% for g in compatibility.receive %}<span class="compat-pill is-receive">{{ g }}</span>{% empty %}—{% endfor %}</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="compatPlateletsView" style="display:none">
+              <div style="margin-bottom:12px">
+                <span class="ub-badge ub-badge-warning">{{ platelets_compatibility.role|default:platelets_role }}</span>
+              </div>
+              <div style="display:grid;gap:10px">
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                  <div style="font-size:11.5px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">{% bi 'تمنح الصفائح إلى:' 'Can donate platelets to:' %}</div>
+                  <div class="compat-pills">{% for g in platelets_compatibility.give %}<span class="compat-pill is-platelets">{{ g }}</span>{% empty %}—{% endfor %}</div>
+                </div>
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px">
+                  <div style="font-size:11.5px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">{% bi 'تستقبل الصفائح من:' 'Can receive platelets from:' %}</div>
+                  <div class="compat-pills">{% for g in platelets_compatibility.receive %}<span class="compat-pill is-receive">{{ g }}</span>{% empty %}—{% endfor %}</div>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.65">{{ platelets_compatibility.notes }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pre-Donation Self-Check -->
+          <div class="ws-panel" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="ws-panel-head">
+                <h3>
+                  <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-check-circle"></use></svg>
+                  <span>{% bi 'الفحص التمهيدي قبل التبرع' 'Pre-Donation Checklist' %}</span>
+                </h3>
+                <span id="readinessStatusPill" class="ub-badge ub-badge-success tnum">4/4</span>
+              </div>
+              <div style="display:grid;gap:8px" class="checklist">
+                <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>{% bi 'العمر بين 18 و 65 سنة والوزن فوق 50 كغ' 'Age 18–65 and weight over 50 kg' %}</span></label>
+                <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>{% bi 'قسط كافٍ من النوم (6 ساعات على الأقل)' 'Adequate sleep (at least 6 hours)' %}</span></label>
+                <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>{% bi 'وجبة خفيفة وشرب كمية كافية من السوائل' 'Light meal and sufficient hydration' %}</span></label>
+                <label class="ck-row ck-on"><input type="checkbox" checked onchange="toggleCheckItem(this)"><span>{% bi 'عدم تناول مضادات حيوية أو مسيلات دم حالياً' 'No current antibiotics or blood thinners' %}</span></label>
+              </div>
+            </div>
+            <div style="margin-top:14px;font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;gap:7px">
+              <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-shield"></use></svg>
+              <span>{% bi 'يتم الفحص السريري وقياس الهيموغلوبين من قبل الطاقم الطبي قبل كل تبرع.' 'Final hemoglobin and clinical screening are conducted by medical staff on site.' %}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ TAB 2: MY CARD ════════════════════ -->
+      <section id="donorPane-card" class="donor-pane" {% if active_tab != 'card' %}style="display:none"{% endif %}>
+        <div class="ws-panel">
+          <div class="ws-panel-head">
+            <div>
+              <h2>
+                <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-qr"></use></svg>
+                <span>{% bi 'بطاقة المتبرع الرقمية' 'Digital Donor Credential' %}</span>
+              </h2>
+              <p class="ws-panel-sub">{% bi 'اعرض هذه البطاقة أو رمز التحقق عند الاستقبال الطبي للتأكد الفوري من أهليتك دون كشف بيانات الاتصال الخاصة.' 'Present this card or QR code at reception for instant eligibility verification without exposing private contact info.' %}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="openQrZoomModal()">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-qr"></use></svg>
+                <span>{% bi 'تكبير الرمز' 'Enlarge QR' %}</span>
+              </button>
+              <button type="button" class="ub-btn ub-btn-secondary ub-btn-sm" onclick="downloadQrSvg()">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-download"></use></svg>
+                <span>{% bi 'تنزيل QR' 'Download QR' %}</span>
+              </button>
+              {% if donations_count %}
+              <button type="button" class="ub-btn ub-btn-primary ub-btn-sm" onclick="openCertificate()">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-award"></use></svg>
+                <span>{% bi 'شهادة التقدير' 'Certificate' %}</span>
+              </button>
               {% endif %}
-            </td>
-            <td style="color:var(--ub-ink-2)">{{ d.confirmed_by.get_full_name|default:'مدير المنصة' }}</td>
-            <td><span class="badge-confirmed"><i class="fa-solid fa-circle-check"></i> مؤكد رسمياً</span></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
-  {% endif %}
+            </div>
+          </div>
 
-  <!-- ═══ 7. NOTIFICATIONS ═══ -->
-  {% if profile.notices.exists %}
-  <section class="notif-section">
-    <div class="notif-head">
-      <h2><i class="fa-solid fa-bell" style="color:var(--ub-amber-text)"></i> الإشعارات والتنبيهات الطبية</h2>
+          <div class="pass-layout">
+            <div class="donor-pass-card" id="donorInteractivePass">
+              <div class="pass-top">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="ub-mark ub-mark-sm"><svg class="ub-icon"><use href="#ub-logo-mark"></use></svg></div>
+                  <div>
+                    <strong style="font-family:'Manrope',sans-serif;font-size:13px;display:block;line-height:1.1">UNI BLOOD ID</strong>
+                    <small style="font-size:10px;opacity:0.75">{% bi 'بنك الدم الجامعي' 'University Blood Bank' %}</small>
+                  </div>
+                </div>
+                <div class="pass-blood-badge">{{ profile.blood_group }}</div>
+              </div>
+
+              <div style="margin:14px 0">
+                <div style="font-size:10.5px;opacity:0.7;margin-bottom:3px">{% bi 'المتبرع المسجل' 'Registered Donor' %}</div>
+                <div dir="auto" style="font-size:18px;font-weight:800;letter-spacing:-0.2px">{{ request.user.get_full_name|default:request.user.username }}</div>
+                <div class="tnum ltr-inline" style="font-size:11.5px;opacity:0.78;margin-top:4px">REG ID: {{ profile.registration_number }}</div>
+              </div>
+
+              <div class="pass-bottom">
+                <div style="min-width:0">
+                  <div style="font-size:11px;opacity:0.85">{{ profile.faculty.name|inst_name:ub_lang }}</div>
+                  <div style="margin-top:4px;font-size:11px;font-weight:700;color:{% if profile.is_available %}#34D399{% elif profile.verification_status == 'APPROVED' %}#FBBF24{% else %}#FB7185{% endif %}">
+                    {{ availability_label }}
+                  </div>
+                </div>
+                <div class="pass-qr-frame" id="donorPassQrContainer" onclick="openQrZoomModal()" title="{% bi 'اضغط لتكبير رمز التحقق' 'Click to enlarge QR' %}">
+                  {% if qr_code_svg %}{{ qr_code_svg|safe }}{% elif profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 style="margin:0 0 8px;font-size:16px;font-weight:800">{% bi 'التحقق الرقمي الفوري' 'Instant Reception Verification' %}</h3>
+              <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin:0 0 16px">
+                {% bi 'يرتبط رمز الاستجابة السريعة بصفحة تحقق عامة مختصرة تعرض فقط الاسم والزمرة والكلية وحالة الأهلية، مع إخفاء رقم الهاتف والبريد الإلكتروني تلقائياً.' 'The QR code opens a dedicated medical check view showing only verification status, blood group, and faculty while hiding phone and email.' %}
+              </p>
+              <div style="display:grid;gap:8px;margin-bottom:18px;font-size:12.5px;color:var(--text-secondary)">
+                <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-check-circle"></use></svg><span>{% bi 'تحديث تلقائي لحالة الأهلية بعد كل تبرع' 'Automatic interval updates after each donation' %}</span></div>
+                <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-shield"></use></svg><span>{% bi 'حماية كاملة لبيانات الاتصال الشخصية' 'Private contact info stays hidden on scan' %}</span></div>
+              </div>
+              <a href="{% url 'verify_donor' profile.registration_number %}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary ub-btn-sm">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-external"></use></svg>
+                <span>{% bi 'معاينة صفحة التحقق' 'Preview Verification Page' %}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Honor Ladder -->
+        <div class="ws-panel" style="margin-top:18px">
+          <div class="ws-panel-head">
+            <div>
+              <h3>
+                <svg class="ub-icon ub-icon-sm" style="color:var(--status-warning-text)"><use href="#ub-award"></use></svg>
+                <span>{% bi 'سلم الأوسمة الجامعية' 'University Recognition Ladder' %}</span>
+              </h3>
+              <p class="ws-panel-sub">{{ milestone.tier_title }}</p>
+            </div>
+            <span class="ub-badge ub-badge-neutral tnum">
+              {% if milestone.next_needed > 0 %}
+                {% bi 'متبقي' 'Remaining:' %} {{ milestone.next_needed }} {% bi 'للترقية' 'to next tier' %}
+              {% else %}
+                {% bi 'أعلى وسام مكتسب' 'Highest tier unlocked' %}
+              {% endif %}
+            </span>
+          </div>
+
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-bottom:6px">
+              <span>{{ milestone.name }}</span>
+              <span class="tnum" style="font-weight:700">{{ milestone.progress_pct }}%</span>
+            </div>
+            <div class="ub-progress-track">
+              <div class="ub-progress-fill" style="width:{{ milestone.progress_pct }}%;background:{{ milestone.color }}"></div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+            {% for b in badges %}
+            <div style="background:var(--bg-elevated);border:1px solid {% if b.unlocked %}var(--status-warning-border){% else %}var(--border-subtle){% endif %};border-radius:12px;padding:14px;opacity:{% if b.unlocked %}1{% else %}0.55{% endif %}">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <strong style="font-size:13px">{{ b.title }}</strong>
+                {% if b.unlocked %}
+                <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-check-circle"></use></svg>
+                {% else %}
+                <span class="tnum" style="font-size:11px;color:var(--text-muted)">{{ b.target }}x</span>
+                {% endif %}
+              </div>
+              <p style="margin:0;font-size:11.5px;color:var(--text-secondary);line-height:1.55">{{ b.desc }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ TAB 3: HISTORY ════════════════════ -->
+      <section id="donorPane-history" class="donor-pane" {% if active_tab != 'history' %}style="display:none"{% endif %}>
+        <div class="ws-panel">
+          <div class="ws-panel-head">
+            <div>
+              <h2>
+                <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-history"></use></svg>
+                <span>{% bi 'سجل عمليات التبرع المؤكدة' 'Confirmed Donation History' %}</span>
+              </h2>
+              <p class="ws-panel-sub">{% bi 'تسلسل زمني لجميع التبرعات المعتمدة في قاعدة البيانات الجامعية.' 'Chronological ledger of all donations confirmed by university staff.' %}</p>
+            </div>
+            <span class="ub-badge ub-badge-neutral tnum">{{ donations_count }} {% bi 'عمليات' 'records' %}</span>
+          </div>
+
+          {% if recent_donations %}
+          <div class="ub-timeline">
+            {% for d in recent_donations %}
+            <div class="ub-timeline-item">
+              <span class="ub-timeline-dot {% if d.donation_type == 'PLATELETS' %}is-platelets{% endif %}"></span>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong style="font-size:13.5px">{{ d.donation_type|donation_type_loc:ub_lang }}</strong>
+                  {% if d.donation_type == 'PLATELETS' %}
+                    <span class="ub-badge ub-badge-warning">{% bi 'صفائح دموية' 'Platelets' %}</span>
+                  {% else %}
+                    <span class="ub-badge ub-badge-crimson">{% bi 'دم كامل' 'Whole Blood' %}</span>
+                  {% endif %}
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">
+                  {% bi 'اعتماد المشرف:' 'Confirmed by:' %} <span dir="auto">{{ d.confirmed_by.get_full_name|default:d.confirmed_by.username }}</span>
+                  {% if d.notes %} &bull; {{ d.notes }}{% endif %}
+                </div>
+              </div>
+              <div style="text-align:end">
+                <div class="tnum ltr-inline" style="font-size:13px;font-weight:700">{{ d.donation_date|date:'Y/m/d' }}</div>
+                <span class="ub-badge ub-badge-success" style="margin-top:4px">{% bi 'مؤكد رسمياً' 'Confirmed' %}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="ub-empty">
+            <div class="ub-empty-icon"><svg class="ub-icon"><use href="#ub-history"></use></svg></div>
+            <h4>{% bi 'لا توجد عمليات تبرع مسجلة بعد' 'No confirmed donations yet' %}</h4>
+            <p>{% bi 'عند إتمام أول عملية تبرع واعتمادها من مركز الدم الجامعي، سيظهر السجل الكامل وتواريخ الأهلية هنا.' 'Once your first donation is confirmed at the university blood center, your full history will appear here.' %}</p>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- ════════════════════ TAB 4: PROFILE & SECURITY ════════════════════ -->
+      <section id="donorPane-profile" class="donor-pane" {% if active_tab != 'profile' %}style="display:none"{% endif %}>
+        <div class="ws-panel">
+          <div class="ws-panel-head">
+            <div>
+              <h2>
+                <svg class="ub-icon ub-icon-sm" style="color:var(--rose-accent)"><use href="#ub-user"></use></svg>
+                <span>{% bi 'الملف الشخصي وإعدادات الأمان' 'Profile & Security Settings' %}</span>
+              </h2>
+              <p class="ws-panel-sub">{% bi 'حدّث بيانات الاتصال الخاصة بك أو غيّر كلمة المرور من نفس المساحة.' 'Manage your contact preferences or update your password.' %}</p>
+            </div>
+
+            <div style="display:flex;gap:4px;background:var(--bg-elevated);padding:4px;border-radius:10px;border:1px solid var(--border-subtle)">
+              <button type="button" id="profTabContactBtn" onclick="switchProfileSubtab('contact')" class="ub-btn {% if profile_subtab != 'security' %}ub-btn-primary{% else %}ub-btn-ghost{% endif %} ub-btn-sm">
+                {% bi 'بيانات الاتصال' 'Contact Info' %}
+              </button>
+              <button type="button" id="profTabSecurityBtn" onclick="switchProfileSubtab('security')" class="ub-btn {% if profile_subtab == 'security' %}ub-btn-primary{% else %}ub-btn-ghost{% endif %} ub-btn-sm">
+                {% bi 'كلمة المرور' 'Password' %}
+              </button>
+            </div>
+          </div>
+
+          <!-- Read-only University Identity Summary -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:20px;padding:14px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle)">
+            <div>
+              <small style="display:block;font-size:11px;color:var(--text-muted)">{% bi 'اسم المستخدم' 'Username' %}</small>
+              <strong class="tnum ltr-inline" style="font-size:13px">{{ request.user.username }}</strong>
+            </div>
+            <div>
+              <small style="display:block;font-size:11px;color:var(--text-muted)">{% bi 'رقم التسجيل الجامعي' 'Registration ID' %}</small>
+              <strong class="tnum ltr-inline" style="font-size:13px">{{ profile.registration_number }}</strong>
+            </div>
+            <div>
+              <small style="display:block;font-size:11px;color:var(--text-muted)">{% bi 'فصيلة الدم' 'Blood Group' %}</small>
+              <span class="ub-blood-pill" style="margin-top:3px">{{ profile.blood_group }}</span>
+            </div>
+            <div>
+              <small style="display:block;font-size:11px;color:var(--text-muted)">{% bi 'الكلية والقطب' 'Faculty & Campus' %}</small>
+              <strong style="font-size:12.5px">{{ profile.faculty.name|inst_name:ub_lang }}</strong>
+            </div>
+          </div>
+
+          <!-- Contact Update Form -->
+          <div id="profSubContact" {% if profile_subtab == 'security' %}style="display:none"{% endif %}>
+            <form method="post" action="{% url 'profile' %}" data-submit-loading="true">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update_profile">
+
+              <div class="form-grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+                <div class="ub-field">
+                  <label class="ub-label" for="prof_first_name">{{ profile_form.first_name.label }}</label>
+                  <div class="ub-input-wrap is-compact">
+                    <input id="prof_first_name" type="text" name="first_name" value="{{ request.user.first_name }}" required>
+                  </div>
+                </div>
+                <div class="ub-field">
+                  <label class="ub-label" for="prof_last_name">{{ profile_form.last_name.label }}</label>
+                  <div class="ub-input-wrap is-compact">
+                    <input id="prof_last_name" type="text" name="last_name" value="{{ request.user.last_name }}" required>
+                  </div>
+                </div>
+                <div class="ub-field">
+                  <label class="ub-label" for="prof_email">{{ profile_form.email.label }}</label>
+                  <div class="ub-input-wrap is-compact">
+                    <input id="prof_email" type="email" name="email" class="ub-input-ltr" value="{{ request.user.email }}" required>
+                  </div>
+                </div>
+                <div class="ub-field">
+                  <label class="ub-label" for="prof_phone">{{ profile_form.phone.label }}</label>
+                  <div class="ub-input-wrap is-compact">
+                    <input id="prof_phone" type="tel" name="phone" class="ub-input-ltr tnum" value="{{ profile.phone }}" required>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin:16px 0 18px;padding:13px 15px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle)">
+                <label style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text-secondary);cursor:pointer">
+                  <input type="checkbox" name="contact_consent" value="true" {% if profile.contact_consent %}checked{% endif %} style="width:16px;height:16px;accent-color:var(--crimson-primary)">
+                  <span>{{ profile_form.contact_consent.label }}</span>
+                </label>
+              </div>
+
+              <button type="submit" class="ub-btn ub-btn-primary" data-loading-btn>
+                <span class="ub-spinner" aria-hidden="true"></span>
+                <span class="ub-btn-icon-slot" style="display:inline-flex"><svg class="ub-icon ub-icon-sm"><use href="#ub-check"></use></svg></span>
+                <span>{% bi 'حفظ التعديلات' 'Save Changes' %}</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Security / Password Change Form -->
+          <div id="profSubSecurity" {% if profile_subtab != 'security' %}style="display:none"{% endif %}>
+            <form method="post" action="{% url 'profile' %}" data-submit-loading="true" style="max-width:460px;display:grid;gap:14px">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="change_password">
+
+              <div class="ub-field">
+                <label class="ub-label" for="donorOldPass">{% bi 'كلمة المرور الحالية' 'Current Password' %}</label>
+                <div class="ub-input-wrap is-compact">
+                  <input id="donorOldPass" type="password" name="old_password" required autocomplete="current-password">
+                  <button type="button" class="ub-eye-btn" data-toggle-password="donorOldPass" aria-label="{% bi 'إظهار' 'Show' %}"><svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg></button>
+                </div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="donorNewPass1">{% bi 'كلمة المرور الجديدة' 'New Password' %}</label>
+                <div class="ub-input-wrap is-compact">
+                  <input id="donorNewPass1" type="password" name="new_password1" required placeholder="{% bi '8 أحرف على الأقل' 'At least 8 characters' %}" autocomplete="new-password">
+                  <button type="button" class="ub-eye-btn" data-toggle-password="donorNewPass1" aria-label="{% bi 'إظهار' 'Show' %}"><svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg></button>
+                </div>
+              </div>
+
+              <div class="ub-field">
+                <label class="ub-label" for="donorNewPass2">{% bi 'تأكيد كلمة المرور الجديدة' 'Confirm New Password' %}</label>
+                <div class="ub-input-wrap is-compact">
+                  <input id="donorNewPass2" type="password" name="new_password2" required autocomplete="new-password">
+                  <button type="button" class="ub-eye-btn" data-toggle-password="donorNewPass2" aria-label="{% bi 'إظهار' 'Show' %}"><svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg></button>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px">
+                <button type="submit" class="ub-btn ub-btn-primary" data-loading-btn>
+                  <span class="ub-spinner" aria-hidden="true"></span>
+                  <span>{% bi 'تحديث كلمة المرور' 'Update Password' %}</span>
+                </button>
+                <a href="{% url 'password_reset' %}" class="auth-link-accent">{% bi 'استعادة عبر رابط إعادة التعيين' 'Forgot current password?' %}</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══ NOTIFICATIONS SLIDE-OVER DRAWER ═══ -->
+<div class="ub-drawer-backdrop" id="noticesBackdrop" onclick="closeNoticesDrawer()"></div>
+<aside class="ub-drawer" id="noticesDrawer" role="dialog" aria-modal="true" aria-labelledby="noticesDrawerTitle">
+  <div class="ub-modal-head">
+    <div>
+      <span class="ub-modal-eyebrow"><svg class="ub-icon ub-icon-sm"><use href="#ub-bell"></use></svg> {% bi 'سجل التنبيهات' 'Activity Feed' %}</span>
+      <h3 class="ub-modal-title" id="noticesDrawerTitle">{% bi 'الإشعارات الطبية' 'Medical Notices' %}</h3>
     </div>
-    {% for n in profile.notices.all %}
-    <div class="notif-item">
-      <div class="notif-icon"><i class="fa-solid fa-bell"></i></div>
-      <div class="notif-body">
-        <b>{{ n.title }}</b>
-        <p>{{ n.body|default:n.message }}</p>
-        <small class="tnum">{{ n.created_at|date:'Y/m/d H:i' }}</small>
+    <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closeNoticesDrawer()" aria-label="{% bi 'إغلاق' 'Close' %}">
+      <svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg>
+    </button>
+  </div>
+
+  {% if recent_notices %}
+  <div style="display:grid;gap:10px">
+    {% for n in recent_notices %}
+    <div style="padding:14px;border-radius:12px;background:var(--bg-elevated);border:1px solid {% if not n.is_read %}var(--crimson-border){% else %}var(--border-subtle){% endif %}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px">
+        <strong style="font-size:13px;color:var(--text-primary)">{{ n.title|notice_title_loc:ub_lang }}</strong>
+        {% if not n.is_read %}<span class="ub-badge ub-badge-crimson" style="font-size:10px;padding:2px 7px">{% bi 'جديد' 'New' %}</span>{% endif %}
       </div>
+      <p style="margin:0 0 6px;font-size:12px;color:var(--text-secondary);line-height:1.65">{{ n|notice_body_loc:ub_lang }}</p>
+      <small class="tnum ltr-inline" style="font-size:10.5px;color:var(--text-muted)">{{ n.created_at|date:'Y/m/d H:i' }}</small>
     </div>
     {% endfor %}
-  </section>
+  </div>
+  {% else %}
+  <div class="ub-empty">
+    <div class="ub-empty-icon"><svg class="ub-icon"><use href="#ub-bell"></use></svg></div>
+    <h4>{% bi 'لا توجد إشعارات حالياً' 'No notices yet' %}</h4>
+    <p>{% bi 'ستصلك هنا تنبيهات اعتماد الحساب وتأكيد عمليات التبرع وعودة الأهلية.' 'Account approvals, confirmed donations, and eligibility updates appear here.' %}</p>
+  </div>
   {% endif %}
+</aside>
 
-  <footer class="portal-footer">
-    <i class="fa-solid fa-droplet" style="color:var(--ub-crimson-text)"></i>
-    <span>UNI BLOOD — جامعة قاصدي مرباح ورقلة {{ today|date:'Y' }}</span>
-  </footer>
+<!-- ═══ QR ENLARGE MODAL ═══ -->
+<div class="ub-modal-overlay" id="qrZoomModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeQrZoomModal()">
+  <div class="ub-modal is-narrow" style="text-align:center">
+    <div class="ub-modal-head">
+      <div style="text-align:start">
+        <span class="ub-modal-eyebrow">{% bi 'التحقق السريع' 'Verification Code' %}</span>
+        <h3 class="ub-modal-title">{{ request.user.get_full_name|default:request.user.username }}</h3>
+      </div>
+      <button type="button" class="ub-btn ub-btn-secondary ub-btn-icon" onclick="closeQrZoomModal()"><svg class="ub-icon ub-icon-sm"><use href="#ub-x"></use></svg></button>
+    </div>
+    <div style="background:#ffffff;padding:18px;border-radius:16px;display:inline-block;margin:4px auto 14px;width:230px;height:230px">
+      {% if qr_code_svg %}{{ qr_code_svg|safe }}{% elif profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% endif %}
+    </div>
+    <div class="tnum ltr-inline" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:18px">REG ID: {{ profile.registration_number }} &bull; {{ profile.blood_group }}</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button type="button" class="ub-btn ub-btn-primary" onclick="downloadQrSvg()">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-download"></use></svg>
+        <span>{% bi 'تنزيل SVG' 'Download SVG' %}</span>
+      </button>
+      <a href="{% url 'verify_donor' profile.registration_number %}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary">
+        {% bi 'فتح الرابط' 'Open Link' %}
+      </a>
+    </div>
+  </div>
 </div>
 
 <!-- ═══ CERTIFICATE MODAL ═══ -->
-<div class="cert-modal no-print" id="certificateModal" onclick="closeCertificateOnBackdrop(event)">
+<div class="ub-modal-overlay no-print" id="certificateModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCertificate()">
   <div class="cert-sheet">
-    <div style="text-align:center;border-bottom:2px solid #8f1428;padding-bottom:18px;margin-bottom:20px">
-      <div style="font-size:11px;font-weight:700;color:#666">الجمهورية الجزائرية الديمقراطية الشعبية</div>
-      <div style="font-size:14px;font-weight:800;color:#8f1428;margin:4px 0">جامعة قاصدي مرباح ورقلة — منصة UNI BLOOD</div>
-      <h2 style="font-size:26px;font-weight:800;margin:12px 0 0;color:#18151c">شـهـادة شـكـر وتـقـديـر</h2>
-      <p style="font-size:10.5px;color:#888;margin:3px 0 0;font-family:'Manrope'">CERTIFICATE OF APPRECIATION</p>
+    <div style="text-align:center;border-bottom:2px solid #5A1025;padding-bottom:16px;margin-bottom:20px">
+      <div style="font-size:11px;font-weight:700;color:#666">{% bi 'الجمهورية الجزائرية الديمقراطية الشعبية' 'People’s Democratic Republic of Algeria' %}</div>
+      <div style="font-size:14px;font-weight:800;color:#5A1025;margin:4px 0">{% bi 'جامعة قاصدي مرباح ورقلة — منصة UNI BLOOD' 'Kasdi Merbah University Ouargla — UNI BLOOD' %}</div>
+      <h2 style="font-size:24px;font-weight:800;margin:10px 0 0;color:#171215">{% bi 'شهادة شكر وتقدير' 'Certificate of Appreciation' %}</h2>
     </div>
-    <div style="text-align:center;line-height:2.2;font-size:13.5px;margin:24px 0">
-      تتقدم إدارة جامعة قاصدي مرباح ورقلة ومنظومة بنك الدم الجامعية بأسمى عبارات الشكر والامتنان للطالب المتبرع:
+    <div style="text-align:center;line-height:2.1;font-size:13.5px;margin:20px 0">
+      {% bi 'تتقدم إدارة جامعة قاصدي مرباح ورقلة ومنظومة بنك الدم الجامعية بالشكر والتقدير للمتبرع:' 'Kasdi Merbah University Ouargla and the UNI BLOOD network recognize:' %}
       <br>
-      <span style="font-size:22px;font-weight:800;color:#8f1428;display:inline-block;padding:3px 18px;border-bottom:2px dashed #8f1428">
+      <span dir="auto" style="font-size:22px;font-weight:800;color:#5A1025;display:inline-block;padding:3px 18px;border-bottom:2px dashed #5A1025">
         {{ request.user.get_full_name|default:request.user.username }}
       </span>
       <br>
-      فصيلة الدم: <b>{{ profile.blood_group }}</b> &nbsp;|&nbsp; الكلية: <b>{{ profile.faculty.name }}</b>
+      {% bi 'فصيلة الدم:' 'Blood Group:' %} <b dir="ltr">{{ profile.blood_group }}</b> &nbsp;|&nbsp; {% bi 'الكلية:' 'Faculty:' %} <b>{{ profile.faculty.name|inst_name:ub_lang }}</b>
       <br>
-      تقديراً لعطائه السخي ومشاركته النبيلة في إنقاذ الأرواح بالمستشفيات الجامعية.
+      {% bi 'تقديراً لعطائه الإنساني ومساهمته في إنقاذ الأرواح بالمستشفيات الجامعية.' 'For humanitarian blood donation contributions supporting university hospitals.' %}
     </div>
-    <div class="cert-seal"><i class="fa-solid fa-droplet"></i></div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:34px;font-size:10.5px">
-      <div style="text-align:right">
-        <b>رقم الاعتماد الجامعي</b>
-        <div class="tnum" style="color:#666;margin-top:2px">{{ profile.registration_number }}</div>
-        <div style="font-size:9.5px;color:#16845a;margin-top:2px"><i class="fa-solid fa-circle-check"></i> متبرع جامعي موثق</div>
-      </div>
-      <div style="text-align:center">
-        {% if qr_code_svg %}
-        <div style="width:58px;height:58px;margin:0 auto 3px;padding:2px;border:1px solid #e5dfe1;border-radius:6px;background:#fff">{{ qr_code_svg|safe }}</div>
-        <span style="font-size:8px;color:#888;display:block">تحقق رقمي موثق</span>
-        {% elif profile.qr_code_svg %}
-        <div style="width:58px;height:58px;margin:0 auto 3px;padding:2px;border:1px solid #e5dfe1;border-radius:6px;background:#fff">{{ profile.qr_code_svg|safe }}</div>
-        <span style="font-size:8px;color:#888;display:block">تحقق رقمي موثق</span>
-        {% endif %}
-      </div>
-      <div style="text-align:left">
-        <b class="tnum">التاريخ: {{ today|date:'Y/m/d' }}</b>
-        <div style="color:#888;margin-top:2px">عمادة شؤون الطلاب وبنك الدم</div>
-      </div>
-    </div>
-    <div style="text-align:center;margin-top:28px" class="no-print">
-      <button class="btn-solid btn-ruby" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة الشهادة</button>
-      <button class="btn-g" type="button" onclick="closeCertificate()" style="margin-right:8px;color:#18181b;background:#f4f4f5;border-color:#e4e4e7">إغلاق</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ ACCOUNT SETTINGS MODAL ═══ -->
-<div class="cert-modal" id="settingsModal" onclick="closeSettingsOnBackdrop(event)">
-  <div style="max-width:520px;width:100%;background:var(--ub-surface);border:1px solid var(--ub-border-strong);border-radius:18px;padding:28px;box-shadow:var(--ub-shadow);max-height:90vh;overflow-y:auto;color:var(--ub-ink)">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--ub-border)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;font-size:11px">
       <div>
-        <span style="font-size:11px;font-weight:700;color:var(--ub-crimson-text)">إدارة الحساب</span>
-        <h3 style="margin:2px 0 0;font-size:17px;font-weight:800">إعدادات الحساب الجامعي</h3>
+        <b>{% bi 'رقم القيد الجامعي' 'Registration ID' %}</b>
+        <div class="tnum ltr-inline" style="color:#555;margin-top:2px">{{ profile.registration_number }}</div>
       </div>
-      <button class="btn-g btn-g-icon" type="button" onclick="closeSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
+      <div style="width:60px;height:60px;padding:3px;border:1px solid #e5dfe1;border-radius:6px;background:#fff">
+        {% if qr_code_svg %}{{ qr_code_svg|safe }}{% elif profile.qr_code_svg %}{{ profile.qr_code_svg|safe }}{% endif %}
+      </div>
+      <div style="text-align:end">
+        <b class="tnum ltr-inline">{{ today|date:'Y/m/d' }}</b>
+        <div style="color:#666;margin-top:2px">{% bi 'بنك الدم الجامعي' 'University Blood Bank' %}</div>
+      </div>
     </div>
-
-    <div style="display:flex;gap:6px;margin-bottom:18px;background:var(--ub-surface-2);padding:4px;border-radius:10px;border:1px solid var(--ub-border)">
-      <button type="button" id="tabContactBtn" onclick="switchSettingsTab('contact')" class="btn-g" style="flex:1;justify-content:center;font-size:11.5px;background:linear-gradient(180deg,#e11d48,#be123c);color:#fff;border:none">
-        <i class="fa-solid fa-address-card"></i> بيانات الاتصال
+    <div style="text-align:center;margin-top:24px" class="no-print">
+      <button class="ub-btn ub-btn-primary" type="button" onclick="window.print()">
+        <svg class="ub-icon ub-icon-sm"><use href="#ub-print"></use></svg>
+        <span>{% bi 'طباعة الشهادة' 'Print Certificate' %}</span>
       </button>
-      <button type="button" id="tabSecurityBtn" onclick="switchSettingsTab('security')" class="btn-g" style="flex:1;justify-content:center;font-size:11.5px;background:transparent;border:none;color:var(--ub-ink-2)">
-        <i class="fa-solid fa-lock"></i> تغيير كلمة المرور
-      </button>
-    </div>
-
-    <div id="tabContactContent">
-      <form method="post" action="{% url 'profile' %}">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="update_profile">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-          <div>
-            <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">الاسم</label>
-            <input type="text" name="first_name" class="ui-input" value="{{ profile_form.first_name.value|default:request.user.first_name }}" required>
-          </div>
-          <div>
-            <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">اللقب</label>
-            <input type="text" name="last_name" class="ui-input" value="{{ profile_form.last_name.value|default:request.user.last_name }}" required>
-          </div>
-        </div>
-        <div style="margin-bottom:12px">
-          <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">البريد الإلكتروني</label>
-          <input type="email" name="email" class="ui-input" dir="ltr" style="text-align:right" value="{{ profile_form.email.value|default:request.user.email }}" required>
-        </div>
-        <div style="margin-bottom:14px">
-          <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">رقم الهاتف (الجزائر)</label>
-          <input type="tel" name="phone" class="ui-input tnum" dir="ltr" style="text-align:right" value="{{ profile_form.phone.value|default:profile.phone }}" required placeholder="06XXXXXXXX">
-        </div>
-        <div style="margin:14px 0 18px;padding:12px;background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px">
-          <label style="display:flex;align-items:center;gap:10px;font-size:11.5px;cursor:pointer;color:var(--ub-ink-2)">
-            <input type="checkbox" name="contact_consent" value="true" {% if profile_form.contact_consent.value or profile.contact_consent %}checked{% endif %} style="accent-color:#e11d48;width:16px;height:16px">
-            <span>أوافق على تلقي نداءات استغاثة عاجلة عبر واتساب عند الحاجة لزمرتي</span>
-          </label>
-        </div>
-        <div style="display:flex;gap:10px">
-          <button type="submit" class="btn-solid btn-ruby" style="flex:1;justify-content:center"><i class="fa-solid fa-check"></i> حفظ التعديلات</button>
-          <button type="button" class="btn-g" onclick="closeSettingsModal()">إلغاء</button>
-        </div>
-      </form>
-    </div>
-
-    <div id="tabSecurityContent" style="display:none">
-      <form method="post" action="{% url 'profile' %}">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="change_password">
-        <div style="margin-bottom:12px">
-          <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">كلمة المرور الحالية</label>
-          <input type="password" name="old_password" class="ui-input" required placeholder="أدخل كلمة المرور الحالية">
-        </div>
-        <div style="margin-bottom:12px">
-          <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">كلمة المرور الجديدة</label>
-          <input type="password" name="new_password1" class="ui-input" required placeholder="8 أحرف على الأقل">
-        </div>
-        <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:600;color:var(--ub-ink-2);margin-bottom:5px">تأكيد كلمة المرور الجديدة</label>
-          <input type="password" name="new_password2" class="ui-input" required placeholder="أعد إدخال كلمة المرور">
-        </div>
-        <div style="margin-bottom:16px;padding:10px 12px;background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <span style="font-size:11px;color:var(--ub-ink-2)">نسيت كلمة المرور الحالية؟</span>
-          <a href="{% url 'password_reset' %}" style="font-size:11px;font-weight:700;color:var(--ub-crimson-text);text-decoration:none"><i class="fa-solid fa-key"></i> طلب رابط استعادة</a>
-        </div>
-        <div style="display:flex;gap:10px">
-          <button type="submit" class="btn-solid btn-ruby" style="flex:1;justify-content:center"><i class="fa-solid fa-lock"></i> حفظ كلمة المرور</button>
-          <button type="button" class="btn-g" onclick="closeSettingsModal()">إلغاء</button>
-        </div>
-      </form>
+      <button class="ub-btn ub-btn-secondary" type="button" onclick="closeCertificate()" style="margin-inline-start:8px">{% bi 'إغلاق' 'Close' %}</button>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block mobile_dock %}
+<nav class="mobile-bottom-bar" aria-label="{% bi 'التنقل السريع' 'Quick Navigation' %}">
+  <button type="button" class="mobile-nav-item {% if active_tab == 'overview' %}active{% endif %}" data-donor-tab="overview" onclick="switchDonorTab('overview')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-home"></use></svg>
+    <span>{% bi 'الرئيسية' 'Overview' %}</span>
+  </button>
+  <button type="button" class="mobile-nav-item {% if active_tab == 'card' %}active{% endif %}" data-donor-tab="card" onclick="switchDonorTab('card')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
+    <span>{% bi 'بطاقتي' 'Card' %}</span>
+  </button>
+  <button type="button" class="mobile-nav-item {% if active_tab == 'history' %}active{% endif %}" data-donor-tab="history" onclick="switchDonorTab('history')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-history"></use></svg>
+    <span>{% bi 'السجل' 'History' %}</span>
+  </button>
+  <button type="button" class="mobile-nav-item {% if active_tab == 'profile' %}active{% endif %}" data-donor-tab="profile" onclick="switchDonorTab('profile')">
+    <svg class="ub-icon ub-icon-sm"><use href="#ub-user"></use></svg>
+    <span>{% bi 'ملفي' 'Profile' %}</span>
+  </button>
+</nav>
 {% endblock %}
 
 {% block scripts %}
 <script>
-  function switchCompatTrack(track) {
-    const bloodView = document.getElementById('compatBloodView');
-    const pltView = document.getElementById('compatPlateletsView');
-    const bloodBtn = document.getElementById('tabCompatBloodBtn');
-    const pltBtn = document.getElementById('tabCompatPlateletsBtn');
-    if (!bloodView || !pltView || !bloodBtn || !pltBtn) return;
+const IS_EN = "{{ ub_lang }}" === "en";
+const CSRF_TOKEN = "{{ csrf_token }}";
 
-    if (track === 'blood') {
-      bloodView.style.display = 'block';
-      pltView.style.display = 'none';
-      bloodBtn.style.background = 'linear-gradient(180deg,#e11d48,#be123c)';
-      bloodBtn.style.color = '#fff';
-      pltBtn.style.background = 'transparent';
-      pltBtn.style.color = 'var(--ub-ink-2)';
-    } else {
-      bloodView.style.display = 'none';
-      pltView.style.display = 'block';
-      pltBtn.style.background = 'linear-gradient(180deg,#d97706,#b45309)';
-      pltBtn.style.color = '#fff';
-      bloodBtn.style.background = 'transparent';
-      bloodBtn.style.color = 'var(--ub-ink-2)';
-    }
-  }
-
-  function openSettingsModal() { document.getElementById('settingsModal').classList.add('active'); }
-  function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('active'); }
-  function closeSettingsOnBackdrop(e) { if (e.target.id === 'settingsModal') closeSettingsModal(); }
-
-  function switchSettingsTab(tab) {
-    const contactTab = document.getElementById('tabContactContent');
-    const secTab = document.getElementById('tabSecurityContent');
-    const contactBtn = document.getElementById('tabContactBtn');
-    const secBtn = document.getElementById('tabSecurityBtn');
-    if (tab === 'contact') {
-      contactTab.style.display = 'block'; secTab.style.display = 'none';
-      contactBtn.style.background = 'linear-gradient(180deg,#e11d48,#be123c)'; contactBtn.style.color = '#fff';
-      secBtn.style.background = 'transparent'; secBtn.style.color = 'var(--ub-ink-2)';
-    } else {
-      contactTab.style.display = 'none'; secTab.style.display = 'block';
-      secBtn.style.background = 'linear-gradient(180deg,#e11d48,#be123c)'; secBtn.style.color = '#fff';
-      contactBtn.style.background = 'transparent'; contactBtn.style.color = 'var(--ub-ink-2)';
-    }
-  }
-
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('settings') || urlParams.get('open_settings')) {
-    openSettingsModal();
-    if (urlParams.get('tab') === 'security') switchSettingsTab('security');
-  }
-
-  function openCertificate() { document.getElementById('certificateModal').classList.add('active'); }
-  function closeCertificate() { document.getElementById('certificateModal').classList.remove('active'); }
-  function closeCertificateOnBackdrop(e) { if (e.target.id === 'certificateModal') closeCertificate(); }
-
-  function toggleCheckItem(cb) {
-    const row = cb.closest('.ck-row');
-    if (row) row.classList.toggle('ck-on', cb.checked);
-    const total = document.querySelectorAll('.checklist input[type="checkbox"]').length;
-    const checked = document.querySelectorAll('.checklist input[type="checkbox"]:checked').length;
-    const pill = document.getElementById('readinessStatusPill');
-    if (pill) {
-      pill.textContent = checked + '/' + total + ' ' + (checked === total ? 'جاهز' : 'مستوفى');
-      pill.style.color = checked === total ? 'var(--ub-emerald-text)' : 'var(--ub-amber-text)';
-      pill.style.background = checked === total ? 'var(--ub-emerald-soft)' : 'var(--ub-amber-soft)';
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const pass = document.getElementById('donorInteractivePass');
-    if (!pass) return;
-    const vp = pass.parentElement;
-    vp.addEventListener('mousemove', (e) => {
-      const r = vp.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      const rx = ((y - r.height / 2) / (r.height / 2)) * -7;
-      const ry = ((x - r.width / 2) / (r.width / 2)) * 7;
-      pass.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.015,1.015,1.015)`;
-    });
-    vp.addEventListener('mouseleave', () => {
-      pass.style.transform = 'rotateX(0) rotateY(0) scale3d(1,1,1)';
-    });
+function switchDonorTab(tab) {
+  document.querySelectorAll('.donor-pane').forEach((pane) => {
+    pane.style.display = pane.id === 'donorPane-' + tab ? 'block' : 'none';
   });
+  document.querySelectorAll('[data-donor-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-donor-tab') === tab);
+  });
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    window.history.replaceState({}, '', url);
+  } catch (e) {}
+}
+
+function switchProfileSubtab(sub) {
+  const c = document.getElementById('profSubContact');
+  const s = document.getElementById('profSubSecurity');
+  const cb = document.getElementById('profTabContactBtn');
+  const sb = document.getElementById('profTabSecurityBtn');
+  if (!c || !s) return;
+  if (sub === 'security') {
+    c.style.display = 'none';
+    s.style.display = 'block';
+    sb.className = 'ub-btn ub-btn-primary ub-btn-sm';
+    cb.className = 'ub-btn ub-btn-ghost ub-btn-sm';
+  } else {
+    c.style.display = 'block';
+    s.style.display = 'none';
+    cb.className = 'ub-btn ub-btn-primary ub-btn-sm';
+    sb.className = 'ub-btn ub-btn-ghost ub-btn-sm';
+  }
+}
+
+function switchCompatTrack(track) {
+  const bloodView = document.getElementById('compatBloodView');
+  const pltView = document.getElementById('compatPlateletsView');
+  const bloodBtn = document.getElementById('tabCompatBloodBtn');
+  const pltBtn = document.getElementById('tabCompatPlateletsBtn');
+  if (!bloodView || !pltView) return;
+  if (track === 'platelets') {
+    bloodView.style.display = 'none';
+    pltView.style.display = 'block';
+    pltBtn.className = 'ub-btn ub-btn-primary ub-btn-sm';
+    bloodBtn.className = 'ub-btn ub-btn-ghost ub-btn-sm';
+  } else {
+    bloodView.style.display = 'block';
+    pltView.style.display = 'none';
+    bloodBtn.className = 'ub-btn ub-btn-primary ub-btn-sm';
+    pltBtn.className = 'ub-btn ub-btn-ghost ub-btn-sm';
+  }
+}
+
+function toggleCheckItem(cb) {
+  const row = cb.closest('.ck-row');
+  if (row) row.classList.toggle('ck-on', cb.checked);
+  const total = document.querySelectorAll('.checklist input[type="checkbox"]').length;
+  const checked = document.querySelectorAll('.checklist input[type="checkbox"]:checked').length;
+  const pill = document.getElementById('readinessStatusPill');
+  if (pill) {
+    pill.textContent = checked + '/' + total;
+    pill.className = 'ub-badge tnum ' + (checked === total ? 'ub-badge-success' : 'ub-badge-warning');
+  }
+}
+
+function openNoticesDrawer() {
+  document.getElementById('noticesBackdrop')?.classList.add('active');
+  document.getElementById('noticesDrawer')?.classList.add('active');
+  const badge = document.getElementById('unreadBadgeCount');
+  if (badge) {
+    fetch("{% url 'mark_notices_read' %}", {
+      method: 'POST',
+      headers: { 'X-CSRFToken': CSRF_TOKEN }
+    }).then((res) => {
+      if (res.ok) badge.remove();
+    }).catch(() => {});
+  }
+}
+function closeNoticesDrawer() {
+  document.getElementById('noticesBackdrop')?.classList.remove('active');
+  document.getElementById('noticesDrawer')?.classList.remove('active');
+}
+
+function openQrZoomModal() { document.getElementById('qrZoomModal')?.classList.add('active'); }
+function closeQrZoomModal() { document.getElementById('qrZoomModal')?.classList.remove('active'); }
+function openCertificate() { document.getElementById('certificateModal')?.classList.add('active'); }
+function closeCertificate() { document.getElementById('certificateModal')?.classList.remove('active'); }
+
+function downloadQrSvg() {
+  const container = document.getElementById('donorPassQrContainer');
+  const svgEl = container ? container.querySelector('svg') : null;
+  if (!svgEl) return;
+  const clone = svgEl.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const blob = new Blob([clone.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'uniblood-qr-{{ profile.registration_number }}.svg';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeNoticesDrawer();
+    closeQrZoomModal();
+    closeCertificate();
+  }
+});
 </script>
 {% endblock %}

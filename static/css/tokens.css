@@ -1,0 +1,133 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   UNI BLOOD — DESIGN TOKENS
+   Deep Charcoal · Atmospheric Burgundy · Signature Crimson · Bilingual RTL/LTR
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --bg-canvas: #08090C;
+  --bg-surface: #111116;
+  --bg-elevated: #17171E;
+  --bg-subtle: #1D1D25;
+  --bg-input: #0C0D12;
+  --bg-glass: rgba(17, 17, 22, 0.86);
+
+  /* Signature Burgundy & Crimson */
+  --burgundy-deep: #3B0C1A;
+  --burgundy-mid: #5A1025;
+  --crimson-primary: #E31845;
+  --crimson-hover: #C8133B;
+  --crimson-soft: rgba(227, 24, 69, 0.11);
+  --crimson-border: rgba(227, 24, 69, 0.28);
+  --rose-accent: #F47E95;
+
+  /* Typography Ink */
+  --text-primary: #F7F4F5;
+  --text-secondary: #A7A1AA;
+  --text-muted: #76707B;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-hairline: rgba(255, 255, 255, 0.05);
+  --focus-ring: rgba(227, 24, 69, 0.24);
+
+  /* Semantic Status (functional only) */
+  --status-success: #10B981;
+  --status-success-text: #34D399;
+  --status-success-bg: rgba(16, 185, 129, 0.11);
+  --status-success-border: rgba(16, 185, 129, 0.26);
+
+  --status-warning: #F59E0B;
+  --status-warning-text: #FBBF24;
+  --status-warning-bg: rgba(245, 158, 11, 0.11);
+  --status-warning-border: rgba(245, 158, 11, 0.28);
+
+  --status-danger: #EF4444;
+  --status-danger-text: #FB7185;
+  --status-danger-bg: rgba(239, 68, 68, 0.11);
+  --status-danger-border: rgba(239, 68, 68, 0.28);
+
+  --status-info: #60A5FA;
+  --status-info-bg: rgba(59, 130, 246, 0.11);
+  --status-info-border: rgba(59, 130, 246, 0.26);
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 36px -14px rgba(0, 0, 0, 0.6);
+  --shadow-overlay: 0 24px 60px -12px rgba(0, 0, 0, 0.78);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 170ms;
+  --dur-med: 240ms;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #F7F4F5;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FAF7F8;
+  --bg-subtle: #F1EBEE;
+  --bg-input: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.90);
+
+  --burgundy-deep: #4A0E20;
+  --burgundy-mid: #6E1530;
+  --crimson-primary: #C8133B;
+  --crimson-hover: #A90F31;
+  --crimson-soft: #FFF1F4;
+  --crimson-border: rgba(200, 19, 59, 0.22);
+  --rose-accent: #C8133B;
+
+  --text-primary: #171215;
+  --text-secondary: #5B5257;
+  --text-muted: #7F757B;
+
+  --border-subtle: rgba(23, 18, 21, 0.09);
+  --border-strong: rgba(23, 18, 21, 0.17);
+  --border-hairline: rgba(23, 18, 21, 0.055);
+  --focus-ring: rgba(200, 19, 59, 0.16);
+
+  --status-success: #059669;
+  --status-success-text: #047857;
+  --status-success-bg: #ECFDF5;
+  --status-success-border: rgba(5, 150, 105, 0.24);
+
+  --status-warning: #D97706;
+  --status-warning-text: #B45309;
+  --status-warning-bg: #FFFBEB;
+  --status-warning-border: rgba(217, 119, 6, 0.24);
+
+  --status-danger: #DC2626;
+  --status-danger-text: #B91C1C;
+  --status-danger-bg: #FEF2F2;
+  --status-danger-border: rgba(220, 38, 38, 0.24);
+
+  --status-info: #2563EB;
+  --status-info-bg: #EFF6FF;
+  --status-info-border: rgba(37, 99, 235, 0.22);
+
+  --shadow-card: 0 1px 2px rgba(23, 18, 21, 0.04), 0 12px 28px -10px rgba(23, 18, 21, 0.08);
+  --shadow-overlay: 0 24px 60px -12px rgba(23, 18, 21, 0.24);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

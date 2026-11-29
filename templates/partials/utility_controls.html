@@ -1,0 +1,15 @@
+{% load ub_i18n %}
+<div class="ub-utility-group">
+  <form method="post" action="{% url 'switch_language' %}" class="ub-lang-form">
+    {% csrf_token %}
+    <input type="hidden" name="lang" value="{{ ub_next_lang }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="ub-pill-control" title="{% bi 'تبديل اللغة إلى الإنجليزية' 'Switch language to Arabic' %}" aria-label="{% bi 'تبديل اللغة' 'Switch language' %}">
+      <svg class="ub-icon ub-icon-sm"><use href="#ub-globe"></use></svg>
+      <span class="tnum">{{ ub_next_lang|upper }}</span>
+    </button>
+  </form>
+  <button type="button" onclick="toggleTheme()" class="ub-pill-control is-icon" title="{% bi 'تبديل المظهر' 'Toggle color theme' %}" aria-label="{% bi 'تبديل المظهر' 'Toggle color theme' %}">
+    <svg class="ub-icon ub-icon-sm"><use class="theme-toggle-use" href="#ub-moon"></use></svg>
+  </button>
+</div>

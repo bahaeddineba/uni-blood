@@ -1,580 +1,223 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static ub_i18n %}
 
-{% block title %}تسجيل الدخول | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+{% block title %}{% bi 'تسجيل الدخول | UNI BLOOD — بنك الدم الجامعي' 'Sign In | UNI BLOOD — University Blood Bank' %}{% endblock %}
 
-{% block extra_head %}
-<style>
-.auth-shell {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1fr 1.02fr;
-  background: var(--ub-bg);
-  color: var(--ub-ink);
-  transition: background 0.25s ease, color 0.25s ease;
-}
-
-/* ═══ FORM COLUMN (LEFT IN RTL) ═══ */
-.auth-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 48px 32px;
-  background: var(--ub-bg);
-}
-
-.auth-topbar {
-  position: absolute;
-  top: 24px;
-  left: 28px;
-  right: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.auth-topbar > * { pointer-events: auto; }
-
-.theme-pill-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-surface);
-  color: var(--ub-ink-2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  box-shadow: var(--ub-specular);
-}
-.theme-pill-btn:hover {
-  border-color: var(--ub-border-strong);
-  color: var(--ub-ink);
-}
-
-.mobile-brand-header {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--ub-ink);
-}
-.mobile-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #e11d48, #9f1239);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-}
-
-.auth-card-frame {
-  width: min(100%, 400px);
-}
-
-.auth-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ub-crimson-text);
-  margin-bottom: 10px;
-}
-.auth-eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #e11d48;
-  box-shadow: 0 0 8px rgba(225, 29, 72, 0.7);
-}
-
-.auth-title {
-  font-size: 28px;
-  font-weight: 800;
-  margin: 0 0 8px;
-  letter-spacing: -0.6px;
-  color: var(--ub-ink);
-}
-.auth-subtitle {
-  font-size: 12.5px;
-  color: var(--ub-ink-2);
-  margin: 0 0 28px;
-  line-height: 1.75;
-}
-
-.auth-session-card {
-  background: var(--ub-surface);
-  border: 1px solid var(--ub-border-strong);
-  border-radius: 14px;
-  padding: 16px 18px;
-  margin-bottom: 24px;
-  box-shadow: var(--ub-shadow);
-}
-
-.auth-field { margin-bottom: 16px; }
-.auth-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 7px;
-}
-.auth-label {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ub-ink-2);
-}
-.auth-forgot {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ub-crimson-text);
-  text-decoration: none;
-}
-.auth-forgot:hover { text-decoration: underline; }
-
-.auth-input-group {
-  height: 46px;
-  border-radius: 10px;
-  border: 1px solid var(--ub-border);
-  background: var(--ub-input-bg);
-  display: flex;
-  align-items: center;
-  padding: 0 14px;
-  gap: 10px;
-  color: var(--ub-ink-3);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-}
-.auth-input-group:focus-within {
-  border-color: #e11d48;
-  background: var(--ub-surface);
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
-  color: var(--ub-crimson-text);
-}
-.auth-input-group input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ub-ink);
-  font-family: inherit;
-  font-size: 12.5px;
-}
-.auth-input-group input::placeholder { color: var(--ub-ink-3); }
-
-.auth-eye-btn {
-  border: 0;
-  background: transparent;
-  color: var(--ub-ink-3);
-  cursor: pointer;
-  padding: 4px;
-  display: grid;
-  place-items: center;
-}
-.auth-eye-btn:hover { color: var(--ub-ink); }
-
-.auth-primary-btn {
-  width: 100%;
-  height: 48px;
-  margin-top: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px -6px rgba(225, 29, 72, 0.55);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
-}
-.auth-primary-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 26px -6px rgba(225, 29, 72, 0.65);
-}
-
-.auth-error-box {
-  background: var(--ub-crimson-soft);
-  border: 1px solid rgba(225, 29, 72, 0.28);
-  color: var(--ub-crimson-text);
-  border-radius: 10px;
-  padding: 11px 14px;
-  font-size: 11.5px;
-  margin-bottom: 18px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.auth-switch-row {
-  text-align: center;
-  margin-top: 22px;
-  font-size: 12px;
-  color: var(--ub-ink-2);
-}
-.auth-switch-row a {
-  color: var(--ub-crimson-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-.auth-switch-row a:hover { text-decoration: underline; }
-
-.auth-trust-foot {
-  margin-top: 34px;
-  padding-top: 18px;
-  border-top: 1px solid var(--ub-hairline);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 11px;
-  color: var(--ub-ink-3);
-}
-.auth-trust-foot i { color: var(--ub-emerald-text); }
-
-/* ═══ BRAND ARCHITECTURAL PANEL (RIGHT IN RTL) ═══ */
-.auth-showcase {
-  position: relative;
-  overflow: hidden;
-  padding: 48px 56px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background:
-    radial-gradient(900px 540px at 85% 10%, rgba(190, 18, 60, 0.42) 0%, transparent 62%),
-    radial-gradient(600px 420px at 15% 90%, rgba(136, 19, 55, 0.35) 0%, transparent 60%),
-    linear-gradient(155deg, #13090e 0%, #09090b 65%, #12060a 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  color: #fafafa;
-}
-
-.showcase-grid-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.22;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(circle at 60% 45%, #000 10%, transparent 78%);
-}
-
-.showcase-ecg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 12%;
-  width: 100%;
-  height: 110px;
-  opacity: 0.14;
-  pointer-events: none;
-}
-
-.showcase-brand {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.showcase-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e11d48, #9f1239);
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px rgba(225, 29, 72, 0.4);
-}
-.showcase-brand-text b {
-  font-family: 'Manrope', sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  display: block;
-  line-height: 1.1;
-}
-.showcase-brand-text small {
-  font-size: 11px;
-  color: #a1a1aa;
-  font-weight: 500;
-}
-
-.showcase-hero {
-  position: relative;
-  z-index: 2;
-  max-width: 470px;
-  margin: auto 0;
-}
-.showcase-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 11px;
-  font-weight: 600;
-  color: #fda4af;
-  margin-bottom: 20px;
-}
-.showcase-hero h1 {
-  font-size: clamp(34px, 3.8vw, 50px);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -1px;
-  margin: 0 0 18px;
-  color: #ffffff;
-}
-.showcase-hero h1 span {
-  background: linear-gradient(90deg, #fda4af, #fb7185);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.showcase-hero p {
-  font-size: 13.5px;
-  line-height: 2;
-  color: #cbd5e1;
-  margin: 0 0 28px;
-}
-
-.showcase-pillars {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.pillar-item {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 12px;
-  backdrop-filter: blur(10px);
-}
-.pillar-item i {
-  font-size: 14px;
-  color: #fb7185;
-  margin-bottom: 8px;
-  display: block;
-}
-.pillar-item b {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #f8fafc;
-  display: block;
-}
-.pillar-item small {
-  font-size: 10px;
-  color: #94a3b8;
-  display: block;
-  margin-top: 2px;
-}
-
-.showcase-footer {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  padding-top: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-@media (max-width: 960px) {
-  .auth-shell { grid-template-columns: 1fr; }
-  .auth-showcase { display: none; }
-  .mobile-brand-header { display: flex; }
-  .auth-stage { padding: 84px 20px 40px; }
-}
-</style>
+{% block page_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
 {% endblock %}
 
 {% block body %}
 <div class="auth-shell">
+  {% include 'partials/brand_panel.html' with mode='login' %}
 
-  <!-- ═══ LOGIN FORM STAGE ═══ -->
-  <div class="auth-stage">
-    <div class="auth-topbar">
-      <div class="mobile-brand-header">
-        <div class="mobile-brand-mark"><i class="fa-solid fa-droplet"></i></div>
+  <main class="auth-stage" dir="{{ ub_dir }}">
+    <div class="auth-stage-topbar">
+      <div class="auth-mobile-brand">
+        <div class="ub-mark ub-mark-sm" aria-hidden="true">
+          <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
+        </div>
         <div>
-          <b style="font-family:'Manrope';font-size:15px;display:block;line-height:1.1">UNI BLOOD</b>
-          <small style="font-size:10px;color:var(--ub-ink-2)">بنك الدم الجامعي</small>
+          <strong>UNI BLOOD</strong>
+          <small>{% bi 'بنك الدم الجامعي' 'University Blood Bank' %}</small>
         </div>
       </div>
 
-      <button type="button" onclick="toggleTheme()" class="theme-pill-btn" title="تبديل المظهر">
-        <i class="fa-solid fa-moon theme-toggle-icon"></i>
-      </button>
+      <div style="margin-inline-start:auto">
+        {% include 'partials/utility_controls.html' %}
+      </div>
     </div>
 
-    <div class="auth-card-frame">
-      <div class="auth-eyebrow">
-        <span class="auth-eyebrow-dot"></span>
-        <span>البوابة الموحدة للمتبرعين والإدارة</span>
-      </div>
-      <h2 class="auth-title">تسجيل الدخول</h2>
-      <p class="auth-subtitle">أدخل بيانات حسابك للوصول إلى بطاقتك الرقمية وسجل التبرعات أو مركز القيادة الطبي.</p>
+    <div class="auth-stage-body">
+      <div class="auth-card">
+        <div class="auth-portal-badge">
+          <span class="auth-portal-dot" aria-hidden="true"></span>
+          <span>{% bi 'البوابة الموحدة للمتبرعين والإدارة' 'Unified Donor & Administration Portal' %}</span>
+        </div>
 
-      {% if user.is_authenticated %}
-      <div class="auth-session-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
-          <div>
-            <small style="color:var(--ub-ink-2);font-size:11px;display:block">مسجل الدخول حالياً</small>
-            <b class="tnum" style="font-size:14px;color:var(--ub-ink)">{{ user.username }}</b>
+        <h2 class="auth-heading">{% bi 'تسجيل الدخول' 'Sign In' %}</h2>
+        <p class="auth-subheading">
+          {% bi 'أدخل بيانات حسابك للوصول إلى بطاقتك الرقمية وسجل التبرعات أو لوحة العمليات الطبية.' 'Enter your credentials to access your digital donor pass, history, or medical operations console.' %}
+        </p>
+
+        {% if user.is_authenticated %}
+        <div class="auth-session-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+            <div>
+              <small style="color:var(--text-secondary);font-size:11.5px;display:block">{% bi 'الجلسة النشطة حالياً' 'Currently signed in as' %}</small>
+              <strong class="tnum ltr-inline" style="font-size:14.5px;color:var(--text-primary)">{{ user.username }}</strong>
+            </div>
+            <span class="ub-badge ub-badge-success">{% bi 'نشط' 'Active' %}</span>
           </div>
-          <span style="font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--ub-emerald-soft);color:var(--ub-emerald-text)">جلسة نشطة</span>
-        </div>
-        <div style="display:flex;gap:8px">
-          {% if user.is_staff %}
-          <a class="auth-primary-btn" href="{% url 'admin_dashboard' %}" style="height:38px;margin:0;font-size:12px;flex:1">
-            <i class="fa-solid fa-shield-halved"></i> لوحة الإدارة
-          </a>
-          {% else %}
-          <a class="auth-primary-btn" href="{% url 'dashboard' %}" style="height:38px;margin:0;font-size:12px;flex:1">
-            <i class="fa-regular fa-id-card"></i> بوابة المتبرع
-          </a>
-          {% endif %}
-          <form method="post" action="{% url 'logout' %}" style="margin:0">
-            {% csrf_token %}
-            <button type="submit" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--ub-border);background:var(--ub-surface-2);color:var(--ub-ink-2);font-size:12px;font-weight:600;cursor:pointer">
-              خروج
-            </button>
-          </form>
-        </div>
-      </div>
-      {% endif %}
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-
-        {% if form.errors %}
-        <div class="auth-error-box">
-          <i class="fa-solid fa-circle-exclamation"></i>
-          <span>اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التأكد وإعادة المحاولة.</span>
+          <div style="display:flex;gap:8px">
+            {% if user.is_staff %}
+            <a class="ub-btn ub-btn-primary ub-btn-sm" href="{% url 'admin_dashboard' %}" style="flex:1">
+              <svg class="ub-icon ub-icon-sm"><use href="#ub-shield"></use></svg>
+              <span>{% bi 'لوحة الإدارة' 'Admin Console' %}</span>
+            </a>
+            {% else %}
+            <a class="ub-btn ub-btn-primary ub-btn-sm" href="{% url 'dashboard' %}" style="flex:1">
+              <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
+              <span>{% bi 'بوابة المتبرع' 'Donor Workspace' %}</span>
+            </a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="margin:0">
+              {% csrf_token %}
+              <button type="submit" class="ub-btn ub-btn-secondary ub-btn-sm">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-logout"></use></svg>
+                <span>{% bi 'خروج' 'Sign Out' %}</span>
+              </button>
+            </form>
+          </div>
         </div>
         {% endif %}
 
-        <div class="auth-field">
-          <label class="auth-label" for="id_username">اسم المستخدم</label>
-          <div class="auth-input-group">
-            <i class="fa-regular fa-user"></i>
-            <input id="id_username" type="text" name="username" placeholder="أدخل اسم المستخدم" autocomplete="username" required autofocus>
-          </div>
-        </div>
+        <form method="post" id="loginForm" data-submit-loading="true" novalidate>
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
-        <div class="auth-field">
-          <div class="auth-label-row">
-            <label class="auth-label" for="loginPassword" style="margin:0">كلمة المرور</label>
-            <a href="{% url 'password_reset' %}" class="auth-forgot">نسيت كلمة المرور؟</a>
+          {% if form.errors %}
+          <div class="ub-alert ub-alert-error" role="alert" style="margin-bottom:18px">
+            <svg class="ub-icon ub-icon-sm" style="margin-top:2px"><use href="#ub-alert"></use></svg>
+            <span>{% bi 'اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التحقق والمحاولة مجدداً.' 'Invalid username or password. Please check your credentials and try again.' %}</span>
           </div>
-          <div class="auth-input-group">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" name="password" id="loginPassword" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
-            <button class="auth-eye-btn" type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="عرض كلمة المرور">
-              <i class="fa-regular fa-eye"></i>
+          {% endif %}
+
+          <div id="loginClientAlert" class="ub-alert ub-alert-error" role="alert" style="display:none;margin-bottom:18px">
+            <svg class="ub-icon ub-icon-sm" style="margin-top:2px"><use href="#ub-alert"></use></svg>
+            <span>{% bi 'يرجى إدخال اسم المستخدم وكلمة المرور قبل المتابعة.' 'Please enter both your username and password.' %}</span>
+          </div>
+
+          <div class="auth-form-stack">
+            <div class="ub-field">
+              <label class="ub-label" for="id_username">{% bi 'اسم المستخدم' 'Username' %}</label>
+              <div class="ub-input-wrap" id="wrapLoginUser">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-user"></use></svg>
+                <input
+                  id="id_username"
+                  type="text"
+                  name="username"
+                  class="ub-input-ltr"
+                  value="{{ form.username.value|default:'' }}"
+                  placeholder="{% bi 'أدخل اسم المستخدم' 'Enter your username' %}"
+                  autocomplete="username"
+                  required
+                  autofocus
+                >
+              </div>
+              <div class="ub-field-error" id="errLoginUser"></div>
+            </div>
+
+            <div class="ub-field">
+              <div class="ub-label-row">
+                <label class="ub-label" for="loginPassword">{% bi 'كلمة المرور' 'Password' %}</label>
+                <a href="{% url 'password_reset' %}" class="auth-link-accent">{% bi 'نسيت كلمة المرور؟' 'Forgot password?' %}</a>
+              </div>
+              <div class="ub-input-wrap" id="wrapLoginPass">
+                <svg class="ub-icon ub-icon-sm"><use href="#ub-lock"></use></svg>
+                <input
+                  type="password"
+                  name="password"
+                  id="loginPassword"
+                  placeholder="{% bi 'أدخل كلمة المرور' 'Enter your password' %}"
+                  autocomplete="current-password"
+                  required
+                >
+                <button
+                  class="ub-eye-btn"
+                  type="button"
+                  data-toggle-password="loginPassword"
+                  aria-label="{% bi 'إظهار أو إخفاء كلمة المرور' 'Show or hide password' %}"
+                  aria-pressed="false"
+                >
+                  <svg class="ub-icon ub-icon-sm"><use href="#ub-eye"></use></svg>
+                </button>
+              </div>
+              <div class="ub-field-error" id="errLoginPass"></div>
+            </div>
+
+            <button class="ub-btn ub-btn-primary ub-btn-lg ub-btn-block" type="submit" data-loading-btn style="margin-top:4px">
+              <span class="ub-spinner" aria-hidden="true"></span>
+              <span>{% bi 'دخول إلى المنظومة' 'Sign In' %}</span>
+              <span class="ub-btn-icon-slot" style="display:inline-flex">
+                <svg class="ub-icon ub-icon-sm dir-flip"><use href="#ub-arrow-left"></use></svg>
+              </span>
             </button>
           </div>
+        </form>
+
+        <div class="auth-switch">
+          <span>{% bi 'ليس لديك حساب بعد؟' "Don't have an account?" %}</span>
+          <a href="{% url 'register' %}">{% bi 'إنشاء حساب متبرع جديد' 'Create a donor account' %}</a>
         </div>
 
-        <button class="auth-primary-btn" type="submit">
-          <span>دخول إلى المنظومة</span>
-          <i class="fa-solid fa-arrow-left"></i>
-        </button>
-      </form>
-
-      <div class="auth-switch-row">
-        ليس لديك حساب بعد؟ <a href="{% url 'register' %}">إنشاء حساب متبرع جديد</a>
-      </div>
-
-      <div class="auth-trust-foot">
-        <i class="fa-solid fa-shield-halved"></i>
-        <span>اتصال مشفر وبيانات محمية وفق معايير الخصوصية الجامعية</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ ARCHITECTURAL BRAND SHOWCASE ═══ -->
-  <div class="auth-showcase">
-    <div class="showcase-grid-bg"></div>
-    <svg class="showcase-ecg" viewBox="0 0 1000 120" preserveAspectRatio="none">
-      <path d="M0,60 L220,60 L240,35 L258,88 L278,14 L298,104 L318,60 L600,60 L620,38 L638,84 L658,18 L678,98 L698,60 L1000,60" fill="none" stroke="#fb7185" stroke-width="2"/>
-    </svg>
-
-    <div class="showcase-brand">
-      <div class="showcase-mark"><i class="fa-solid fa-droplet"></i></div>
-      <div class="showcase-brand-text">
-        <b>UNI BLOOD</b>
-        <small>جامعة قاصدي مرباح • ورقلة</small>
-      </div>
-    </div>
-
-    <div class="showcase-hero">
-      <div class="showcase-tag">
-        <i class="fa-solid fa-heart-pulse"></i>
-        <span>الشبكة الطبية الجامعية للتبرع بالدم</span>
-      </div>
-      <h1>
-        كل قطرة دم<br>تمنح <span>حياةً جديدة.</span>
-      </h1>
-      <p>
-        منصة رقمية متكاملة تربط الطلبة المتطوعين بمصالح حقن الدم الاستشفائية في ورقلة، مع تتبع فوري للأهلية البيولوجية وبطاقة تحقق ذكية.
-      </p>
-
-      <div class="showcase-pillars">
-        <div class="pillar-item">
-          <i class="fa-solid fa-qrcode"></i>
-          <b>بطاقة QR ذكية</b>
-          <small>تحقق فوري بالاستقبال</small>
+        <div class="auth-foot-note">
+          <svg class="ub-icon ub-icon-sm"><use href="#ub-shield"></use></svg>
+          <span>{% bi 'اتصال آمن وبيانات محمية وفق معايير الخصوصية الجامعية' 'Protected connection under university privacy standards' %}</span>
         </div>
-        <div class="pillar-item">
-          <i class="fa-solid fa-heart-circle-check"></i>
-          <b>تتبع التعافي</b>
-          <small>حماية صحة المتبرع</small>
-        </div>
-        <div class="pillar-item">
-          <i class="fa-solid fa-bolt"></i>
-          <b>نداءات عاجلة</b>
-          <small>استجابة حسب القطب</small>
+
+        <div class="auth-mobile-story">
+          <p>{% bi 'جامعة قاصدي مرباح ورقلة — شبكة المتبرعين الرقمية وتتبع الأهلية الطبية.' 'Kasdi Merbah University Ouargla — Digital donor registry & automated eligibility tracking.' %}</p>
         </div>
       </div>
     </div>
-
-    <div class="showcase-footer">
-      <span>«ومن أحياها فكأنما أحيا الناس جميعاً»</span>
-      <span class="tnum" style="opacity:0.7">UKMO Blood Network</span>
-    </div>
-  </div>
-
+  </main>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-function togglePasswordVisibility(inputId, btn) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-  const isPass = input.type === 'password';
-  input.type = isPass ? 'text' : 'password';
-  btn.innerHTML = isPass ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
-}
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('loginForm');
+  const userIn = document.getElementById('id_username');
+  const passIn = document.getElementById('loginPassword');
+  const alertBox = document.getElementById('loginClientAlert');
+  const errUser = document.getElementById('errLoginUser');
+  const errPass = document.getElementById('errLoginPass');
+  const wrapUser = document.getElementById('wrapLoginUser');
+  const wrapPass = document.getElementById('wrapLoginPass');
+  if (!form) return;
+
+  const isEn = "{{ ub_lang }}" === "en";
+
+  form.addEventListener('submit', (e) => {
+    let invalid = false;
+    errUser.textContent = '';
+    errPass.textContent = '';
+    wrapUser.classList.remove('has-error');
+    wrapPass.classList.remove('has-error');
+    if (alertBox) alertBox.style.display = 'none';
+
+    if (!userIn.value.trim()) {
+      invalid = true;
+      wrapUser.classList.add('has-error');
+      errUser.textContent = isEn ? 'Please enter your username.' : 'يرجى إدخال اسم المستخدم.';
+    }
+    if (!passIn.value) {
+      invalid = true;
+      wrapPass.classList.add('has-error');
+      errPass.textContent = isEn ? 'Please enter your password.' : 'يرجى إدخال كلمة المرور.';
+    }
+
+    if (invalid) {
+      e.preventDefault();
+      const btn = form.querySelector('[data-loading-btn]');
+      if (btn) {
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
+      }
+      if (alertBox) alertBox.style.display = 'flex';
+      (!userIn.value.trim() ? userIn : passIn).focus();
+    }
+  });
+
+  [userIn, passIn].forEach((input) => {
+    input?.addEventListener('input', () => {
+      if (input === userIn) { wrapUser.classList.remove('has-error'); errUser.textContent = ''; }
+      if (input === passIn) { wrapPass.classList.remove('has-error'); errPass.textContent = ''; }
+      if (alertBox) alertBox.style.display = 'none';
+    });
+  });
+});
 </script>
 {% endblock %}
