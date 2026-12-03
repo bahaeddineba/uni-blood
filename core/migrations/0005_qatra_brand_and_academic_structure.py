@@ -94,5 +94,5 @@ class Migration(migrations.Migration):
         migrations.AddField('university', 'is_active', models.BooleanField(db_index=True, default=True)),
         migrations.AddField('campus', 'is_active', models.BooleanField(db_index=True, default=True)),
         migrations.AddField('faculty', 'is_active', models.BooleanField(db_index=True, default=True)),
-        migrations.RunPython(migrate_structure, migrations.RunPython.noop),
+        # The data backfill runs in 0008 after this migration's deferred indexes commit.
     ]
