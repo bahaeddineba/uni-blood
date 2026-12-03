@@ -1,13 +1,15 @@
 import csv
 import json
+import logging
 from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth import login, update_session_auth_hash
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Count, Q
+from django.db import transaction
+from django.db.models import Count, Prefetch, Q
 from django.db.models.functions import TruncMonth
 from django.http import JsonResponse, HttpResponse
 from django.utils import timezone, translation
@@ -19,6 +21,11 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from .forms import RegisterForm, ProfileUpdateForm
 from .models import DonorProfile, Donation, University, Campus, Faculty, Notice
+from .eligibility import (
+    format_interval,
+    platelet_interval_days,
+    whole_blood_interval_months,
+)
 from .i18n import (
     SUPPORTED_LANGS, DEFAULT_LANG, get_lang, bi, MONTH_NAMES,
     COMPATIBILITY_MAP, PLATELETS_COMPATIBILITY_MAP,
@@ -31,6 +38,8 @@ from .whatsapp import (
     get_platelets_urgent_request_message,
     get_platelets_cooldown_completed_message,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def switch_language(request):
@@ -65,34 +74,43 @@ def register(request):
     form = RegisterForm(request.POST or None, lang=lang)
     if request.method == 'POST' and form.is_valid():
         try:
-            user = form.save()
-            login(request, user)
-            messages.success(request, bi(
-                'تم إرسال طلبك بنجاح. حسابك الآن قيد مراجعة الإدارة.',
-                'Your registration was submitted successfully and is pending medical review.',
-                lang
-            ))
-            return redirect('dashboard')
+            with transaction.atomic():
+                form.save()
         except Exception:
+            logger.exception('Donor account creation failed.')
             form.add_error(None, bi(
-                'حدث خطأ أثناء حفظ الحساب، يرجى المحاولة مرة أخرى أو التأكد من عدم تكرار البيانات.',
-                'Could not create the account. Please verify your details and try again.',
+                'تعذر حفظ التسجيل. راجع البيانات وحاول مجدداً.',
+                'We could not save your registration. Please review the details and try again.',
                 lang
             ))
+        else:
+            messages.success(request, bi(
+                'تم إنشاء الحساب بنجاح. يمكنك تسجيل الدخول، وسيبقى الحساب بانتظار مراجعة الإدارة الجامعية.',
+                'Your account was created successfully. You can sign in now; it will remain pending university approval.',
+                lang
+            ))
+            return redirect('login')
 
+    registration_faculties = Faculty.objects.filter(is_active=True)
+    registration_campuses = Campus.objects.filter(is_active=True, university__is_active=True).prefetch_related(
+        Prefetch('faculties', queryset=registration_faculties)
+    )
+    registration_universities = University.objects.filter(is_active=True).prefetch_related(
+        Prefetch('campuses', queryset=registration_campuses)
+    )
     university_campuses_map = {
         str(u.id): [
             {'id': c.id, 'name': localize_institution(c.name, lang)}
             for c in u.campuses.all()
         ]
-        for u in University.objects.prefetch_related('campuses').all()
+        for u in registration_universities
     }
     campus_faculties_map = {
         str(c.id): [
             {'id': f.id, 'name': localize_institution(f.name, lang)}
             for f in c.faculties.all()
         ]
-        for c in Campus.objects.prefetch_related('faculties').all()
+        for c in registration_campuses
     }
     return render(request, 'registration/register.html', {
         'form': form,
@@ -117,16 +135,12 @@ def dashboard(request):
     progress_pct = 100
     if profile.next_eligibility_date and profile.next_eligibility_date > today:
         days_remaining = (profile.next_eligibility_date - today).days
-        total_interval_days = settings.DONATION_ELIGIBILITY_INTERVAL_MONTHS * 30
-        passed = max(0, total_interval_days - days_remaining)
-        progress_pct = min(100, max(5, int((passed / total_interval_days) * 100)))
-    elif profile.is_available and profile.last_donation_date:
-        if not Notice.objects.filter(user=request.user, title__icontains='اكتملت فترة الراحة').exists():
-            Notice.objects.create(
-                user=request.user,
-                title='اكتملت فترة الراحة البيولوجية',
-                body='تهانينا! لقد اكتملت فترة الراحة البيولوجية (3 أشهر) بنجاح. دمك الآن في أتم الجاهزية للعودة والمساهمة في إنقاذ الأرواح.'
-            )
+        if profile.last_donation_date:
+            total_interval_days = max(1, (profile.next_eligibility_date - profile.last_donation_date).days)
+            passed = max(0, total_interval_days - days_remaining)
+            progress_pct = min(100, max(5, int((passed / total_interval_days) * 100)))
+        else:
+            progress_pct = 5
 
     donations_count = profile.donations.count()
     blood_donations_count = profile.donations.filter(donation_type='BLOOD').count()
@@ -138,7 +152,13 @@ def dashboard(request):
     platelets_progress_pct = 100
     if profile.next_platelets_eligibility_date and profile.next_platelets_eligibility_date > today:
         platelets_days_remaining = (profile.next_platelets_eligibility_date - today).days
-        total_plt_days = getattr(settings, 'PLATELETS_ELIGIBILITY_INTERVAL_DAYS', 30)
+        track_dates = [d for d in (profile.last_platelets_date, profile.last_donation_date) if d]
+        platelets_start_date = max(track_dates) if track_dates else None
+        total_plt_days = (
+            (profile.next_platelets_eligibility_date - platelets_start_date).days
+            if platelets_start_date else platelet_interval_days()
+        )
+        total_plt_days = max(1, total_plt_days)
         plt_passed = max(0, total_plt_days - platelets_days_remaining)
         platelets_progress_pct = min(100, max(5, int((plt_passed / total_plt_days) * 100)))
 
@@ -265,7 +285,9 @@ def export_donors_csv(request):
         'موافقة التواصل', 'تاريخ التسجيل',
     ])
 
-    donors = DonorProfile.objects.select_related('user', 'university', 'campus', 'faculty')
+    donors = DonorProfile.objects.select_related('user', 'university', 'campus', 'faculty').annotate(
+        _donation_count=Count('donations', distinct=True)
+    )
     if not export_all:
         donors = donors.filter(verification_status='APPROVED')
     for d in donors:
@@ -281,7 +303,7 @@ def export_donors_csv(request):
             d.registration_number,
             d.get_verification_status_display(),
             'متاح للتبرع' if d.is_available else 'غير متاح حالياً',
-            d.donations.count(),
+            d._donation_count,
             d.milestone.get('name', ''),
             d.last_donation_date.strftime('%Y-%m-%d') if d.last_donation_date else '—',
             d.last_platelets_date.strftime('%Y-%m-%d') if d.last_platelets_date else '—',
@@ -298,7 +320,15 @@ def export_full_json(request):
     all_objects = []
     for Model in [User, University, Campus, Faculty, DonorProfile, Donation, Notice]:
         all_objects.extend(Model.objects.all())
-    data = sz.serialize('json', all_objects, indent=2)
+    # Never export password hashes or session-sensitive auth fields.
+    data = sz.serialize('json', all_objects, indent=2, fields=None, use_natural_foreign_keys=False)
+    import json as _json
+    records = _json.loads(data)
+    for rec in records:
+        if rec.get('model') == 'auth.user':
+            for secret in ('password', 'last_login'):
+                rec['fields'].pop(secret, None)
+    data = _json.dumps(records, ensure_ascii=False, indent=2)
     response = HttpResponse(data, content_type='application/json; charset=utf-8')
     ts = timezone.now().strftime('%Y%m%d_%H%M%S')
     response['Content-Disposition'] = f'attachment; filename="uniblood_backup_{ts}.json"'
@@ -334,7 +364,21 @@ def _get_blood_group_stats():
 def admin_dashboard(request):
     lang = get_lang(request)
     profiles = DonorProfile.objects.select_related('user', 'faculty', 'campus', 'university')
-    approved = profiles.filter(verification_status='APPROVED')
+    approved = profiles.filter(verification_status='APPROVED').annotate(
+        _donation_count=Count('donations', distinct=True),
+        _blood_donation_count=Count(
+            'donations', filter=Q(donations__donation_type='BLOOD'), distinct=True
+        ),
+        _platelets_donation_count=Count(
+            'donations', filter=Q(donations__donation_type='PLATELETS'), distinct=True
+        ),
+    ).prefetch_related(Prefetch(
+        'donations',
+        queryset=Donation.objects.select_related('confirmed_by').order_by(
+            '-donation_date', '-confirmed_at'
+        )[:12],
+        to_attr='recent_donations_cached',
+    ))
     available = sum(1 for p in approved if p.is_available)
     pending = profiles.filter(verification_status='PENDING').order_by('-created_at')
 
@@ -350,15 +394,23 @@ def admin_dashboard(request):
     if campus_filter:
         donors_qs = donors_qs.filter(campus_id=campus_filter)
 
-    if track == 'blood':
-        donors_qs = donors_qs.filter(Q(next_eligibility_date__isnull=True) | Q(next_eligibility_date__lte=today))
-    elif track == 'platelets':
-        donors_qs = donors_qs.filter(Q(next_platelets_eligibility_date__isnull=True) | Q(next_platelets_eligibility_date__lte=today))
+    eligibility_field = (
+        'next_platelets_eligibility_date' if track == 'platelets'
+        else 'next_eligibility_date'
+    )
+    eligible_filter = (
+        Q(**{f'{eligibility_field}__isnull': True})
+        | Q(**{f'{eligibility_field}__lte': today})
+    )
+    ineligible_filter = Q(**{f'{eligibility_field}__gt': today})
 
     if status_filter == 'green':
-        donors_qs = donors_qs.filter(Q(next_eligibility_date__isnull=True) | Q(next_eligibility_date__lte=today))
+        donors_qs = donors_qs.filter(eligible_filter)
     elif status_filter == 'red':
-        donors_qs = donors_qs.filter(next_eligibility_date__gt=today)
+        donors_qs = donors_qs.filter(ineligible_filter)
+    elif track in ('blood', 'platelets'):
+        # With no status selected, keep the track filter scoped to eligible donors.
+        donors_qs = donors_qs.filter(eligible_filter)
 
     if bg:
         donors_qs = donors_qs.filter(blood_group=bg)
@@ -374,10 +426,17 @@ def admin_dashboard(request):
     for d in donors_qs:
         name = d.user.get_full_name() or d.user.username
         fac_name = d.faculty.name if d.faculty else ''
-        d.wa_urgent_url = build_whatsapp_url(d.phone, get_urgent_blood_request_message(name, d.blood_group, faculty=fac_name))
-        d.wa_platelets_url = build_whatsapp_url(d.phone, get_platelets_urgent_request_message(name, d.blood_group, faculty=fac_name))
-        d.wa_cooldown_done_url = build_whatsapp_url(d.phone, get_cooldown_completed_message(name, d.blood_group))
-        d.wa_platelets_cooldown_done_url = build_whatsapp_url(d.phone, get_platelets_cooldown_completed_message(name, d.blood_group))
+        # WhatsApp outreach is only generated for donors who explicitly consented to contact.
+        if d.contact_consent:
+            d.wa_urgent_url = build_whatsapp_url(d.phone, get_urgent_blood_request_message(name, d.blood_group, faculty=fac_name))
+            d.wa_platelets_url = build_whatsapp_url(d.phone, get_platelets_urgent_request_message(name, d.blood_group, faculty=fac_name))
+            d.wa_cooldown_done_url = build_whatsapp_url(d.phone, get_cooldown_completed_message(name, d.blood_group))
+            d.wa_platelets_cooldown_done_url = build_whatsapp_url(d.phone, get_platelets_cooldown_completed_message(name, d.blood_group))
+        else:
+            d.wa_urgent_url = ''
+            d.wa_platelets_url = ''
+            d.wa_cooldown_done_url = ''
+            d.wa_platelets_cooldown_done_url = ''
 
     all_blood_choices = [b[0] for b in DonorProfile._meta.get_field('blood_group').choices]
     blood_groups_with_counts = []
@@ -442,6 +501,7 @@ def admin_dashboard(request):
             'reg_number': p.registration_number,
             'is_available': p.is_available,
             'is_available_platelets': p.is_available_platelets,
+            'contact_consent': p.contact_consent,
             'milestone': p.get_milestone(lang),
             'wa_urgent_url': build_whatsapp_url(
                 p.phone,
@@ -450,7 +510,7 @@ def admin_dashboard(request):
                     blood_group=p.blood_group,
                     faculty=p.faculty.name if p.faculty else ''
                 )
-            ),
+            ) if p.contact_consent else '',
             'wa_platelets_url': build_whatsapp_url(
                 p.phone,
                 get_platelets_urgent_request_message(
@@ -458,15 +518,18 @@ def admin_dashboard(request):
                     blood_group=p.blood_group,
                     faculty=p.faculty.name if p.faculty else ''
                 )
-            ),
+            ) if p.contact_consent else '',
         }
-        for p in approved if (p.is_available or p.is_available_platelets)
+        for p in approved if p.contact_consent and (p.is_available or p.is_available_platelets)
     ]
 
     cooldown_ended_donors = [
         d for d in approved if (d.is_available or d.is_available_platelets) and (d.last_donation_date is not None or d.last_platelets_date is not None)
     ]
     for cd in cooldown_ended_donors:
+        if not cd.contact_consent:
+            cd.wa_cooldown_done_url = ''
+            continue
         cd_name = cd.user.get_full_name() or cd.user.username
         cd.wa_cooldown_done_url = build_whatsapp_url(cd.phone, get_cooldown_completed_message(cd_name, cd.blood_group))
 
@@ -480,13 +543,14 @@ def admin_dashboard(request):
                 'type_code': don.donation_type,
                 'by': don.confirmed_by.get_full_name() or don.confirmed_by.username,
             }
-            for don in d.donations.all()[:12]
+            for don in d.recent_donations_cached
         ]
         donors_list_data[str(d.id)] = {
             'id': d.id,
             'name': name,
             'username': d.user.username,
-            'phone': d.phone,
+            'phone': d.phone if d.contact_consent else '',
+            'contact_consent': d.contact_consent,
             'email': d.user.email or '—',
             'blood_group': d.blood_group,
             'faculty': localize_institution(d.faculty.name, lang) if d.faculty else '—',
@@ -502,9 +566,9 @@ def admin_dashboard(request):
             'last_platelets': d.last_platelets_date.strftime('%Y/%m/%d') if d.last_platelets_date else None,
             'next_eligibility': d.next_eligibility_date.strftime('%Y/%m/%d') if d.next_eligibility_date else None,
             'next_platelets_eligibility': d.next_platelets_eligibility_date.strftime('%Y/%m/%d') if d.next_platelets_eligibility_date else None,
-            'donations_count': d.donations.count(),
-            'blood_donations_count': d.donations.filter(donation_type='BLOOD').count(),
-            'platelets_donations_count': d.donations.filter(donation_type='PLATELETS').count(),
+            'donations_count': d._donation_count,
+            'blood_donations_count': d._blood_donation_count,
+            'platelets_donations_count': d._platelets_donation_count,
             'milestone': d.get_milestone(lang),
             'donations': donations_list,
             'wa_urgent_url': d.wa_urgent_url,
@@ -535,11 +599,13 @@ def admin_dashboard(request):
         'donor__user', 'donor__faculty', 'donor__campus', 'confirmed_by'
     ).order_by('-donation_date', '-confirmed_at')[:60]
 
-    universities = University.objects.prefetch_related('campuses__faculties').all()
+    active_faculties = Prefetch('faculties', queryset=Faculty.objects.filter(is_active=True))
+    active_campuses = Prefetch('campuses', queryset=Campus.objects.filter(is_active=True).prefetch_related(active_faculties))
+    universities = University.objects.filter(is_active=True).prefetch_related(active_campuses)
     academic_stats = {
         'universities': universities.count(),
-        'campuses': Campus.objects.count(),
-        'faculties': Faculty.objects.count(),
+        'campuses': Campus.objects.filter(is_active=True, university__is_active=True).count(),
+        'faculties': Faculty.objects.filter(is_active=True, campus__is_active=True, campus__university__is_active=True).count(),
     }
 
     has_active_filters = bool(q or bg or status_filter or campus_filter or (track and track != 'all'))
@@ -570,7 +636,7 @@ def admin_dashboard(request):
         'selected_campus': campus_filter,
         'has_active_filters': has_active_filters,
         'active_tab': active_tab,
-        'campuses': Campus.objects.all(),
+        'campuses': Campus.objects.filter(is_active=True, university__is_active=True),
         'search_q': q,
         'blood_groups': all_blood_choices,
         'blood_groups_with_counts': blood_groups_with_counts,
@@ -607,7 +673,7 @@ def bulk_approve_donors(request):
                 Notice.objects.create(
                     user=p.user,
                     title='تم قبول طلبك',
-                    body='تم اعتماد حسابك في منصة UNI BLOOD.'
+                    body='تم اعتماد حسابك في منصة قطرة.'
                 )
                 count += 1
             messages.success(request, bi(
@@ -647,7 +713,7 @@ def approve_donor(request, profile_id):
         Notice.objects.create(
             user=p.user,
             title='تم قبول طلبك',
-            body='تم اعتماد حسابك في منصة UNI BLOOD.'
+            body='تم اعتماد حسابك في منصة قطرة.'
         )
         name = p.user.get_full_name() or p.user.username
         messages.success(request, bi(
@@ -694,26 +760,29 @@ def confirm_donation(request, profile_id):
             name = p.user.get_full_name() or p.user.username
 
             if donation_type == 'PLATELETS':
-                days = getattr(settings, 'PLATELETS_ELIGIBILITY_INTERVAL_DAYS', 30)
+                days = platelet_interval_days()
+                interval_label = format_interval(days, 'day', lang)
                 Notice.objects.create(
                     user=p.user,
                     title='تم تسجيل عملية التبرع بالصفائح الدموية',
-                    body=f'شكراً لمساهمتك النبيلة بالتبرع بالصفائح الدموية اليوم {timezone.localdate()}. دخلت في فترة راحة {days} يوماً، وموعد الأهلية القادم: {p.next_platelets_eligibility_date}.'
+                    body=f'شكراً لمساهمتك النبيلة بالتبرع بالصفائح الدموية اليوم {timezone.localdate()}. دخلت في فترة راحة {interval_label}، وموعد الأهلية القادم: {p.next_platelets_eligibility_date}.'
                 )
                 messages.success(request, bi(
-                    f'تم تسجيل تبرع {name} بالصفائح الدموية بنجاح. فترة راحة {days} يوماً (حتى {p.next_platelets_eligibility_date}).',
-                    f'Platelet donation confirmed for {name}. Recovery interval: {days} days (until {p.next_platelets_eligibility_date}).',
+                    f'تم تسجيل تبرع {name} بالصفائح الدموية بنجاح. فترة راحة {interval_label} (حتى {p.next_platelets_eligibility_date}).',
+                    f'Platelet donation confirmed for {name}. Recovery interval: {format_interval(days, "day", "en")} (until {p.next_platelets_eligibility_date}).',
                     lang
                 ))
             else:
+                months = whole_blood_interval_months()
+                interval_label = format_interval(months, 'month', lang)
                 Notice.objects.create(
                     user=p.user,
                     title='تم تسجيل عملية التبرع بالدم',
-                    body=f'شكراً لمساهمتك النبيلة اليوم {timezone.localdate()}. دخلت في فترة راحة بيولوجية لمدة 3 أشهر، وموعد الأهلية القادم: {p.next_eligibility_date}.'
+                    body=f'شكراً لمساهمتك النبيلة اليوم {timezone.localdate()}. دخلت في فترة راحة بيولوجية لمدة {interval_label}، وموعد الأهلية القادم: {p.next_eligibility_date}.'
                 )
                 messages.success(request, bi(
-                    f'تم تسجيل تبرع {name} بالدم بنجاح، ودخوله فترة راحة طبية لمدة 3 أشهر حتى {p.next_eligibility_date}.',
-                    f'Whole blood donation confirmed for {name}. Recovery interval: 3 months (until {p.next_eligibility_date}).',
+                    f'تم تسجيل تبرع {name} بالدم بنجاح، ودخوله فترة راحة طبية لمدة {interval_label} حتى {p.next_eligibility_date}.',
+                    f'Whole blood donation confirmed for {name}. Recovery interval: {format_interval(months, "month", "en")} (until {p.next_eligibility_date}).',
                     lang
                 ))
     return redirect(f"{reverse('admin_dashboard')}?tab=donors")
@@ -757,7 +826,17 @@ def profile(request):
         if action == 'update_profile' and profile_obj:
             profile_form = ProfileUpdateForm(request.POST, user=request.user, profile=profile_obj, lang=lang)
             if profile_form.is_valid():
-                profile_form.save()
+                try:
+                    with transaction.atomic():
+                        profile_form.save()
+                except Exception:
+                    logger.exception('Profile update failed.')
+                    messages.error(request, bi(
+                        'تعذر حفظ التعديل. راجع البيانات وحاول مجدداً.',
+                        'We could not save the changes. Review the details and try again.',
+                        lang
+                    ))
+                    return redirect('/dashboard/?tab=profile&sub=contact')
                 messages.success(request, bi(
                     'تم تحديث بيانات الاتصال بنجاح.',
                     'Contact information updated successfully.',
@@ -816,12 +895,10 @@ def custom_password_reset(request):
     """
     Non-enumerating password reset handler.
     Does not leak whether an email or username exists in the database.
-    Honest about local filebased email mode vs live SMTP configuration.
+    Password-reset messages are stored by the local file-based email backend.
     """
     lang = get_lang(request)
     error = None
-    backend = getattr(settings, 'EMAIL_BACKEND', '').lower()
-    is_smtp = 'smtp' in backend and bool(getattr(settings, 'EMAIL_HOST', ''))
 
     if request.method == 'POST':
         query = request.POST.get('email', '').strip()
@@ -833,7 +910,7 @@ def custom_password_reset(request):
             )
         else:
             user = User.objects.filter(Q(email__iexact=query) | Q(username__iexact=query)).first()
-            reset_payload = {'submitted': True, 'is_smtp': is_smtp}
+            reset_payload = {'submitted': True}
             if user and user.email:
                 uid = urlsafe_base64_encode(force_bytes(user.pk))
                 token = default_token_generator.make_token(user)
@@ -842,38 +919,32 @@ def custom_password_reset(request):
 
                 try:
                     subject = bi(
-                        'استعادة كلمة المرور | منصة UNI BLOOD',
-                        'Password Reset | UNI BLOOD Platform',
+                        'استعادة كلمة المرور | منصة قطرة',
+                        'Password Reset | Qatra Platform',
                         lang
                     )
                     message = bi(
-                        f"مرحباً {user.get_full_name() or user.username}،\n\nلاستعادة كلمة المرور الخاصة بحسابك، يرجى النقر على الرابط التالي:\n{reset_url}\n\nفريق UNI BLOOD",
-                        f"Hello {user.get_full_name() or user.username},\n\nTo reset your UNI BLOOD account password, please visit:\n{reset_url}\n\nUNI BLOOD Team",
+                        f"مرحباً {user.get_full_name() or user.username}،\n\nلاستعادة كلمة المرور الخاصة بحسابك، يرجى النقر على الرابط التالي:\n{reset_url}\n\nفريق قطرة",
+                        f"Hello {user.get_full_name() or user.username},\n\nTo reset your Qatra account password, please visit:\n{reset_url}\n\nQatra Team",
                         lang
                     )
                     send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
                 except Exception:
                     pass
 
-                if settings.DEBUG and not user.is_staff and not is_smtp:
+                if settings.DEBUG and not user.is_staff:
                     reset_payload['dev_reset_url'] = reset_url
 
             request.session['reset_success_data'] = reset_payload
             return redirect('password_reset_done')
 
-    return render(request, 'registration/password_reset_form.html', {
-        'custom_error': error,
-        'is_smtp': is_smtp,
-    })
+    return render(request, 'registration/password_reset_form.html', {'custom_error': error})
 
 
 def custom_password_reset_done(request):
     reset_data = request.session.get('reset_success_data', {})
-    backend = getattr(settings, 'EMAIL_BACKEND', '').lower()
-    is_smtp = 'smtp' in backend and bool(getattr(settings, 'EMAIL_HOST', ''))
     return render(request, 'registration/password_reset_done.html', {
         'reset_data': reset_data,
-        'is_smtp': is_smtp,
     })
 
 
@@ -888,8 +959,8 @@ def mark_notices_read(request):
 def manifest_view(request):
     lang = get_lang(request)
     manifest_data = {
-        "name": bi("UNI BLOOD — بنك الدم الجامعي ورقلة", "UNI BLOOD — University Blood Bank Ouargla", lang),
-        "short_name": "UNI BLOOD",
+        "name": bi("قَطْرَة — جامعة قاصدي مرباح ورقلة", "Qatra — Kasdi Merbah University Ouargla", lang),
+        "short_name": bi("قَطْرَة", "Qatra", lang),
         "description": bi(
             "المنظومة الرقمية للتبرع بالدم بجامعة قاصدي مرباح - ورقلة",
             "Digital blood donation network at Kasdi Merbah University - Ouargla",

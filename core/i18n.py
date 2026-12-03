@@ -131,15 +131,22 @@ INSTITUTION_EN_MAP = {
     'جامعة قاصدي مرباح - ورقلة': 'Kasdi Merbah University - Ouargla',
     'جامعة قاصدي مرباح ورقلة': 'Kasdi Merbah University - Ouargla',
     'القطب الجامعي الرئيسي': 'Main University Campus',
+    'القطب الجامعي الأول': 'University Campus 1',
+    'القطب الجامعي الثاني': 'University Campus 2',
+    'القطب الجامعي الثالث': 'University Campus 3',
+    'القطب الجامعي الرابع': 'University Campus 4',
     'القطب الجامعي 01': 'University Campus 01',
     'القطب الجامعي 02': 'University Campus 02',
     'القطب الجامعي 03': 'University Campus 03',
     'قطب وسط المدينة / ملحقة الطب': 'City Center Campus / Medicine Annex',
     'كلية الرياضيات وعلوم المادة': 'Faculty of Mathematics & Material Sciences',
+    'كلية الطب': 'Faculty of Medicine',
     'كلية علوم الطبيعة والحياة': 'Faculty of Natural & Life Sciences',
     'كلية العلوم الاقتصادية والتجارية وعلوم التسيير': 'Faculty of Economics, Commerce & Management',
+    'كلية العلوم الاقتصادية والعلوم التجارية وعلوم التسيير': 'Faculty of Economics, Commerce & Management',
     'كلية العلوم الإنسانية والاجتماعية': 'Faculty of Humanities & Social Sciences',
     'كلية التكنولوجيات الحديثة للمعلومات والاتصال (NTIC)': 'Faculty of New Information & Communication Technologies (NTIC)',
+    'كلية التكنولوجيات الحديثة للمعلومات والاتصال': 'Faculty of New Information & Communication Technologies',
     'كلية المحروقات والطاقات المتجددة وعلوم الأرض والكون': 'Faculty of Hydrocarbons, Renewable Energies & Earth Sciences',
     'كلية العلوم التطبيقية': 'Faculty of Applied Sciences',
     'كلية التكنولوجيا': 'Faculty of Technology',
@@ -216,19 +223,21 @@ def localize_notice(title, body, lang='ar'):
 
     t_low = title.strip()
     if 'قبول طلبك' in t_low:
-        return 'Account Approved', 'Your UNI BLOOD donor account has been approved by the medical administration.'
+        return 'Account Approved', 'Your Qatra donor account has been approved by the medical administration.'
     if 'اكتملت فترة الراحة' in t_low:
-        return 'Eligibility Restored', 'Your recovery period is complete. You are eligible to donate whole blood again.'
+        return 'Eligibility Restored', 'Your configured recovery interval is complete. Check your current eligibility in the donor workspace.'
+    if 'اكتملت فترة الأهلية للصفائح' in t_low:
+        return 'Platelet Eligibility Restored', 'Your configured platelet eligibility interval is complete. Check your current eligibility in the donor workspace.'
     if 'الصفائح الدموية' in t_low:
-        return 'Platelet Donation Recorded', 'Thank you for your platelet donation. Your 30-day platelet recovery interval is now active.'
+        return 'Platelet Donation Recorded', 'Thank you for your platelet donation. Your configured recovery interval is now active.'
     if 'عملية التبرع بالدم' in t_low:
-        return 'Whole Blood Donation Recorded', 'Thank you for your blood donation. Your 3-month recovery interval is now active.'
+        return 'Whole Blood Donation Recorded', 'Thank you for your blood donation. Your configured recovery interval is now active.'
     if 'البرونزي' in t_low:
-        return 'Bronze Donor Milestone Unlocked', 'Awarded for completing your first confirmed donation in UNI BLOOD.'
+        return 'Bronze Donor Milestone Unlocked', 'Awarded for completing your first confirmed donation in Qatra.'
     if 'الفضي' in t_low:
         return 'Silver Donor Milestone Unlocked', 'Awarded for completing 3 confirmed donations in the university blood bank.'
     if 'الذهبي' in t_low:
-        return 'Gold Donor Milestone Unlocked', 'Awarded for completing 5 confirmed donations in UNI BLOOD.'
+        return 'Gold Donor Milestone Unlocked', 'Awarded for completing 5 confirmed donations in Qatra.'
     if 'سفير الحياة' in t_low:
         return 'University Life Ambassador Unlocked', 'Highest humanitarian tier (10 confirmed donations) — eligible for annual honors.'
     return title, body

@@ -5,6 +5,7 @@ from datetime import datetime
 from django.contrib.auth.models import User
 from django.core import serializers
 from django.core.management.base import BaseCommand
+from django.db.models import Count
 from core.models import University, Campus, Faculty, DonorProfile, Donation, Notice
 
 
@@ -39,7 +40,14 @@ class Command(BaseCommand):
             all_objects.extend(model.objects.all())
 
         data = serializers.serialize('json', all_objects, indent=2)
-
+        # Strip password hashes and login timestamps from user records before writing.
+        import json as _json
+        records = _json.loads(data)
+        for rec in records:
+            if rec.get('model') == 'auth.user':
+                for secret in ('password', 'last_login'):
+                    rec['fields'].pop(secret, None)
+        data = _json.dumps(records, ensure_ascii=False, indent=2)
         with open(output, 'w', encoding='utf-8') as f:
             f.write(data)
 
@@ -54,7 +62,7 @@ class Command(BaseCommand):
         """All registered donors spreadsheet with complete details."""
         donors = DonorProfile.objects.select_related(
             'user', 'university', 'campus', 'faculty'
-        ).all()
+        ).annotate(_donation_count=Count('donations', distinct=True))
 
         fieldnames = [
             'registration_number', 'username', 'full_name', 'email', 'phone',
@@ -82,7 +90,7 @@ class Command(BaseCommand):
                 'campus': d.campus.name if d.campus else '',
                 'faculty': d.faculty.name if d.faculty else '',
                 'verification_status': d.get_verification_status_display(),
-                'donation_count': d.donations.count(),
+                'donation_count': d._donation_count,
                 'milestone_tier': ms.get('name', ''),
                 'last_donation_date': d.last_donation_date or '',
                 'last_platelets_date': d.last_platelets_date or '',

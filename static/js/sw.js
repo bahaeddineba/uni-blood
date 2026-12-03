@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   UNI BLOOD — SERVICE WORKER (PROGRESSIVE WEB APP ENGINE)
+   Qatra — SERVICE WORKER (PROGRESSIVE WEB APP ENGINE)
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const CACHE_VERSION = 'uniblood-v2.0.0';
+const CACHE_VERSION = 'qatra-v3.0.7';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 const PRECACHE_ASSETS = [

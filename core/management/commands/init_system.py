@@ -1,60 +1,41 @@
 import os
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth.models import User
-from core.models import University, Campus, Faculty
+from core.structure import ensure_ouargla_structure
 
 
 class Command(BaseCommand):
-    help = 'Initialize UNI BLOOD institutional data and create initial production administrator.'
+    help = (
+        'Initialize Qatra institutional data and create the initial administrator. '
+        'The password must come from ADMIN_INITIAL_PASSWORD and is never hard-coded.'
+    )
 
     def add_arguments(self, parser):
         parser.add_argument('--username', default=os.getenv('ADMIN_INITIAL_USERNAME', 'admin'), help='Superuser username')
-        parser.add_argument('--password', default=os.getenv('ADMIN_INITIAL_PASSWORD', 'AdminPassword2026!'), help='Initial superuser password')
         parser.add_argument('--email', default=os.getenv('ADMIN_INITIAL_EMAIL', 'admin@uniblood.dz'), help='Superuser email')
         parser.add_argument('--reset-password', action='store_true', help='Reset password if administrator account already exists')
 
     def handle(self, *args, **options):
-        univ, _ = University.objects.get_or_create(name='جامعة قاصدي مرباح - ورقلة')
-
-        campuses_data = {
-            'القطب الجامعي 01': [
-                'كلية الرياضيات وعلوم المادة',
-                'كلية علوم الطبيعة والحياة',
-            ],
-            'القطب الجامعي 02': [
-                'كلية العلوم الاقتصادية والتجارية وعلوم التسيير',
-                'كلية العلوم الإنسانية والاجتماعية',
-            ],
-            'القطب الجامعي 03': [
-                'كلية التكنولوجيات الحديثة للمعلومات والاتصال (NTIC)',
-                'كلية المحروقات والطاقات المتجددة وعلوم الأرض والكون',
-                'كلية العلوم التطبيقية',
-                'معهد التكنولوجيا التطبيقية (IUT)',
-                'معهد علوم وتقنيات النشاطات البدنية والرياضية (STAPS)',
-            ],
-            'قطب وسط المدينة / ملحقة الطب': [
-                'ملحقة كلية الطب والصيدلة (Faculté de Médecine)',
-                'كلية الحقوق والعلوم السياسية',
-                'كلية الآداب واللغات',
-            ],
-        }
-
-        for campus_name, faculties in campuses_data.items():
-            campus, _ = Campus.objects.get_or_create(university=univ, name=campus_name)
-            for fac_name in faculties:
-                Faculty.objects.get_or_create(campus=campus, name=fac_name)
+        univ = ensure_ouargla_structure()
 
         self.stdout.write(self.style.SUCCESS(
-            f'Institutional structure ready: {University.objects.count()} University, '
-            f'{Campus.objects.count()} Campuses, {Faculty.objects.count()} Faculties.'
+            f'Institutional structure ready: {univ.name} with 4 campuses and 10 faculties.'
         ))
 
         username = options['username']
-        password = options['password']
+        password = os.getenv('ADMIN_INITIAL_PASSWORD', '')
         email = options['email']
 
         admin_user = User.objects.filter(username=username).first()
+        if options.get('reset_password') and not password:
+            raise CommandError(
+                'ADMIN_INITIAL_PASSWORD is not set. Refusing to reset the administrator password to an empty value.'
+            )
         if not admin_user:
+            if not password:
+                raise CommandError(
+                    'ADMIN_INITIAL_PASSWORD is not set. Refusing to create an administrator without a password.'
+                )
             User.objects.create_superuser(username=username, email=email, password=password)
             self.stdout.write(self.style.SUCCESS(f'Administrator account created: {username}'))
         else:
@@ -72,4 +53,4 @@ class Command(BaseCommand):
                 f'Administrator {username} already exists (preserved existing password).'
             ))
 
-        self.stdout.write(self.style.SUCCESS('UNI BLOOD System Initialization Complete!'))
+        self.stdout.write(self.style.SUCCESS('Qatra System Initialization Complete!'))

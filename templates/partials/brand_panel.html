@@ -4,25 +4,17 @@
 
   <div class="brand-panel-header">
     <div class="brand-lockup">
-      <div class="ub-mark" aria-hidden="true">
-        <svg class="ub-icon ub-icon-lg"><use href="#ub-logo-mark"></use></svg>
-      </div>
       <div class="brand-wordmark">
-        <strong>UNI BLOOD</strong>
-        <span>{% bi 'جامعة قاصدي مرباح • ورقلة' 'Kasdi Merbah University • Ouargla' %}</span>
+        <strong class="qatra-wordmark qatra-wordmark--primary">{% bi 'قَطْرَة' 'Qatra' %}</strong>
       </div>
     </div>
   </div>
 
   <div class="brand-hero">
     {% if mode == 'register' %}
-      <div class="brand-eyebrow">
-        <span class="brand-eyebrow-dot" aria-hidden="true"></span>
-        <span>{% bi 'التسجيل الموثق في الشبكة الجامعية' 'Verified University Registry' %}</span>
-      </div>
       <h1>
-        {% bi 'انضم لسجل' 'Join the campus' %}<br>
-        {% bi 'العطاء' 'lifesaving' %} <span class="accent">{% bi 'الجامعي.' 'network.' %}</span>
+        {% bi 'تبرّعك' 'Your gift' %}
+        <span class="accent">{% bi 'حياة.' 'saves lives.' %}</span>
       </h1>
       <p class="brand-hero-desc">
         {% bi 'بياناتك محفوظة بسرية تامة داخل المنظومة الجامعية، ولا تُستخدم وسيلة الاتصال إلا عند الاحتياج الطبي لزمرتك.' 'Your profile is kept confidential within the university network and used strictly for verified blood or platelet outreach.' %}
@@ -65,16 +57,12 @@
       </p>
 
     {% else %}
-      <div class="brand-eyebrow">
-        <span class="brand-eyebrow-dot" aria-hidden="true"></span>
-        <span>{% bi 'الشبكة الطبية الجامعية للتبرع بالدم' 'University Medical Blood Network' %}</span>
-      </div>
       <h1>
         {% bi 'كل قطرة دم' 'Every drop' %}<br>
         {% bi 'تمنح' 'grants a' %} <span class="accent">{% bi 'حياةً جديدة.' 'new life.' %}</span>
       </h1>
       <p class="brand-hero-desc">
-        {% bi 'منصة جامعية متكاملة تربط المتطوعين بمصالح حقن الدم الاستشفائية في ورقلة، مع متابعة دقيقة للأهلية وبطاقة تحقق رقمية.' 'A dedicated university platform connecting student donors with blood transfusion services in Ouargla through verified QR credentials and eligibility tracking.' %}
+        {% bi 'منصة جامعية متكاملة تربط المتطوعين بمصالح حقن الدم الاستشفائية، مع متابعة دقيقة للأهلية وبطاقة تحقق رقمية.' 'A dedicated university platform connecting student donors with blood transfusion services through verified QR credentials and eligibility tracking.' %}
       </p>
       <div class="brand-pillars">
         <div class="brand-pillar">
@@ -105,7 +93,6 @@
     </div>
     <div class="brand-footer">
       <span>{% bi '«ومن أحياها فكأنما أحيا الناس جميعاً»' 'Serving university hospitals with dignity and care' %}</span>
-      <span class="tnum" style="opacity:0.75">UKMO &bull; Ouargla</span>
     </div>
   </div>
 </aside>

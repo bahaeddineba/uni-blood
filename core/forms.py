@@ -1,3 +1,5 @@
+import unicodedata
+
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
@@ -6,14 +8,49 @@ from .models import DonorProfile, University, Campus, Faculty
 from .i18n import bi, localize_institution
 
 
+def normalize_algerian_mobile(value):
+    """Return a canonical 10-digit Algerian mobile number, or None if invalid."""
+    try:
+        raw = str(value).strip()
+        normalized = ''.join(
+            str(unicodedata.decimal(char)) if char.isdecimal() else char
+            for char in raw
+        )
+    except (TypeError, ValueError):
+        return None
+
+    if any(char not in '0123456789+ -()' for char in normalized):
+        return None
+    if '+' in normalized and not normalized.startswith('+'):
+        return None
+
+    phone = normalized.replace(' ', '').replace('-', '').replace('(', '').replace(')', '')
+    if phone.startswith('+'):
+        phone = phone[1:]
+    elif phone.startswith('00'):
+        phone = phone[2:]
+
+    if phone.startswith('213') and len(phone) == 12:
+        national_number = phone[3:]
+        if national_number.startswith(('5', '6', '7')):
+            return '0' + national_number
+        return None
+
+    if len(phone) == 10 and phone.startswith(('05', '06', '07')):
+        return phone
+    if len(phone) == 9 and phone.startswith(('5', '6', '7')):
+        return '0' + phone
+    return None
+
+
 class RegisterForm(UserCreationForm):
     first_name = forms.CharField(label='الاسم', max_length=150)
     last_name = forms.CharField(label='اللقب', max_length=150)
     email = forms.EmailField(label='البريد الإلكتروني')
-    phone = forms.CharField(label='رقم الهاتف', max_length=30)
-    university = forms.ModelChoiceField(queryset=University.objects.all(), label='الجامعة')
-    campus = forms.ModelChoiceField(queryset=Campus.objects.all(), label='القطب الجامعي')
-    faculty = forms.ModelChoiceField(queryset=Faculty.objects.all(), label='الكلية')
+    phone = forms.CharField(label='رقم الهاتف', max_length=20)
+    university = forms.ModelChoiceField(queryset=University.objects.filter(is_active=True), label='الجامعة')
+    campus = forms.ModelChoiceField(queryset=Campus.objects.filter(is_active=True, university__is_active=True), label='القطب الجامعي')
+    faculty = forms.ModelChoiceField(queryset=Faculty.objects.filter(is_active=True, campus__is_active=True, campus__university__is_active=True), label='الكلية')
     registration_number = forms.CharField(label='رقم التسجيل الجامعي', max_length=80)
     blood_group = forms.ChoiceField(
         choices=[('', 'اختر زمرة الدم')] + list(DonorProfile._meta.get_field('blood_group').choices),
@@ -36,6 +73,11 @@ class RegisterForm(UserCreationForm):
         self.fields['last_name'].label = bi('اللقب', 'Last Name', lang)
         self.fields['email'].label = bi('البريد الإلكتروني', 'Email Address', lang)
         self.fields['phone'].label = bi('رقم الهاتف', 'Phone Number', lang)
+        self.fields['phone'].error_messages['max_length'] = bi(
+            'أدخل الرقم بصيغة +213 أو بصيغته المحلية ذات 10 أرقام.',
+            'Enter the phone number with +213 or in its 10-digit local format.',
+            lang
+        )
         self.fields['university'].label = bi('الجامعة', 'University', lang)
         self.fields['campus'].label = bi('القطب الجامعي', 'University Campus', lang)
         self.fields['faculty'].label = bi('الكلية / المعهد', 'Faculty / Institute', lang)
@@ -62,8 +104,8 @@ class RegisterForm(UserCreationForm):
                 )
             if fname == 'email':
                 field.error_messages['invalid'] = bi(
-                    'يرجى إدخال بريد إلكتروني صحيح.',
-                    'Please enter a valid email address.',
+                    'أدخل بريداً إلكترونياً صحيحاً، مثل name@gmail.com.',
+                    'Enter a valid email address, such as name@gmail.com.',
                     lang
                 )
 
@@ -72,10 +114,10 @@ class RegisterForm(UserCreationForm):
             self.fields['campus'].label_from_instance = lambda obj: localize_institution(obj.name, 'en')
             self.fields['faculty'].label_from_instance = lambda obj: localize_institution(obj.name, 'en')
 
-        univ = University.objects.first()
+        univ = University.objects.filter(is_active=True).first()
         if univ:
             self.fields['university'].initial = univ.id
-        campus_3 = Campus.objects.filter(name__icontains='3').first() or Campus.objects.first()
+        campus_3 = Campus.objects.filter(is_active=True, name='القطب الجامعي الثالث').first()
         if campus_3:
             self.fields['campus'].initial = campus_3.id
 
@@ -122,11 +164,11 @@ class RegisterForm(UserCreationForm):
         return email
 
     def clean_phone(self):
-        phone = self.cleaned_data.get('phone', '').strip()
+        phone = normalize_algerian_mobile(self.cleaned_data.get('phone', ''))
         if not phone:
             raise forms.ValidationError(bi(
-                'يرجى إدخال رقم الهاتف للتواصل في حالات الطوارئ.',
-                'Please enter a valid phone number for urgent outreach.',
+                'أدخل رقماً جزائرياً يبدأ بـ05 أو 06 أو 07، مع +213 أو بدونه.',
+                'Enter an Algerian mobile number starting with 05, 06, or 07, with or without +213.',
                 self.lang
             ))
         return phone
@@ -222,7 +264,7 @@ class ProfileUpdateForm(forms.Form):
     first_name = forms.CharField(label='الاسم', max_length=150, required=True)
     last_name = forms.CharField(label='اللقب', max_length=150, required=True)
     email = forms.EmailField(label='البريد الإلكتروني', required=True)
-    phone = forms.CharField(label='رقم الهاتف', max_length=30, required=True)
+    phone = forms.CharField(label='رقم الهاتف', max_length=20, required=True)
     contact_consent = forms.BooleanField(label='الموافقة على التواصل في حملات التبرع وحالات الطوارئ', required=False)
 
     def __init__(self, *args, user=None, profile=None, lang='ar', **kwargs):
@@ -234,6 +276,16 @@ class ProfileUpdateForm(forms.Form):
         self.fields['last_name'].label = bi('اللقب', 'Last Name', lang)
         self.fields['email'].label = bi('البريد الإلكتروني', 'Email Address', lang)
         self.fields['phone'].label = bi('رقم الهاتف', 'Phone Number', lang)
+        self.fields['phone'].error_messages['max_length'] = bi(
+            'أدخل الرقم بصيغة +213 أو بصيغته المحلية ذات 10 أرقام.',
+            'Enter the phone number with +213 or in its 10-digit local format.',
+            lang
+        )
+        self.fields['email'].error_messages['invalid'] = bi(
+            'أدخل بريداً إلكترونياً صحيحاً، مثل name@gmail.com.',
+            'Enter a valid email address, such as name@gmail.com.',
+            lang
+        )
         self.fields['contact_consent'].label = bi(
             'أوافق على تلقي نداءات الاستغاثة الطبية عبر واتساب عند الحاجة لزمرتي',
             'I consent to receive urgent WhatsApp outreach when my blood group is needed',
@@ -257,11 +309,11 @@ class ProfileUpdateForm(forms.Form):
         return email
 
     def clean_phone(self):
-        phone = self.cleaned_data.get('phone', '').strip()
+        phone = normalize_algerian_mobile(self.cleaned_data.get('phone', ''))
         if not phone:
             raise forms.ValidationError(bi(
-                'يرجى إدخال رقم هاتف صالح.',
-                'Please enter a valid phone number.',
+                'أدخل رقماً جزائرياً يبدأ بـ05 أو 06 أو 07، مع +213 أو بدونه.',
+                'Enter an Algerian mobile number starting with 05, 06, or 07, with or without +213.',
                 self.lang
             ))
         return phone

@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.conf import settings
 from dateutil.relativedelta import relativedelta
 from datetime import timedelta
+from .eligibility import blood_to_platelets_interval_days, platelet_interval_days, whole_blood_interval_months
 
 BLOOD_GROUPS=[('A+','A+'),('A-','A-'),('B+','B+'),('B-','B-'),('AB+','AB+'),('AB-','AB-'),('O+','O+'),('O-','O-')]
 
@@ -14,15 +15,18 @@ DONATION_TYPES = [
 
 class University(models.Model):
     name=models.CharField(max_length=180, unique=True)
+    is_active=models.BooleanField(default=True, db_index=True)
     def __str__(self): return self.name
 class Campus(models.Model):
     university=models.ForeignKey(University,on_delete=models.CASCADE,related_name='campuses')
     name=models.CharField(max_length=180)
+    is_active=models.BooleanField(default=True, db_index=True)
     class Meta: unique_together=('university','name')
     def __str__(self): return f'{self.name} — {self.university.name}'
 class Faculty(models.Model):
     campus=models.ForeignKey(Campus,on_delete=models.CASCADE,related_name='faculties')
     name=models.CharField(max_length=180)
+    is_active=models.BooleanField(default=True, db_index=True)
     class Meta: unique_together=('campus','name')
     def __str__(self): return self.name
 
@@ -188,7 +192,9 @@ class DonorProfile(models.Model):
     def get_milestone(self, lang='ar'):
         """Gamification & Honor milestone based on confirmed donations."""
         from .i18n import MILESTONE_TRANSLATIONS
-        count = self.donations.count()
+        count = getattr(self, '_donation_count', None)
+        if count is None:
+            count = self.donations.count()
         if count >= 10:
             code, color, bg, border, icon, next_needed, pct = (
                 'ambassador', '#38bdf8', 'rgba(56, 189, 248, 0.12)', 'rgba(56, 189, 248, 0.3)', 'fa-solid fa-gem', 0, 100
@@ -291,26 +297,26 @@ class Donation(models.Model):
 
     def save(self,*args,**kwargs):
         from django.db import transaction
+        is_new = self._state.adding
         with transaction.atomic():
             super().save(*args,**kwargs)
             if self.donation_type == 'PLATELETS':
-                # Platelet donation: shorter cooldown (default 30 days)
+                # This interval is configurable and does not replace clinical clearance.
                 self.donor.last_platelets_date = self.donation_date
-                days = getattr(settings, 'PLATELETS_ELIGIBILITY_INTERVAL_DAYS', 30)
+                days = platelet_interval_days()
                 self.donor.next_platelets_eligibility_date = self.donation_date + timedelta(days=days)
                 self.donor.save(update_fields=['last_platelets_date', 'next_platelets_eligibility_date'])
             else:
-                # Blood donation: standard cooldown (default 3 months)
                 self.donor.last_donation_date = self.donation_date
-                months = getattr(settings, 'DONATION_ELIGIBILITY_INTERVAL_MONTHS', 3)
+                months = whole_blood_interval_months()
                 self.donor.next_eligibility_date = self.donation_date + relativedelta(months=months)
-                # Platelet donation is eligible after 30 days from whole blood
-                platelets_days = getattr(settings, 'PLATELETS_ELIGIBILITY_INTERVAL_DAYS', 30)
+                # Cross-track eligibility has its own institution-configured interval.
+                platelets_days = blood_to_platelets_interval_days()
                 self.donor.next_platelets_eligibility_date = self.donation_date + timedelta(days=platelets_days)
                 self.donor.save(update_fields=['last_donation_date', 'next_eligibility_date', 'next_platelets_eligibility_date'])
 
-            # Automated milestone recognition notice
-            try:
+            # Award milestones once, when a new donation is recorded.
+            if is_new:
                 count = self.donor.donations.count()
                 if count == 1:
                     Notice.objects.create(
@@ -336,8 +342,6 @@ class Donation(models.Model):
                         title='فخر الجامعة: وسام سفير الحياة الجامعي',
                         body='أعلى وسام إنساني في المنظومة (10 تبرعات مؤكدة)! مؤهل لشهادة التكريم السنوية من رئيس الجامعة.'
                     )
-            except Exception:
-                pass
 
 
 class Notice(models.Model):

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render.com build script for UNI BLOOD
+# Render.com build script for Qatra
 set -o errexit
 
 echo "📦 Installing Python dependencies..."
@@ -15,4 +15,4 @@ python manage.py migrate --noinput
 echo "🏗️ Initializing system data (University, Campuses, Faculties, Admin)..."
 python manage.py init_system
 
-echo "✅ Build complete — UNI BLOOD is ready!"
+echo "✅ Build complete — Qatra is ready!"

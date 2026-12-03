@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   UNI BLOOD — DESIGN TOKENS
+   Qatra — DESIGN TOKENS
    Deep Charcoal · Atmospheric Burgundy · Signature Crimson · Bilingual RTL/LTR
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -56,15 +56,15 @@
   --status-info-border: rgba(59, 130, 246, 0.26);
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 36px -14px rgba(0, 0, 0, 0.6);
-  --shadow-overlay: 0 24px 60px -12px rgba(0, 0, 0, 0.78);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.36), 0 18px 42px -16px rgba(0, 0, 0, 0.72), 0 8px 24px -18px rgba(227, 24, 69, 0.42);
+  --shadow-overlay: 0 28px 72px -16px rgba(0, 0, 0, 0.82), 0 12px 36px -24px rgba(227, 24, 69, 0.32);
   --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

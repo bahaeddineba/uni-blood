@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'وضع عدم الاتصال | UNI BLOOD' 'Offline Mode | UNI BLOOD' %}{% endblock %}
+{% block title %}{% bi 'وضع عدم الاتصال | قطرة' 'Offline Mode | Qatra' %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -34,6 +34,11 @@
   place-items: center;
   margin: 0 auto 18px;
 }
+@media (max-width: 520px) {
+  .sys-shell { min-height: 100vh; min-height: 100svh; padding: 20px 12px max(20px, env(safe-area-inset-bottom)); }
+  .sys-card { padding: 24px 16px; border-radius: 18px; }
+  .sys-card h1 { font-size: clamp(18px, 5vw, 21px) !important; }
+}
 </style>
 {% endblock %}
 
@@ -43,11 +48,11 @@
     <div class="offline-ring"><svg class="ub-icon ub-icon-lg"><use href="#ub-wifi-off"></use></svg></div>
     <h1 style="font-size:21px;font-weight:800;margin:0 0 8px">{% bi 'أنت غير متصل بالإنترنت' 'You Are Offline' %}</h1>
     <p style="font-size:13px;color:var(--text-secondary);line-height:1.75;margin:0 0 22px">
-      {% bi 'سيتم تحديث المنصة تلقائياً فور استعادة الاتصال بالشبكة.' 'UNI BLOOD will automatically reconnect once your network connection returns.' %}
+      {% bi 'سيتم تحديث المنصة تلقائياً فور استعادة الاتصال بالشبكة.' 'Qatra will automatically reconnect once your network connection returns.' %}
     </p>
     <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:14px 16px;text-align:start;margin-bottom:22px;display:grid;gap:8px;font-size:12.5px;color:var(--text-secondary)">
       <div style="font-weight:700;color:var(--text-primary)">{% bi 'بنك الدم الجامعي — ورقلة' 'University Blood Bank — Ouargla' %}</div>
-      <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm"><use href="#ub-map-pin"></use></svg><span>{% bi 'القطب الجامعي 03 — المركز الطبي الجامعي' 'University Campus 03 — Medical Center' %}</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm"><use href="#ub-map-pin"></use></svg><span>{% bi 'مركز التبرع الجامعي — ورقلة' 'University Donation Center — Ouargla' %}</span></div>
     </div>
     <button type="button" class="ub-btn ub-btn-primary ub-btn-block" onclick="window.location.reload()">
       <svg class="ub-icon ub-icon-sm"><use href="#ub-rotate"></use></svg>

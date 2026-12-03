@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'بوابة المتبرع | UNI BLOOD' 'Donor Workspace | UNI BLOOD' %}{% endblock %}
+{% block title %}{% bi 'بوابة المتبرع | قطرة' 'Donor Workspace | Qatra' %}{% endblock %}
 {% block body_class %}has-workspace-dock{% endblock %}
 
 {% block page_css %}
@@ -20,7 +20,7 @@
           <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
         </div>
         <div class="ws-brand-title">
-          <strong>UNI <span>BLOOD</span></strong>
+          <strong class="qatra-wordmark qatra-wordmark--workspace">{% bi 'قَطْرَة' 'Qatra' %}</strong>
           <span class="ws-brand-sep"></span>
           <span class="ws-brand-sub">{% bi 'بوابة المتبرع' 'Donor Workspace' %}</span>
         </div>
@@ -417,7 +417,7 @@
                 <div style="display:flex;align-items:center;gap:10px">
                   <div class="ub-mark ub-mark-sm"><svg class="ub-icon"><use href="#ub-logo-mark"></use></svg></div>
                   <div>
-                    <strong style="font-family:'Manrope',sans-serif;font-size:13px;display:block;line-height:1.1">UNI BLOOD ID</strong>
+                    <strong class="qatra-wordmark qatra-wordmark--micro" style="display:block">{% bi 'قَطْرَة' 'Qatra' %}</strong>
                     <small style="font-size:10px;opacity:0.75">{% bi 'بنك الدم الجامعي' 'University Blood Bank' %}</small>
                   </div>
                 </div>
@@ -621,13 +621,14 @@
                 <div class="ub-field">
                   <label class="ub-label" for="prof_email">{{ profile_form.email.label }}</label>
                   <div class="ub-input-wrap is-compact">
-                    <input id="prof_email" type="email" name="email" class="ub-input-ltr" value="{{ request.user.email }}" required>
+                    <input id="prof_email" type="email" name="email" class="ub-input-ltr" value="{{ request.user.email }}" required data-invalid-message="{% bi 'أدخل بريداً إلكترونياً صحيحاً، مثل name@gmail.com.' 'Enter a valid email address, such as name@gmail.com.' %}">
                   </div>
                 </div>
                 <div class="ub-field">
                   <label class="ub-label" for="prof_phone">{{ profile_form.phone.label }}</label>
-                  <div class="ub-input-wrap is-compact">
-                    <input id="prof_phone" type="tel" name="phone" class="ub-input-ltr tnum" value="{{ profile.phone }}" required>
+                  <div class="ub-input-wrap algerian-phone-wrap is-compact" dir="ltr">
+                    <span class="algerian-phone-prefix" aria-hidden="true">+213</span>
+                    <input id="prof_phone" type="tel" name="phone" class="tnum" data-algerian-phone value="{{ profile.phone }}" required maxlength="10" inputmode="numeric" placeholder="XXXXXXXXXX" autocomplete="tel-national">
                   </div>
                 </div>
               </div>
@@ -759,11 +760,11 @@
   <div class="cert-sheet">
     <div style="text-align:center;border-bottom:2px solid #5A1025;padding-bottom:16px;margin-bottom:20px">
       <div style="font-size:11px;font-weight:700;color:#666">{% bi 'الجمهورية الجزائرية الديمقراطية الشعبية' 'People’s Democratic Republic of Algeria' %}</div>
-      <div style="font-size:14px;font-weight:800;color:#5A1025;margin:4px 0">{% bi 'جامعة قاصدي مرباح ورقلة — منصة UNI BLOOD' 'Kasdi Merbah University Ouargla — UNI BLOOD' %}</div>
+      <div style="margin:4px 0"><span>{% bi 'جامعة قاصدي مرباح ورقلة — منصة' 'Kasdi Merbah University Ouargla —' %}</span> <strong class="qatra-wordmark qatra-wordmark--certificate">{% bi 'قَطْرَة' 'Qatra' %}</strong></div>
       <h2 style="font-size:24px;font-weight:800;margin:10px 0 0;color:#171215">{% bi 'شهادة شكر وتقدير' 'Certificate of Appreciation' %}</h2>
     </div>
     <div style="text-align:center;line-height:2.1;font-size:13.5px;margin:20px 0">
-      {% bi 'تتقدم إدارة جامعة قاصدي مرباح ورقلة ومنظومة بنك الدم الجامعية بالشكر والتقدير للمتبرع:' 'Kasdi Merbah University Ouargla and the UNI BLOOD network recognize:' %}
+      {% bi 'تتقدم إدارة جامعة قاصدي مرباح ورقلة ومنظومة بنك الدم الجامعية بالشكر والتقدير للمتبرع:' 'Kasdi Merbah University Ouargla and the Qatra network recognize:' %}
       <br>
       <span dir="auto" style="font-size:22px;font-weight:800;color:#5A1025;display:inline-block;padding:3px 18px;border-bottom:2px dashed #5A1025">
         {{ request.user.get_full_name|default:request.user.username }}

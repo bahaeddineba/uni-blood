@@ -1,11 +1,12 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils import timezone
+from django.db.models import Count
 from .models import University, Campus, Faculty, DonorProfile, Donation, Notice
 
 # Admin Site Branding
-admin.site.site_header = "منصة UNI BLOOD — مركز التحكم والإدارة"
-admin.site.site_title = "إدارة UNI BLOOD"
+admin.site.site_header = "منصة قطرة — مركز التحكم والإدارة"
+admin.site.site_title = "إدارة قطرة"
 admin.site.index_title = "لوحة التحكم بالنظام والبيانات"
 
 
@@ -16,7 +17,8 @@ class CampusInline(admin.TabularInline):
 
 @admin.register(University)
 class UniversityAdmin(admin.ModelAdmin):
-    list_display = ('name', 'campuses_count')
+    list_display = ('name', 'is_active', 'campuses_count')
+    list_filter = ('is_active',)
     search_fields = ('name',)
     inlines = [CampusInline]
 
@@ -32,8 +34,8 @@ class FacultyInline(admin.TabularInline):
 
 @admin.register(Campus)
 class CampusAdmin(admin.ModelAdmin):
-    list_display = ('name', 'university', 'faculties_count')
-    list_filter = ('university',)
+    list_display = ('name', 'university', 'is_active', 'faculties_count')
+    list_filter = ('is_active', 'university')
     search_fields = ('name', 'university__name')
     inlines = [FacultyInline]
 
@@ -44,8 +46,8 @@ class CampusAdmin(admin.ModelAdmin):
 
 @admin.register(Faculty)
 class FacultyAdmin(admin.ModelAdmin):
-    list_display = ('name', 'campus', 'university_name')
-    list_filter = ('campus__university', 'campus')
+    list_display = ('name', 'campus', 'is_active', 'university_name')
+    list_filter = ('is_active', 'campus__university', 'campus')
     search_fields = ('name', 'campus__name')
 
     def university_name(self, obj):
@@ -84,6 +86,9 @@ class DonorAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at', 'approved_at', 'last_donation_date', 'next_eligibility_date')
     inlines = [DonationInline]
     actions = ['approve_selected', 'suspend_selected']
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_donation_count=Count('donations', distinct=True))
 
     def donor_name(self, obj):
         name = obj.user.get_full_name() or obj.user.username
@@ -126,7 +131,7 @@ class DonorAdmin(admin.ModelAdmin):
     availability_display.short_description = "الأهلية"
 
     def donations_count(self, obj):
-        count = obj.donations.count()
+        count = obj._donation_count
         return format_html('<b>{}</b>', count)
     donations_count.short_description = "عدد التبرعات"
 

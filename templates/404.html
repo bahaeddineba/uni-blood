@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'الصفحة غير موجودة (404) | UNI BLOOD' 'Page Not Found (404) | UNI BLOOD' %}{% endblock %}
+{% block title %}{% bi 'الصفحة غير موجودة (404) | قطرة' 'Page Not Found (404) | Qatra' %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -32,6 +32,13 @@
   margin-bottom: 12px;
   letter-spacing: -2px;
 }
+@media (max-width: 520px) {
+  .sys-shell { min-height: 100vh; min-height: 100svh; padding: 20px 12px max(20px, env(safe-area-inset-bottom)); }
+  .sys-card { padding: 24px 16px; border-radius: 18px; }
+  .sys-card > div:first-child { gap: 8px; margin-bottom: 18px !important; }
+  .sys-code { font-size: clamp(48px, 16vw, 64px); }
+  .sys-card h1 { font-size: clamp(18px, 5vw, 21px) !important; }
+}
 </style>
 {% endblock %}
 
@@ -41,7 +48,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
       <div style="display:inline-flex;align-items:center;gap:10px">
         <div class="ub-mark ub-mark-sm"><svg class="ub-icon"><use href="#ub-logo-mark"></use></svg></div>
-        <strong style="font-family:'Manrope',sans-serif;font-size:14px">UNI BLOOD</strong>
+        <strong class="qatra-wordmark qatra-wordmark--small">{% bi 'قَطْرَة' 'Qatra' %}</strong>
       </div>
       {% include 'partials/utility_controls.html' %}
     </div>

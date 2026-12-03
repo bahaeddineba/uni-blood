@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'مركز العمليات الطبية | UNI BLOOD' 'Medical Operations Console | UNI BLOOD' %}{% endblock %}
+{% block title %}{% bi 'مركز العمليات الطبية | قطرة' 'Medical Operations Console | Qatra' %}{% endblock %}
 {% block body_class %}has-workspace-dock{% endblock %}
 
 {% block page_css %}
@@ -24,7 +24,7 @@
           <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
         </div>
         <div class="ws-brand-title">
-          <strong>UNI <span>BLOOD</span></strong>
+          <strong class="qatra-wordmark qatra-wordmark--workspace">{% bi 'قَطْرَة' 'Qatra' %}</strong>
           <span class="ws-brand-sep"></span>
           <span class="ws-brand-sub">{% bi 'مركز العمليات الطبية' 'Operations Console' %}</span>
         </div>
@@ -544,16 +544,20 @@
 
                 <td>
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    {% if d.contact_consent %}
                     <a href="tel:{{ d.phone }}" class="ub-btn ub-btn-secondary ub-btn-sm tnum ltr-inline" style="height:30px">
                       <svg class="ub-icon" style="width:13px;height:13px;color:var(--status-success-text)"><use href="#ub-phone"></use></svg>
                       <span>{{ d.phone }}</span>
                     </a>
-                    {% if d.is_available %}
+                    {% else %}
+                    <span class="ub-badge ub-badge-neutral">{% bi 'لا توجد موافقة تواصل' 'No contact consent' %}</span>
+                    {% endif %}
+                    {% if d.is_available and d.wa_urgent_url %}
                     <a href="{{ d.wa_urgent_url }}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary ub-btn-sm" style="height:30px;color:var(--status-success-text)">
                       {% bi 'نداء دم' 'Blood WA' %}
                     </a>
                     {% endif %}
-                    {% if d.is_available_platelets %}
+                    {% if d.is_available_platelets and d.wa_platelets_url %}
                     <a href="{{ d.wa_platelets_url }}" target="_blank" rel="noopener" class="ub-btn ub-btn-warning-soft ub-btn-sm" style="height:30px">
                       {% bi 'صفائح' 'Plt WA' %}
                     </a>
@@ -1149,7 +1153,7 @@ function openDonorDossier(donorId) {
     <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:grid;gap:7px;font-size:12.5px">
       <div>${IS_EN ? 'Faculty:' : 'الكلية:'} <strong>${escHtml(d.faculty)}</strong></div>
       <div>${IS_EN ? 'Campus:' : 'القطب:'} <strong>${escHtml(d.campus)}</strong></div>
-      <div>${IS_EN ? 'Phone:' : 'الهاتف:'} <strong class="tnum ltr-inline">${escHtml(d.phone)}</strong></div>
+      <div>${IS_EN ? 'Phone:' : 'الهاتف:'} <strong class="tnum ltr-inline">${d.phone ? escHtml(d.phone) : (IS_EN ? 'No contact consent' : 'لا توجد موافقة تواصل')}</strong></div>
       <div>${IS_EN ? 'Email:' : 'البريد:'} <strong class="ltr-inline">${escHtml(d.email)}</strong></div>
     </div>
 
@@ -1159,9 +1163,9 @@ function openDonorDossier(donorId) {
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a href="${escHtml(d.wa_urgent_url)}" target="_blank" rel="noopener" class="ub-btn ub-btn-primary ub-btn-sm" style="flex:1">${IS_EN ? 'WhatsApp Blood' : 'نداء دم'}</a>
+      ${d.wa_urgent_url ? `<a href="${escHtml(d.wa_urgent_url)}" target="_blank" rel="noopener" class="ub-btn ub-btn-primary ub-btn-sm" style="flex:1">${IS_EN ? 'WhatsApp Blood' : 'نداء دم'}</a>` : `<span class="ub-btn ub-btn-secondary ub-btn-sm" style="flex:1;opacity:.6;pointer-events:none">${IS_EN ? 'No WhatsApp consent' : 'لا توجد موافقة واتساب'}</span>`}
       <a href="${escHtml(d.verify_url)}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary ub-btn-sm" style="flex:1">${IS_EN ? 'Verify Pass' : 'بطاقة التحقق'}</a>
-      <a href="tel:${escHtml(d.phone)}" class="ub-btn ub-btn-secondary ub-btn-icon"><svg class="ub-icon ub-icon-sm"><use href="#ub-phone"></use></svg></a>
+      ${d.phone ? `<a href="tel:${escHtml(d.phone)}" class="ub-btn ub-btn-secondary ub-btn-icon"><svg class="ub-icon ub-icon-sm"><use href="#ub-phone"></use></svg></a>` : ''}
     </div>
   `;
   document.getElementById('dossierOverlay').classList.add('active');
@@ -1175,11 +1179,11 @@ function closeDonorDossier() {
 // Urgent WhatsApp Broadcast Modal
 const BROADCAST_MESSAGES = {
   blood: IS_EN
-    ? "Urgent Blood Donation Request | UNI BLOOD Ouargla\nDue to an urgent clinical need at the university hospital, we are reaching out to eligible donors.\nCenter: University Hospital Blood Transfusion Service, Ouargla."
+    ? "Urgent Blood Donation Request | Qatra Ouargla\nDue to an urgent clinical need at the university hospital, we are reaching out to eligible donors.\nCenter: University Hospital Blood Transfusion Service, Ouargla."
     : "نداء عاجل للتبرع بالدم | بنك الدم الجامعي ورقلة\nنظراً لحاجة طبية مستعجلة بالمستشفى الجامعي، نوجه لكم هذا النداء كمتبرع جامعي معتمد ومتاح الآن.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة.",
   platelets: IS_EN
-    ? "Urgent Platelet Donation Request | UNI BLOOD\nDue to an urgent hematology/oncology need, we are reaching out to eligible platelet donors.\nCenter: University Hospital Blood Transfusion Service, Ouargla."
-    : "نداء عاجل للتبرع بالصفائح الدموية | UNI BLOOD\nنظراً لحاجة طبية عاجلة لصفائح دموية بالمستشفى الجامعي، نوجه لكم هذا النداء كمتبرع مؤهل للصفائح.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة."
+    ? "Urgent Platelet Donation Request | Qatra\nDue to an urgent hematology/oncology need, we are reaching out to eligible platelet donors.\nCenter: University Hospital Blood Transfusion Service, Ouargla."
+    : "نداء عاجل للتبرع بالصفائح الدموية | قطرة\nنظراً لحاجة طبية عاجلة لصفائح دموية بالمستشفى الجامعي، نوجه لكم هذا النداء كمتبرع مؤهل للصفائح.\nمركز الاستقبال: مصلحة حقن الدم بالمركز الاستشفائي الجامعي ورقلة."
 };
 
 function openUrgentModal() {
@@ -1230,7 +1234,7 @@ function setBroadcastCampus(campId) {
 }
 
 function getFilteredBroadcastDonors() {
-  let list = ALL_AVAILABLE_DONORS;
+  let list = ALL_AVAILABLE_DONORS.filter((d) => d.contact_consent);
   list = currentBroadcastTrack === 'platelets'
     ? list.filter((d) => d.is_available_platelets)
     : list.filter((d) => d.is_available);

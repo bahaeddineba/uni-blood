@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'تسجيل الدخول | UNI BLOOD — بنك الدم الجامعي' 'Sign In | UNI BLOOD — University Blood Bank' %}{% endblock %}
+{% block title %}{% bi 'تسجيل الدخول | قطرة — بنك الدم الجامعي' 'Sign In | Qatra — University Blood Bank' %}{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
@@ -18,7 +18,7 @@
           <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
         </div>
         <div>
-          <strong>UNI BLOOD</strong>
+          <strong class="qatra-wordmark qatra-wordmark--compact">{% bi 'قَطْرَة' 'Qatra' %}</strong>
           <small>{% bi 'بنك الدم الجامعي' 'University Blood Bank' %}</small>
         </div>
       </div>
@@ -30,11 +30,6 @@
 
     <div class="auth-stage-body">
       <div class="auth-card">
-        <div class="auth-portal-badge">
-          <span class="auth-portal-dot" aria-hidden="true"></span>
-          <span>{% bi 'البوابة الموحدة للمتبرعين والإدارة' 'Unified Donor & Administration Portal' %}</span>
-        </div>
-
         <h2 class="auth-heading">{% bi 'تسجيل الدخول' 'Sign In' %}</h2>
         <p class="auth-subheading">
           {% bi 'أدخل بيانات حسابك للوصول إلى بطاقتك الرقمية وسجل التبرعات أو لوحة العمليات الطبية.' 'Enter your credentials to access your digital donor pass, history, or medical operations console.' %}
@@ -149,11 +144,6 @@
         <div class="auth-switch">
           <span>{% bi 'ليس لديك حساب بعد؟' "Don't have an account?" %}</span>
           <a href="{% url 'register' %}">{% bi 'إنشاء حساب متبرع جديد' 'Create a donor account' %}</a>
-        </div>
-
-        <div class="auth-foot-note">
-          <svg class="ub-icon ub-icon-sm"><use href="#ub-shield"></use></svg>
-          <span>{% bi 'اتصال آمن وبيانات محمية وفق معايير الخصوصية الجامعية' 'Protected connection under university privacy standards' %}</span>
         </div>
 
         <div class="auth-mobile-story">

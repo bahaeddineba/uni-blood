@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   UNI BLOOD — SHARED UI COMPONENTS
+   Qatra — SHARED UI COMPONENTS
    Unified SVG Icons · Forms · Buttons · Badges · Drawers · Modals · Tables
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -98,6 +98,64 @@ button, input, select, textarea {
   width: 34px;
   height: 34px;
   border-radius: 10px;
+}
+
+/* Qatra wordmark shared across the entire application */
+.qatra-wordmark {
+  display: inline-block;
+  color: #F7F4F5;
+  font-family: 'Rakkas', 'Alexandria', sans-serif;
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.1;
+  white-space: nowrap;
+  background: linear-gradient(125deg, #FFF 0%, #FFD5DF 54%, #F47E95 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(244, 126, 149, 0.24));
+}
+html[lang="en"] .qatra-wordmark {
+  font-family: 'Manrope', 'Alexandria', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.qatra-wordmark--primary { font-size: clamp(76px, 7vw, 100px); }
+html[lang="ar"] .qatra-wordmark--primary {
+  font-family: 'Tajawal', 'Alexandria', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.5;
+  padding-block: 0.08em 0.16em;
+  transform: skewX(-4deg);
+  transform-origin: center;
+  color: #FFF0F3;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  filter: drop-shadow(0 4px 18px rgba(244, 126, 149, 0.28));
+}
+.qatra-wordmark--compact { font-size: 50px; }
+.qatra-wordmark--small { font-size: 32px; }
+.qatra-wordmark--micro { font-size: 24px; }
+.qatra-wordmark--workspace { font-size: 26px; }
+.qatra-wordmark--certificate {
+  color: #5A1025;
+  font-size: 22px;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+}
+html[data-theme="light"] .ws-brand-wrap .qatra-wordmark,
+html[data-theme="light"] .auth-mobile-brand .qatra-wordmark,
+html[data-theme="light"] .sys-card .qatra-wordmark,
+html[data-theme="light"] .verify-top .qatra-wordmark {
+  color: #7A102A;
+  background: linear-gradient(120deg, #7A102A 0%, #C8133B 65%, #E65B77 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(200, 19, 59, 0.12));
 }
 
 /* ═══ UTILITY CONTROLS (LANGUAGE & THEME) ═══ */
@@ -390,6 +448,43 @@ button, input, select, textarea {
 .ub-input-wrap select option {
   background: var(--bg-surface);
   color: var(--text-primary);
+}
+
+/* Algerian phone input with a fixed international dialing prefix */
+.algerian-phone-wrap {
+  direction: ltr;
+  gap: 9px;
+}
+.algerian-phone-wrap .algerian-phone-prefix {
+  flex: 0 0 auto;
+  padding-right: 10px;
+  border-right: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .01em;
+}
+.algerian-phone-wrap input {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+.algerian-phone-wrap .algerian-phone-icon {
+  flex: 0 0 auto;
+  color: var(--status-success-text);
+}
+.form-field-group .algerian-phone-wrap input {
+  width: auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+  box-shadow: none;
 }
 
 /* Keep LTR numeric/email/username inputs aligned properly */
@@ -844,4 +939,124 @@ button, input, select, textarea {
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%) translateY(-16px);
+}
+
+/* ═══ GLOBAL VISUAL FINISH ═══ */
+body {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(227, 24, 69, 0.055), transparent 34rem),
+    radial-gradient(ellipse at 96% 18%, rgba(90, 16, 37, 0.07), transparent 30rem),
+    var(--bg-canvas);
+}
+
+.ub-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12), var(--highlight-inset);
+}
+.ub-btn-primary {
+  background: linear-gradient(135deg, #F02A56 0%, #D31945 48%, #A90E32 100%);
+  box-shadow: 0 8px 20px -9px rgba(227, 24, 69, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.ub-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.2) 48%, transparent 76%);
+  transform: translateX(-110%);
+  transition: opacity var(--dur-fast) ease, transform 520ms var(--ease-out);
+}
+.ub-btn-primary:hover:not(:disabled)::after {
+  opacity: 1;
+  transform: translateX(110%);
+}
+.ub-btn:hover:not(:disabled):not(.is-loading) {
+  transform: translateY(-2px);
+}
+
+.ub-input-wrap,
+.ub-input-wrap input,
+.ub-input-wrap select,
+.ub-input-wrap textarea {
+  transition: border-color var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out), background var(--dur-med) var(--ease-out);
+}
+.ub-input-wrap:focus-within {
+  border-color: var(--rose-accent);
+  box-shadow: 0 0 0 4px var(--focus-ring), 0 8px 22px -16px rgba(227, 24, 69, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ub-btn, .ub-btn::after { transition: none !important; }
+}
+
+/* RESPONSIVE BASELINE */
+img, picture, video, canvas, iframe {
+  max-width: 100%;
+}
+button, input, select, textarea {
+  min-width: 0;
+}
+.ub-modal-overlay {
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.ub-modal {
+  max-height: min(90vh, calc(100dvh - 32px));
+  overscroll-behavior: contain;
+}
+.ub-drawer {
+  width: min(100vw, 460px);
+  padding: clamp(16px, 4vw, 24px);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.ub-input-wrap,
+.ub-field,
+.ws-panel,
+.auth-card,
+.portal-shell {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .ub-modal-overlay { align-items: center; }
+  .ub-modal {
+    width: 100%;
+    padding: clamp(16px, 4vw, 22px);
+    border-radius: 18px;
+  }
+  .ub-modal-head { gap: 10px; }
+  .ub-modal-title { font-size: clamp(15px, 4vw, 17px); overflow-wrap: anywhere; }
+  .ub-drawer { max-width: min(460px, 100vw); }
+  .toast-stack {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    inset-inline: 12px;
+    max-width: none;
+  }
+  .toast { padding: 12px 13px; overflow-wrap: anywhere; }
+  .pwa-install-banner {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    max-width: none;
+    padding: 11px 12px;
+  }
+  .pwa-install-actions { flex-shrink: 0; }
+}
+
+@media (max-width: 420px) {
+  .ub-modal-overlay {
+    align-items: flex-end;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .ub-modal {
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 18px 18px 12px 12px;
+  }
+  .pwa-install-banner { gap: 8px; }
+  .pwa-install-text small { line-height: 1.35; }
+  .pwa-install-actions { gap: 5px; }
 }

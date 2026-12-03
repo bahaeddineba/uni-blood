@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}ملفي الجامعي | UNI BLOOD — بنك الدم الجامعي{% endblock %}
+{% block title %}ملفي الجامعي | قطرة — بنك الدم الجامعي{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -299,6 +299,51 @@ body {
   .profile-hero-card { flex-direction: column; align-items: stretch; }
   .blood-badge-luxury { width: 100%; }
 }
+
+@media (max-width: 768px) {
+  .portal-shell { padding: 18px 16px calc(32px + env(safe-area-inset-bottom)); }
+  .portal-header { padding: 14px; gap: 12px; }
+  .header-profile { min-width: 0; width: 100%; align-items: flex-start; }
+  .header-profile > div:last-child { min-width: 0; }
+  .header-name { font-size: clamp(14px, 3.8vw, 16px); overflow-wrap: anywhere; }
+  .header-sub { align-items: flex-start; flex-wrap: wrap; line-height: 1.6; }
+  .header-actions { width: 100%; }
+  .header-actions > * { flex: 1 1 140px; justify-content: center; }
+  .header-actions .btn-g-icon { flex: 0 0 42px; }
+  .profile-hero-card { padding: 18px; gap: 16px; }
+  .hero-avatar-wrap { min-width: 0; gap: 12px; }
+  .hero-info-text { min-width: 0; }
+  .hero-info-text h2 { font-size: clamp(18px, 5vw, 22px); overflow-wrap: anywhere; }
+  .blood-badge-luxury { padding: 10px 16px; }
+  .cred-cards-grid, .security-split-grid { gap: 12px; }
+  .cred-tile, .security-card { padding: 16px; min-width: 0; }
+  .cred-tile-val { overflow-wrap: anywhere; }
+  .modal-backdrop { padding: 12px; overflow-y: auto; }
+  .modal-dialog-box {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 18px;
+  }
+  .modal-dialog-box form > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+  .modal-dialog-box input { font-size: 16px; }
+}
+
+@media (max-width: 420px) {
+  .portal-shell { padding: 12px 11px 28px; }
+  .portal-header { border-radius: 14px; }
+  .header-avatar { width: 38px; height: 38px; }
+  .header-badge { font-size: 9px; }
+  .header-actions { gap: 6px; }
+  .header-actions > * { flex-basis: 120px; }
+  .profile-hero-card { padding: 14px; border-radius: 15px; }
+  .large-avatar-glow { width: 58px; height: 58px; font-size: 23px; border-radius: 15px; }
+  .cred-tile, .security-card { padding: 13px; }
+  .modal-dialog-box { padding: 15px; }
+}
 </style>
 {% endblock %}
 
@@ -500,12 +545,15 @@ body {
 
       <div class="form-field-group">
         <label>البريد الإلكتروني</label>
-        <input type="email" name="email" value="{{ profile_form.email.value|default:request.user.email }}" required dir="ltr" style="text-align:right">
+        <input type="email" name="email" value="{{ profile_form.email.value|default:request.user.email }}" required maxlength="254" autocomplete="email" dir="ltr" style="text-align:right" data-invalid-message="أدخل بريداً إلكترونياً صحيحاً، مثل name@gmail.com.">
       </div>
 
       <div class="form-field-group">
         <label>رقم الهاتف (الجزائر)</label>
-        <input type="tel" name="phone" value="{{ profile_form.phone.value|default:profile.phone }}" required placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
+        <div class="ub-input-wrap algerian-phone-wrap is-compact" dir="ltr">
+          <span class="algerian-phone-prefix" aria-hidden="true">+213</span>
+          <input type="tel" name="phone" value="{{ profile_form.phone.value|default:profile.phone }}" data-algerian-phone required maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="XXXXXXXXXX">
+        </div>
       </div>
 
       <div style="margin:14px 0 18px;padding:12px;background:var(--ub-surface-2);border:1px solid var(--ub-border);border-radius:10px">

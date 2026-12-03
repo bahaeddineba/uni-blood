@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'إنشاء حساب متبرع | UNI BLOOD — بنك الدم الجامعي' 'Create Donor Account | UNI BLOOD — University Blood Bank' %}{% endblock %}
+{% block title %}{% bi 'إنشاء حساب متبرع | قطرة — بنك الدم الجامعي' 'Create Donor Account | Qatra — University Blood Bank' %}{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
@@ -18,7 +18,7 @@
           <svg class="ub-icon"><use href="#ub-logo-mark"></use></svg>
         </div>
         <div>
-          <strong>UNI BLOOD</strong>
+          <strong class="qatra-wordmark qatra-wordmark--compact">{% bi 'قَطْرَة' 'Qatra' %}</strong>
           <small>{% bi 'تسجيل متبرع جديد' 'New Donor Registration' %}</small>
         </div>
       </div>
@@ -31,13 +31,12 @@
       {% include 'partials/utility_controls.html' %}
     </div>
 
+    <div class="register-verse-mobile" dir="{{ ub_dir }}">
+      <span>{% bi '«ومن أحياها فكأنما أحيا الناس جميعاً»' 'Serving university hospitals with dignity and care' %}</span>
+    </div>
+
     <div class="auth-stage-body is-top">
       <div class="auth-card is-wide">
-        <div class="auth-portal-badge">
-          <span class="auth-portal-dot" aria-hidden="true"></span>
-          <span>{% bi 'طلب انضمام لسجل المتبرعين المعتمدين' 'University Donor Registry Application' %}</span>
-        </div>
-
         <h2 class="auth-heading">{% bi 'إنشاء حساب متبرع' 'Create Donor Account' %}</h2>
         <p class="auth-subheading" style="margin-bottom:18px">
           {% bi 'أكمل البيانات التالية ليتمكن المشرف الطبي من مراجعة طلبك واعتماد بطاقتك الرقمية.' 'Complete the sections below so the medical team can verify your student profile and issue your donor pass.' %}
@@ -116,7 +115,7 @@
                 <label class="ub-label" for="id_username">{{ form.username.label }} <span class="ub-req">*</span></label>
                 <div class="ub-input-wrap {% if form.username.errors %}has-error{% endif %}">
                   <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
-                  <input id="id_username" type="text" name="username" class="ub-input-ltr" value="{{ form.username.value|default:'' }}" required placeholder="ahmed_2026" autocomplete="username">
+                  <input id="id_username" type="text" name="username" class="ub-input-ltr" value="{{ form.username.value|default:'' }}" required placeholder="bahaeddine" autocomplete="username">
                 </div>
                 <div class="ub-field-error">{{ form.username.errors.0|default:'' }}</div>
               </div>
@@ -138,9 +137,10 @@
             <div class="form-grid-2">
               <div class="ub-field">
                 <label class="ub-label" for="id_phone">{{ form.phone.label }} <span class="ub-req">*</span></label>
-                <div class="ub-input-wrap {% if form.phone.errors %}has-error{% endif %}">
-                  <svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-phone"></use></svg>
-                  <input id="id_phone" type="tel" name="phone" class="ub-input-ltr tnum" value="{{ form.phone.value|default:'' }}" required placeholder="06XXXXXXXX" autocomplete="tel">
+                <div class="ub-input-wrap algerian-phone-wrap {% if form.phone.errors %}has-error{% endif %}" dir="ltr">
+                  <span class="algerian-phone-prefix" aria-hidden="true">+213</span>
+                  <input id="id_phone" type="tel" name="phone" class="tnum" data-algerian-phone value="{{ form.phone.value|default:'' }}" required maxlength="10" inputmode="numeric" placeholder="XXXXXXXXXX" autocomplete="tel-national">
+                  <svg class="ub-icon ub-icon-sm algerian-phone-icon" aria-hidden="true"><use href="#ub-phone"></use></svg>
                 </div>
                 <div class="ub-field-error">{{ form.phone.errors.0|default:'' }}</div>
               </div>
@@ -149,7 +149,7 @@
                 <label class="ub-label" for="id_email">{{ form.email.label }} <span class="ub-req">*</span></label>
                 <div class="ub-input-wrap {% if form.email.errors %}has-error{% endif %}">
                   <svg class="ub-icon ub-icon-sm"><use href="#ub-mail"></use></svg>
-                  <input id="id_email" type="email" name="email" class="ub-input-ltr" value="{{ form.email.value|default:'' }}" required placeholder="name@univ-ouargla.dz" autocomplete="email">
+                  <input id="id_email" type="email" name="email" class="ub-input-ltr" value="{{ form.email.value|default:'' }}" required placeholder="name@gmail.com" autocomplete="email" data-invalid-message="{% bi 'أدخل بريداً إلكترونياً صحيحاً، مثل name@gmail.com.' 'Enter a valid email address, such as name@gmail.com.' %}">
                 </div>
                 <div class="ub-field-error">{{ form.email.errors.0|default:'' }}</div>
               </div>
@@ -208,7 +208,7 @@
                 <label class="ub-label" for="id_registration_number">{{ form.registration_number.label }} <span class="ub-req">*</span></label>
                 <div class="ub-input-wrap {% if form.registration_number.errors %}has-error{% endif %}">
                   <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
-                  <input id="id_registration_number" type="text" name="registration_number" class="ub-input-ltr tnum" value="{{ form.registration_number.value|default:'' }}" required placeholder="39311305">
+                  <input id="id_registration_number" type="text" name="registration_number" class="ub-input-ltr tnum" value="{{ form.registration_number.value|default:'' }}" required placeholder="39301407">
                 </div>
                 <div class="ub-field-error">{{ form.registration_number.errors.0|default:'' }}</div>
               </div>

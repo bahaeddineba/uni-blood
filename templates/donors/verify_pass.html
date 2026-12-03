@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static ub_i18n %}
 
-{% block title %}{% bi 'التحقق من بطاقة المتبرع | UNI BLOOD' 'Donor Pass Verification | UNI BLOOD' %}{% endblock %}
+{% block title %}{% bi 'التحقق من بطاقة المتبرع | قطرة' 'Donor Pass Verification | Qatra' %}{% endblock %}
 
 {% block extra_head %}
 <meta name="robots" content="noindex, nofollow">
@@ -74,6 +74,15 @@
   gap: 10px;
   line-height: 1.6;
 }
+@media (max-width: 640px) {
+  .verify-shell { min-height: 100vh; min-height: 100svh; padding: 18px 12px max(20px, env(safe-area-inset-bottom)); }
+  .verify-wrap { width: 100%; }
+  .verify-top { align-items: flex-start; flex-wrap: wrap; }
+  .verify-card { border-radius: 18px; }
+  .verify-banner { padding: 15px; align-items: flex-start; gap: 10px; }
+  .verify-body { padding: 16px; }
+  .verify-privacy { padding: 13px 16px; align-items: flex-start; }
+}
 </style>
 {% endblock %}
 
@@ -84,7 +93,7 @@
       <div style="display:flex;align-items:center;gap:10px">
         <div class="ub-mark ub-mark-sm"><svg class="ub-icon"><use href="#ub-logo-mark"></use></svg></div>
         <div>
-          <strong style="font-family:'Manrope',sans-serif;font-size:14.5px;display:block;line-height:1.1">UNI BLOOD</strong>
+          <strong class="qatra-wordmark qatra-wordmark--small" style="display:block">{% bi 'قَطْرَة' 'Qatra' %}</strong>
           <small style="font-size:11px;color:var(--text-secondary)">{% bi 'التحقق الطبي من البطاقة' 'Medical Pass Verification' %}</small>
         </div>
       </div>
@@ -217,7 +226,7 @@
       <span class="tnum ltr-inline">{{ now|date:"Y/m/d H:i:s" }}</span>
       <a href="{% url 'login' %}" class="auth-link-accent" style="display:inline-flex;align-items:center;gap:6px">
         <svg class="ub-icon ub-icon-sm dir-flip"><use href="#ub-arrow-right"></use></svg>
-        <span>{% bi 'الانتقال إلى منصة UNI BLOOD' 'Go to UNI BLOOD Portal' %}</span>
+        <span>{% bi 'الانتقال إلى منصة قطرة' 'Go to Qatra Portal' %}</span>
       </a>
     </div>
   </div>

@@ -45,9 +45,9 @@ class EligibilityTests(TestCase):
 class PlatformEndToEndTests(TestCase):
     def setUp(self):
         self.univ, _ = University.objects.get_or_create(name='جامعة قاصدي مرباح - ورقلة')
-        self.campus, _ = Campus.objects.get_or_create(university=self.univ, name='القطب الجامعي 03')
-        self.faculty, _ = Faculty.objects.get_or_create(campus=self.campus, name='كلية التكنولوجيات الحديثة للمعلومات والاتصال (NTIC)')
-        self.other_campus, _ = Campus.objects.get_or_create(university=self.univ, name='القطب الجامعي 01')
+        self.campus, _ = Campus.objects.get_or_create(university=self.univ, name='القطب الجامعي الثالث')
+        self.faculty, _ = Faculty.objects.get_or_create(campus=self.campus, name='كلية التكنولوجيات الحديثة للمعلومات والاتصال')
+        self.other_campus, _ = Campus.objects.get_or_create(university=self.univ, name='القطب الجامعي الأول')
         self.other_faculty, _ = Faculty.objects.get_or_create(campus=self.other_campus, name='كلية الرياضيات وعلوم المادة')
 
         self.donor_user = User.objects.create_user(

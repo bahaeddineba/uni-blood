@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   UNI BLOOD — CORE CLIENT ENGINE
+   Qatra — CORE CLIENT ENGINE
    Unified SVG Controls · Theme Sync · Confirm Dialog · Loading Guard · PWA
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -76,6 +76,41 @@
   document.addEventListener('DOMContentLoaded', () => {
     const initialTheme = document.documentElement.getAttribute('data-theme') || 'dark';
     syncThemeIcons(initialTheme);
+
+    // Keep the country code visible in the UI while submitting a canonical
+    // 10-digit local number. Expand a pasted 9-digit international suffix.
+    const normalizeAlgerianPhoneDisplay = (input) => {
+      const original = input.value.trim();
+      const compact = original.replace(/[\s()-]/g, '');
+      let national = compact;
+      if (national.startsWith('+213')) national = national.slice(4);
+      else if (national.startsWith('00213')) national = national.slice(5);
+      else if (national.startsWith('213') && national.length === 12) national = national.slice(3);
+      if (/^[567]\d{8}$/.test(national)) national = '0' + national;
+      if (/^0[567]\d{8}$/.test(national)) input.value = national;
+    };
+    const normalizePhoneFields = (root) => {
+      (root || document).querySelectorAll('[data-algerian-phone]').forEach(normalizeAlgerianPhoneDisplay);
+    };
+    normalizePhoneFields(document);
+    document.addEventListener('focusout', (event) => {
+      if (event.target.matches && event.target.matches('[data-algerian-phone]')) {
+        normalizeAlgerianPhoneDisplay(event.target);
+      }
+    });
+    document.addEventListener('submit', (event) => {
+      normalizePhoneFields(event.target);
+    }, true);
+
+    // Use short, field-specific browser messages only when the value is invalid.
+    document.querySelectorAll('[data-invalid-message]').forEach((input) => {
+      input.addEventListener('invalid', () => {
+        if (input.validity.typeMismatch) {
+          input.setCustomValidity(input.dataset.invalidMessage || '');
+        }
+      });
+      input.addEventListener('input', () => input.setCustomValidity(''));
+    });
 
     // Password reveal toggles (unified SVG eye/eye-off)
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
