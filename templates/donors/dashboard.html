@@ -448,10 +448,6 @@
               <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin:0 0 16px">
                 {% bi 'يرتبط رمز الاستجابة السريعة بصفحة تحقق عامة مختصرة تعرض فقط الاسم والزمرة والكلية وحالة الأهلية، مع إخفاء رقم الهاتف والبريد الإلكتروني تلقائياً.' 'The QR code opens a dedicated medical check view showing only verification status, blood group, and faculty while hiding phone and email.' %}
               </p>
-              <div style="display:grid;gap:8px;margin-bottom:18px;font-size:12.5px;color:var(--text-secondary)">
-                <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-check-circle"></use></svg><span>{% bi 'تحديث تلقائي لحالة الأهلية بعد كل تبرع' 'Automatic interval updates after each donation' %}</span></div>
-                <div style="display:flex;align-items:center;gap:8px"><svg class="ub-icon ub-icon-sm" style="color:var(--status-success-text)"><use href="#ub-shield"></use></svg><span>{% bi 'حماية كاملة لبيانات الاتصال الشخصية' 'Private contact info stays hidden on scan' %}</span></div>
-              </div>
               <a href="{% url 'verify_donor' profile.registration_number %}" target="_blank" rel="noopener" class="ub-btn ub-btn-secondary ub-btn-sm">
                 <svg class="ub-icon ub-icon-sm"><use href="#ub-external"></use></svg>
                 <span>{% bi 'معاينة صفحة التحقق' 'Preview Verification Page' %}</span>
