@@ -1125,6 +1125,14 @@ html[lang="en"] .ws-brand-title strong.qatra-wordmark {
   .donor-summary-strip { grid-template-columns: 1fr; gap: 10px; }
   .donor-summary-strip .summary-item:first-child { grid-column: auto; }
   .ws-twin-grid { grid-template-columns: 1fr; }
+  .donor-pass-card {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 292px;
+    padding: 18px;
+  }
+  .donor-pass-card > * { flex-shrink: 0; }
+  .pass-bottom > div:first-child { overflow-wrap: anywhere; }
   .donor-hero-card { padding: 18px; border-radius: 18px; }
   .donor-blood-monument { width: 100%; max-width: none; }
   .donor-blood-monument strong { font-size: 34px; }
