@@ -129,10 +129,10 @@
   color: #CEC7CC;
 }
 
-/* Login 3 Pillars */
+/* Login key features */
 .brand-pillars {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .brand-pillar {
@@ -983,10 +983,6 @@
 
   .brand-pillars {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .brand-pillar:last-child {
-    grid-column: 1 / -1;
   }
 
   .brand-step {
