@@ -13,6 +13,10 @@
   color: var(--text-primary);
 }
 
+.auth-mobile-utility-bar {
+  display: none;
+}
+
 /* ═══ LEFT: BRAND IDENTITY PANEL (45%) ═══ */
 .brand-panel {
   grid-area: brand;
@@ -840,12 +844,31 @@
   .auth-shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
+      "utilities"
       "brand"
       "stage";
     min-height: 100vh;
     min-height: 100svh;
     direction: inherit;
     align-items: start;
+  }
+
+  .auth-mobile-utility-bar {
+    grid-area: utilities;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    direction: rtl;
+    width: min(calc(100% - 32px), 760px);
+    margin: 0 auto;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 4px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .auth-stage-utilities {
+    display: none;
   }
 
   .brand-panel {
@@ -984,6 +1007,12 @@
 }
 
 @media (max-width: 520px) {
+  .auth-mobile-utility-bar {
+    width: calc(100% - 28px);
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 2px;
+  }
+
   .brand-panel {
     padding: 18px 14px;
     gap: 10px;

@@ -10,6 +10,9 @@
 
 {% block body %}
 <div class="auth-shell">
+  <div class="auth-mobile-utility-bar">
+    {% include 'partials/utility_controls.html' %}
+  </div>
   {% include 'partials/brand_panel.html' with mode='register' %}
 
   <main class="auth-stage" dir="{{ ub_dir }}">
@@ -29,7 +32,9 @@
         <span>{% bi 'العودة لتسجيل الدخول' 'Back to Sign In' %}</span>
       </a>
 
-      {% include 'partials/utility_controls.html' %}
+      <div class="auth-stage-utilities">
+        {% include 'partials/utility_controls.html' %}
+      </div>
     </div>
 
     <div class="register-verse-mobile" dir="{{ ub_dir }}">

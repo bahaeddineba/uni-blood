@@ -10,6 +10,9 @@
 
 {% block body %}
 <div class="auth-shell">
+  <div class="auth-mobile-utility-bar">
+    {% include 'partials/utility_controls.html' %}
+  </div>
   {% include 'partials/brand_panel.html' with mode='login' %}
 
   <main class="auth-stage" dir="{{ ub_dir }}">
@@ -24,7 +27,7 @@
         </div>
       </div>
 
-      <div style="margin-inline-start:auto">
+      <div class="auth-stage-utilities" style="margin-inline-start:auto">
         {% include 'partials/utility_controls.html' %}
       </div>
     </div>
