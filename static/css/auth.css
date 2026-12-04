@@ -830,3 +830,181 @@
   .reg-prog-step { justify-content: flex-start; }
   .reg-progress-sticky > .tnum { flex-basis: auto; }
 }
+
+/* Stack the brand panel and form without hiding either on narrow displays. */
+.auth-page-body {
+  padding-bottom: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "stage";
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .brand-panel {
+    display: flex;
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(18px, 4vw, 28px) clamp(16px, 4vw, 28px);
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 16px;
+  }
+
+  .brand-panel-header {
+    justify-content: flex-start;
+  }
+
+  .brand-lockup .qatra-wordmark--primary {
+    font-size: clamp(42px, 10vw, 58px);
+  }
+
+  .brand-hero {
+    width: min(100%, 680px);
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  .brand-hero h1 {
+    margin-bottom: 10px;
+    font-size: clamp(27px, 6.4vw, 38px);
+    line-height: 1.32;
+  }
+
+  .brand-hero-desc {
+    max-width: 62ch;
+    margin-bottom: 14px;
+    font-size: clamp(12px, 2.8vw, 14px);
+    line-height: 1.8;
+  }
+
+  .brand-pillars {
+    gap: 8px;
+  }
+
+  .brand-pillar {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .brand-pillar b {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .brand-pillar small {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .brand-steps {
+    gap: 8px;
+  }
+
+  .brand-step {
+    padding: 9px 11px;
+  }
+
+  .brand-step small {
+    font-size: 10.5px;
+  }
+
+  .brand-bottom {
+    width: min(100%, 680px);
+    margin: 12px auto 0;
+  }
+
+  .brand-ecg-wrap {
+    height: 28px;
+    margin-bottom: 8px;
+  }
+
+  .brand-footer {
+    min-height: 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .brand-footer span {
+    font-size: clamp(14px, 3.8vw, 19px);
+    line-height: 1.6;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .auth-mobile-brand,
+  .register-verse-mobile {
+    display: none;
+  }
+
+  .auth-stage {
+    min-height: 0;
+    padding: 18px clamp(16px, 4vw, 28px) max(24px, env(safe-area-inset-bottom));
+  }
+
+  .auth-stage-topbar {
+    margin-bottom: 16px;
+  }
+
+  .auth-stage-body,
+  .auth-stage-body.is-top {
+    flex: 0 0 auto;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 0 0 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-panel {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+
+  .brand-lockup .qatra-wordmark--primary {
+    font-size: clamp(38px, 11vw, 52px);
+  }
+
+  .brand-hero h1 {
+    font-size: clamp(25px, 7vw, 33px);
+  }
+
+  .brand-hero-desc {
+    margin-bottom: 12px;
+  }
+
+  .brand-pillars,
+  .brand-steps {
+    display: none;
+  }
+
+  .brand-bottom {
+    margin-top: 10px;
+  }
+
+  .auth-stage {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-panel {
+    padding-inline: 11px;
+  }
+
+  .brand-pillar small {
+    font-size: 9.5px;
+  }
+
+  .auth-stage {
+    padding-inline: 11px;
+  }
+}
