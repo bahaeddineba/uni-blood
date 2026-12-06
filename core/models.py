@@ -241,6 +241,8 @@ class DonorProfile(models.Model):
 
     def build_qr_svg(self, verify_url=None):
         """Generate crisp inline QR SVG pointing to the verification URL."""
+        if not self.is_approved:
+            return ''
         try:
             import os
             import io

@@ -64,7 +64,11 @@
             {{ request.user.get_full_name|default:request.user.username }}
           </strong>
           <small class="tnum ltr-inline" style="font-size:11px;color:var(--text-muted)">
-            ID: {{ profile.registration_number }}
+            {% if can_view_card %}
+              ID: {{ profile.registration_number }}
+            {% else %}
+              {% bi 'طلب تسجيل متبرع' 'Donor registration request' %}
+            {% endif %}
           </small>
         </div>
       </div>
@@ -82,7 +86,11 @@
             <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
             <span>{% bi 'بطاقتي' 'My Card' %}</span>
           </span>
+          {% if can_view_card %}
           <span class="ub-blood-pill" style="padding:2px 7px;min-width:0;font-size:11px">{{ profile.blood_group }}</span>
+          {% else %}
+          <svg class="ub-icon ub-icon-sm" aria-label="{% bi 'البطاقة مقفلة' 'Card locked' %}" style="color:var(--text-muted)"><use href="#ub-lock"></use></svg>
+          {% endif %}
         </button>
 
         <button type="button" class="ws-nav-btn {% if active_tab == 'history' %}active{% endif %}" data-donor-tab="history" onclick="switchDonorTab('history')">
@@ -294,11 +302,35 @@
 
           <div class="summary-item">
             <div>
+              {% if can_view_card %}
               <div class="summary-item-label">{% bi 'الهوية الرقمية' 'Digital Credential' %}</div>
               <div class="summary-item-val tnum ltr-inline" style="font-size:17px">{{ profile.registration_number }}</div>
               <div class="summary-item-sub">{% bi 'رمز QR للتحقق السريع' 'QR medical verification' %}</div>
+              {% else %}
+              <div class="summary-item-label">{% bi 'إصدار البطاقة' 'Card issuance' %}</div>
+              <div class="summary-item-val">
+                {% if profile.verification_status == 'PENDING' %}
+                  {% bi 'بانتظار الاعتماد الرسمي' 'Awaiting official approval' %}
+                {% elif profile.verification_status == 'REJECTED' %}
+                  {% bi 'لم يتم اعتماد الطلب' 'Application not approved' %}
+                {% else %}
+                  {% bi 'البطاقة موقوفة' 'Card suspended' %}
+                {% endif %}
+              </div>
+              <div class="summary-item-sub">
+                {% if profile.verification_status == 'PENDING' %}
+                  {% bi 'ستظهر بطاقتك بعد مراجعة الإدارة' 'Your card appears after staff review' %}
+                {% elif profile.verification_status == 'REJECTED' %}
+                  {% bi 'لا تصدر البطاقة قبل اعتماد الطلب' 'A card is not issued unless the application is approved' %}
+                {% else %}
+                  {% bi 'تواصل مع الإدارة لمعرفة التفاصيل' 'Contact staff for details' %}
+                {% endif %}
+              </div>
+              {% endif %}
             </div>
-            <button type="button" class="ub-btn ub-btn-primary ub-btn-sm" onclick="switchDonorTab('card')">{% bi 'عرض البطاقة' 'Open Card' %}</button>
+            <button type="button" class="ub-btn {% if can_view_card %}ub-btn-primary{% else %}ub-btn-secondary{% endif %} ub-btn-sm" onclick="switchDonorTab('card')">
+              {% if can_view_card %}{% bi 'عرض البطاقة' 'Open Card' %}{% else %}<svg class="ub-icon ub-icon-sm"><use href="#ub-lock"></use></svg>{% bi 'حالة الطلب' 'Application status' %}{% endif %}
+            </button>
           </div>
         </div>
 
@@ -384,6 +416,7 @@
 
       <!-- ════════════════════ TAB 2: MY CARD ════════════════════ -->
       <section id="donorPane-card" class="donor-pane" {% if active_tab != 'card' %}style="display:none"{% endif %}>
+        {% if can_view_card %}
         <div class="ws-panel">
           <div class="ws-panel-head">
             <div>
@@ -455,6 +488,34 @@
             </div>
           </div>
         </div>
+        {% else %}
+        <div class="ws-panel" style="max-width:760px;margin:0 auto;text-align:center;padding:clamp(24px,5vw,48px)">
+          <div style="width:64px;height:64px;margin:0 auto 18px;display:grid;place-items:center;border-radius:20px;background:var(--bg-elevated);border:1px solid var(--border-strong);color:var(--rose-accent)">
+            <svg class="ub-icon" style="width:30px;height:30px"><use href="#ub-lock"></use></svg>
+          </div>
+          <span class="ub-badge {% if profile.verification_status == 'PENDING' %}ub-badge-warning{% else %}ub-badge-neutral{% endif %}" style="margin-bottom:12px;display:inline-flex">
+            {{ verification_label }}
+          </span>
+          <h2 style="margin:0 0 10px;font-size:clamp(20px,4vw,26px);font-weight:850">
+            {% if profile.verification_status == 'PENDING' %}
+              {% bi 'بطاقتك بانتظار الاعتماد الرسمي' 'Your card is awaiting official approval' %}
+            {% elif profile.verification_status == 'REJECTED' %}
+              {% bi 'لم تصدر البطاقة لهذا الطلب' 'A card cannot be issued for this application' %}
+            {% else %}
+              {% bi 'البطاقة غير متاحة حالياً' 'Your card is currently unavailable' %}
+            {% endif %}
+          </h2>
+          <p style="max-width:54ch;margin:0 auto;color:var(--text-secondary);line-height:1.85">
+            {% if profile.verification_status == 'PENDING' %}
+              {% bi 'تراجع الإدارة بياناتك الجامعية قبل إصدار البطاقة. بعد الاعتماد الرسمي ستظهر البطاقة ورمز التحقق هنا تلقائياً.' 'Staff are reviewing your university details before issuing the card. Once approved, your card and verification QR will appear here automatically.' %}
+            {% elif profile.verification_status == 'REJECTED' %}
+              {% bi 'لم يتم اعتماد طلب التسجيل، لذلك لم تُصدر بطاقة أو رمز تحقق. راجع إدارة المنصة لمعرفة الخطوة التالية.' 'Your registration was not approved, so no card or verification QR has been issued. Contact the platform team for next steps.' %}
+            {% else %}
+              {% bi 'أوقفت الإدارة البطاقة مؤقتاً. تواصل مع فريق المنصة لمعرفة التفاصيل.' 'Staff have temporarily suspended this card. Contact the platform team for details.' %}
+            {% endif %}
+          </p>
+        </div>
+        {% endif %}
 
         <!-- Honor Ladder -->
         <div class="ws-panel" style="margin-top:18px">
@@ -803,6 +864,7 @@
   <button type="button" class="mobile-nav-item {% if active_tab == 'card' %}active{% endif %}" data-donor-tab="card" onclick="switchDonorTab('card')">
     <svg class="ub-icon ub-icon-sm"><use href="#ub-id-card"></use></svg>
     <span>{% bi 'بطاقتي' 'Card' %}</span>
+    {% if not can_view_card %}<svg class="ub-icon" style="width:13px;height:13px;color:var(--text-muted)" aria-label="{% bi 'البطاقة مقفلة' 'Card locked' %}"><use href="#ub-lock"></use></svg>{% endif %}
   </button>
   <button type="button" class="mobile-nav-item {% if active_tab == 'history' %}active{% endif %}" data-donor-tab="history" onclick="switchDonorTab('history')">
     <svg class="ub-icon ub-icon-sm"><use href="#ub-history"></use></svg>

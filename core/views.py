@@ -217,8 +217,12 @@ def dashboard(request):
     )
     password_form = PasswordChangeForm(user=request.user)
 
-    verify_url = request.build_absolute_uri(reverse('verify_donor', args=[profile.registration_number]))
-    qr_code_svg = profile.build_qr_svg(verify_url)
+    can_view_card = profile.is_approved
+    verify_url = (
+        request.build_absolute_uri(reverse('verify_donor', args=[profile.registration_number]))
+        if can_view_card else ''
+    )
+    qr_code_svg = profile.build_qr_svg(verify_url) if can_view_card else ''
 
     active_tab = request.GET.get('tab', 'overview')
     if request.GET.get('open_settings') == '1' or request.GET.get('settings') == '1':
@@ -231,6 +235,7 @@ def dashboard(request):
 
     return render(request, 'donors/dashboard.html', {
         'profile': profile,
+        'can_view_card': can_view_card,
         'qr_code_svg': qr_code_svg,
         'verify_url': verify_url,
         'milestone': milestone,
